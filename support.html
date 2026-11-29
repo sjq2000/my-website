@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>支持这个站 | 【SJQ】身体数据实验室</title>
+<meta name="description" content="纯支持，不换取任何商品或服务，金额随意。">
+<link rel="canonical" href="https://sjqlab.top/support.html">
+<link rel="stylesheet" href="assets/theme-light.css?v=1">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+    background: #0a0a0a; color: #e0e0e0; min-height: 100vh; line-height: 1.75;
+  }
+  html[data-theme="light"] body { background: #f7f2e8; color: #1f1b17; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 70px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: .3px; }
+  h1 span { color: #00ff88; }
+  html[data-theme="light"] h1 span { color: #06713f; }
+  .sub { color: #8b9aa7; margin: 10px 0 26px; font-size: 15px; }
+  html[data-theme="light"] .sub { color: #4c5560; }
+  .card {
+    background: rgba(255,255,255,.03); border: 1px solid rgba(0,191,255,.15);
+    border-radius: 14px; padding: 22px; margin-bottom: 16px;
+  }
+  html[data-theme="light"] .card { background: #fff; border-color: rgba(0,0,0,.1); }
+  .card h2 { font-size: 16px; margin-bottom: 10px; }
+  .card p, .card li { color: #a8b4be; font-size: 14px; }
+  html[data-theme="light"] .card p, html[data-theme="light"] .card li { color: #3a3a3a; }
+  ul { margin: 8px 0 0 18px; }
+  li { margin-bottom: 4px; }
+  .cta {
+    display: block; text-align: center; text-decoration: none;
+    margin: 24px 0 10px; padding: 16px; border-radius: 12px;
+    background: linear-gradient(135deg, #00bfff, #0080ff);
+    color: #04121b; font-weight: 800; font-size: 16px;
+  }
+  .cta:hover { filter: brightness(1.06); }
+  .meta { text-align: center; color: #5d6b78; font-size: 12.5px; }
+  html[data-theme="light"] .meta { color: #7b848e; }
+  .thanks {
+    border: 1px solid rgba(0,255,136,.4); background: rgba(0,255,136,.08);
+    color: #b8ffe4; border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; font-size: 14.5px;
+  }
+  html[data-theme="light"] .thanks { background: #eaf7ef; border-color: rgba(6,113,63,.4); color: #056436; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+  .top a { color: #8b9aa7; text-decoration: none; font-size: 13px; }
+  .top a:hover { color: #00bfff; }
+  html[data-theme="light"] .top a { color: #4c5560; }
+  html[data-theme="light"] .top a:hover { color: #0068b0; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="index.html">← 返回首页</a>
+      <a href="pages/column.html">专栏 · 数据集 →</a>
+    </div>
+
+    <h1>支持这个<span>站</span></h1>
+    <p class="sub">这是纯支持：不给商品、不换服务、不产生任何对价。觉得有用就丢一点，金额随意。</p>
+
+    <div class="thanks" id="thanks" hidden>收到，谢谢。这笔钱会用在服务器、域名和继续抓数据上。</div>
+
+    <div class="card">
+      <h2>钱花在哪</h2>
+      <ul>
+        <li>域名与托管：sjqlab.top 的域名续费</li>
+        <li>数据更新：G25 坐标库、PGS 权重、省级统计的重抓与清洗</li>
+        <li>工具维护：基因实验室、计算器的迭代</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>说明清楚，免得误会</h2>
+      <p>支持<b>不会</b>解锁任何付费功能，也<b>不会</b>得到报告、数据集或优先回复。想买数据集请去<a href="pages/column.html" style="color:#00bfff">专栏</a>，想做完整分析请去<a href="pages/private-service.html" style="color:#00bfff">私人分析服务</a>。</p>
+      <p style="margin-top:8px">金额最低 ¥5，最高不限；想给多少在 Stripe 页面自己填。</p>
+    </div>
+
+    <a class="cta" href="https://buy.stripe.com/6oU14pgD36ZbbJbc0r3ZK0a" target="_blank" rel="noopener">打开 Stripe 支持（自填金额）</a>
+    <p class="meta">支持银行卡 / 微信支付 / 支付宝 · 收款方 JUEQING SONG · Stripe 安全支付</p>
+  </div>
+
+  <script src="assets/theme.js?v=1"></script>
+  <script>
+    (function () {
+      try {
+        if (new URLSearchParams(location.search).get('thanks')) {
+          document.getElementById('thanks').hidden = false;
+          history.replaceState({}, document.title, location.pathname);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
