@@ -50,6 +50,24 @@
   .top a:hover { color: #00bfff; }
   html[data-theme="light"] .top a { color: #4c5560; }
   html[data-theme="light"] .top a:hover { color: #0068b0; }
+
+  .leave { margin-top: 14px; }
+  .leave p { color: inherit; font-size: 13.5px; margin-bottom: 8px; opacity: .85; }
+  .leave textarea, .leave input {
+    width: 100%; margin-bottom: 8px; padding: 10px 12px; border-radius: 9px;
+    border: 1px solid rgba(0,255,136,.35); background: rgba(0,0,0,.25); color: #d9ffe9;
+    font: inherit; font-size: 13.5px; resize: vertical;
+  }
+  html[data-theme="light"] .leave textarea, html[data-theme="light"] .leave input {
+    background: #fff; color: #1f1b17; border-color: rgba(6,113,63,.35);
+  }
+  .leave textarea::placeholder, .leave input::placeholder { color: rgba(180,255,220,.5); }
+  html[data-theme="light"] .leave textarea::placeholder, html[data-theme="light"] .leave input::placeholder { color: #8a8478; }
+  .leave button {
+    padding: 9px 18px; border-radius: 9px; border: 0; cursor: pointer;
+    background: #00ff88; color: #04121b; font-weight: 800; font-size: 13.5px;
+  }
+  html[data-theme="light"] .leave button { background: #06713f; color: #fff; }
 </style>
 </head>
 <body>
@@ -62,7 +80,15 @@
     <h1>支持这个<span>站</span></h1>
     <p class="sub">这是纯支持：不给商品、不换服务、不产生任何对价。觉得有用就丢一点，金额随意。</p>
 
-    <div class="thanks" id="thanks" hidden>收到，谢谢。这笔钱会用在服务器、域名和继续抓数据上。</div>
+    <div class="thanks" id="thanks" hidden>
+      收到，谢谢。这笔钱会用在服务器、域名和继续抓数据上。
+      <div class="leave">
+        <p>想说点什么？留言会直接发到我邮箱。</p>
+        <textarea id="msgBox" rows="4" placeholder="建议、赞赏、吐槽都行…"></textarea>
+        <input id="contactBox" type="text" placeholder="想让我回复的话，留个邮箱或微信（可不填）">
+        <button id="sendMsg">发送留言</button>
+      </div>
+    </div>
 
     <div class="card">
       <h2>钱花在哪</h2>
@@ -76,7 +102,7 @@
     <div class="card">
       <h2>说明清楚，免得误会</h2>
       <p>支持<b>不会</b>解锁任何付费功能，也<b>不会</b>得到报告、数据集或优先回复。想买数据集请去<a href="pages/column.html" style="color:#00bfff">专栏</a>，想做完整分析请去<a href="pages/private-service.html" style="color:#00bfff">私人分析服务</a>。</p>
-      <p style="margin-top:8px">金额最低 ¥5，最高不限；想给多少在 Stripe 页面自己填。</p>
+      <p style="margin-top:8px">金额最低 ¥5，最高不限；付款页面可以顺便留言（建议、赞赏、随便什么），也能留联系方式让我回复。</p>
     </div>
 
     <a class="cta" href="https://buy.stripe.com/6oU14pgD36ZbbJbc0r3ZK0a" target="_blank" rel="noopener">打开 Stripe 支持（自填金额）</a>
@@ -92,6 +118,15 @@
           history.replaceState({}, document.title, location.pathname);
         }
       } catch (e) {}
+      var send = document.getElementById('sendMsg');
+      if (send) send.onclick = function () {
+        var m = (document.getElementById('msgBox').value || '').trim();
+        var c = (document.getElementById('contactBox').value || '').trim();
+        if (!m && !c) return;
+        var body = m + (c ? '\n\n联系方式：' + c : '') + '\n\n（通过 support.html 发送）';
+        location.href = 'mailto:songjueqing@gmail.com?subject=' + encodeURIComponent('SJQ 支持留言')
+          + '&body=' + encodeURIComponent(body);
+      };
     })();
   </script>
 </body>
