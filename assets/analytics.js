@@ -9,7 +9,7 @@
     '/pages/testosterone.html':'testosterone', '/pages/bio-age-calculator.html':'bio_age',
     '/pages/fitness-calculator.html':'fitness', '/pages/paid-report.html':'report',
     '/pages/private-service.html':'private_service', '/pages/body-fat-share.html':'body_fat_share',
-    '/pages/gene-lab.html':'gene_lab', '/pages/records.html':'records', '/pages/privacy.html':'privacy'
+    '/pages/gene-lab.html':'gene_lab', '/pages/privacy.html':'privacy'
   };
   const page = pageNames[location.pathname];
   if (!page) return;

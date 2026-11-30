@@ -292,7 +292,6 @@ function renderHeader() {
   $("#siteBrandText").textContent = english ? "Body Data Lab" : "身体数据实验室";
   $("#siteProjects").textContent = english ? "Tools" : "项目";
   $("#siteArticles").textContent = english ? "Articles" : "专栏";
-  $("#siteRecords").textContent = english ? "Personal Log" : "个人记录";
   $("#siteMenuToggle").setAttribute("aria-label", english ? "Toggle navigation" : "切换导航");
   $("#sampleChip").title = t.pickSample;
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
