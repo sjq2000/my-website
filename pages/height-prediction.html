@@ -313,7 +313,7 @@
       height: 390px;
     }
 
-    #growthChart {
+    #growthChart, #exampleGrowthChart {
       display: block;
       width: 100%;
       height: 100%;
@@ -621,6 +621,50 @@
     html[data-theme="light"] .ga-row .ga-v { color: #111; }
     html[data-theme="light"] .ga-tips { color: #333; }
     html[data-theme="light"] .ga-tips b { color: #000; }
+    .report-example-link {
+      display: block; margin: 7px auto 0; padding: 2px 4px; border: 0;
+      background: none; color: #bbd1e4; font: inherit; font-size: 13px;
+      text-decoration: underline; cursor: pointer;
+    }
+    html[data-theme="light"] .report-example-link { color: #185c79; }
+    .report-example {
+      width: min(720px, calc(100% - 24px)); max-height: 88vh; max-height: 88dvh;
+      margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+      background: #101820; color: #e0eaf2; border: 1px solid #3b5467; border-radius: 14px;
+    }
+    .report-example::backdrop { background: rgba(4, 10, 16, .76); }
+    .report-example-header {
+      position: sticky; top: 0; z-index: 1; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; padding: 14px 18px;
+      background: #101820; border-bottom: 1px solid #3b5467;
+    }
+    .report-example-header h2 { margin: 0; font-size: 19px; }
+    .report-example-close {
+      padding: 6px 10px; border: 1px solid #526c81; border-radius: 8px;
+      background: transparent; color: inherit; font: inherit; cursor: pointer;
+    }
+    .report-example-content { padding: 16px 18px 22px; }
+    .report-example-content > p { margin: 0 0 14px; color: #b9c6d1; font-size: 14px; line-height: 1.6; }
+    .report-example h3 { margin: 18px 0 10px; font-size: 16px; }
+    .report-example .growth-chart-card { margin: 12px 0; }
+    .report-example .growth-chart-wrap { height: 270px; }
+    .report-example .report { margin: 10px 0; }
+    .report-example .table-wrap { margin: 0; }
+    .report-example table { min-width: 0; }
+    .report-example th, .report-example td { padding: 10px 12px; }
+    .report-example .ga-row { grid-template-columns: minmax(56px, 92px) 1fr 80px; }
+    html[data-theme="light"] .report-example,
+    html[data-theme="light"] .report-example-header { background: #fff; color: #233746; border-color: #a4b8c8; }
+    html[data-theme="light"] .report-example-content > p { color: #334b61; }
+    html[data-theme="light"] .report-example .growth-chart-title { color: #233746; }
+    @media (max-width: 480px) {
+      .report-example-content { padding: 12px; }
+      .report-example .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px; }
+      .report-example .summary-card { padding: 8px 3px; }
+      .report-example .summary-value { font-size: 16px; }
+      .report-example .summary-label { font-size: 11px; }
+    }
+
     /* 分享卡去掉 */
     .height-share { display: none !important; }
 </style>
@@ -746,6 +790,7 @@
             <p>查看成年身高估算、同龄百分位、发育曲线与解读。</p>
             <button type="button" class="height-checkout" data-height-buy="hp" data-checkout-url="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b">解锁成年身高预测报告 · US$4.80</button>
             <button type="button" class="bundle" data-height-buy="both" data-checkout-url="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d">加购生长评估，两份共 US$8.00</button>
+            <button type="button" class="report-example-link" id="openHeightReportExample" aria-haspopup="dialog">看示例报告</button>
           </div></div>
           <div class="growth-chart-head" data-height-paid inert>
             <div class="growth-chart-title" id="growthChartTitle">身高发育曲线</div>
@@ -822,6 +867,65 @@
       </section>
     </section>
   </div>
+
+  <dialog class="report-example" id="report-example" aria-labelledby="heightReportExampleTitle">
+    <div class="report-example-header">
+      <h2 id="heightReportExampleTitle">报告示例</h2>
+      <form method="dialog"><button class="report-example-close" type="submit" autofocus>关闭</button></form>
+    </div>
+    <div class="report-example-content">
+      <p>以下使用虚构数据，展示你购买后会看到的内容。</p>
+      <section aria-labelledby="examplePredictionTitle">
+        <h3 id="examplePredictionTitle">成年身高预测报告 · US$4.80</h3>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-value">16.0 <span>岁</span></div>
+            <div class="summary-label">当前年龄</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-value" id="exampleHeightPercentile"></div>
+            <div class="summary-label">同龄百分位</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-value" id="exampleAdultHeight"></div>
+            <div class="summary-label">预测成年身高</div>
+          </div>
+        </div>
+        <div class="growth-chart-card">
+          <div class="growth-chart-head">
+            <div class="growth-chart-title">男生身高发育百分位曲线</div>
+            <div class="growth-chart-meta">年龄（岁） · 身高（cm）</div>
+          </div>
+          <div class="growth-chart-wrap">
+            <canvas id="exampleGrowthChart" aria-label="示例身高发育曲线，标出 16 岁测量身高 170 cm"></canvas>
+          </div>
+        </div>
+        <div class="report">曲线上的标记是本次测量。预测成年身高是模型估算值，适合作为发育趋势参考。</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>指标</th><th>结果</th></tr></thead>
+            <tbody>
+              <tr><td>测量身高</td><td>170.0 cm</td></tr>
+              <tr><td>同龄平均身高</td><td id="exampleAverageHeight"></td></tr>
+              <tr><td>同龄标准差</td><td id="exampleHeightDeviation"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section aria-labelledby="exampleAssessmentTitle">
+        <h3 id="exampleAssessmentTitle">US$8.00 套餐额外包含青少年生长状态评估</h3>
+        <div class="ga-card">
+          <div class="ga-score">67<small>/ 100 生长支持度</small></div>
+          <div class="ga-row"><span class="ga-l">维生素D</span><span class="ga-t"><i style="width:67%"></i></span><span class="ga-v">25.0 ng/mL</span></div>
+          <div class="ga-row"><span class="ga-l">动物蛋白</span><span class="ga-t"><i style="width:73%"></i></span><span class="ga-v">50 g/天</span></div>
+          <div class="ga-row"><span class="ga-l">钙摄入</span><span class="ga-t"><i style="width:68%"></i></span><span class="ga-v">680 mg/天</span></div>
+          <div class="ga-row"><span class="ga-l">睡眠</span><span class="ga-t"><i style="width:67%"></i></span><span class="ga-v">7.5 小时</span></div>
+          <div class="ga-row"><span class="ga-l">运动</span><span class="ga-t"><i style="width:60%"></i></span><span class="ga-v">75%</span></div>
+          <div class="ga-tips"><b>优先关注</b> <span>这份示例中，运动一项的得分最低。</span></div>
+        </div>
+      </section>
+    </div>
+  </dialog>
 
   <footer>
     <p>&copy; 2025 【SJQ】身体数据实验室 &middot; Built with &#10084;&#65039;</p>
@@ -930,19 +1034,21 @@
     }
     var lastGrowthChart = null;
 
-    function drawGrowthChart(profile, age, currentHeight, percentile) {
-      var canvas = document.getElementById('growthChart');
+    function drawGrowthChart(profile, age, currentHeight, percentile, canvas = document.getElementById('growthChart')) {
       if (!canvas || !profile || !profile.standards.length) return;
 
-      lastGrowthChart = {
-        profile: profile,
-        age: age,
-        currentHeight: currentHeight,
-        percentile: percentile
-      };
+      var isMainChart = canvas.id === 'growthChart';
+      if (isMainChart) {
+        lastGrowthChart = {
+          profile: profile,
+          age: age,
+          currentHeight: currentHeight,
+          percentile: percentile
+        };
 
-      document.getElementById('growthChartCard').style.display = 'block';
-      document.getElementById('growthChartTitle').textContent = profile.label + '身高发育百分位曲线';
+        document.getElementById('growthChartCard').style.display = 'block';
+        document.getElementById('growthChartTitle').textContent = profile.label + '身高发育百分位曲线';
+      }
 
       var rect = canvas.getBoundingClientRect();
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1009,14 +1115,15 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       standards.forEach(function(point, index) {
-        var showLabel = !compact || index % 2 === 0 || index === standards.length - 1;
+        var isLastLabel = index === standards.length - 1;
+        var showLabel = !compact || index % 2 === 0 || isLastLabel;
         var x = xScale(point.age);
         ctx.strokeStyle = 'rgba(255,255,255,0.065)';
         ctx.beginPath();
         ctx.moveTo(x, margin.top);
         ctx.lineTo(x, height - margin.bottom);
         ctx.stroke();
-        if (showLabel) {
+        if (showLabel && (isMainChart || isLastLabel || x <= xScale(maxAge) - 24)) {
           ctx.fillStyle = '#777';
           ctx.fillText(point.age.toFixed(1), x, height - margin.bottom + 9);
         }
@@ -1089,6 +1196,15 @@
       }).join('');
     }
 
+    function getGrowthEstimate(profile, age, currentHeight) {
+      var isMature = profile.matureInclusive ? age >= profile.matureAge : age > profile.matureAge;
+      var standard = isMature ? { mean: profile.adultAverage, sd: profile.adultSd } : interpolateStandard(age, profile.standards);
+      var z = (currentHeight - standard.mean) / standard.sd;
+      var percentile = Math.max(0.1, Math.min(99.9, normalCdf(z) * 100));
+      var predictedAdult = isMature ? currentHeight : profile.adultAverage + z * profile.adultSd;
+      return { isMature, standard, z, percentile, predictedAdult };
+    }
+
     function calculate() {
       window.heightPredictionData = null;
       window.dispatchEvent(new Event('sjq-height-invalidated'));
@@ -1130,11 +1246,7 @@
         return;
       }
 
-      var isMature = profile.matureInclusive ? age >= profile.matureAge : age > profile.matureAge;
-      var standard = isMature ? { mean: profile.adultAverage, sd: profile.adultSd } : interpolateStandard(age, profile.standards);
-      var z = (currentHeight - standard.mean) / standard.sd;
-      var percentile = Math.max(0.1, Math.min(99.9, normalCdf(z) * 100));
-      var predictedAdult = isMature ? currentHeight : profile.adultAverage + z * profile.adultSd;
+      var { isMature, standard, z, percentile, predictedAdult } = getGrowthEstimate(profile, age, currentHeight);
       var sign = z >= 0 ? '+' : '';
       drawGrowthChart(profile, age, currentHeight, percentile);
 
@@ -1222,7 +1334,7 @@
   </script>
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
-  <script src="../assets/i18n.js"></script>
+  <script src="../assets/i18n.js?v=height-example"></script>
 
   <script>
     function updateTargetHeight() {
@@ -1243,5 +1355,6 @@
   </script>
 
   <script src="../assets/height-checkout.js?v=4" defer></script>
+  <script src="../assets/height-report-example.js" defer></script>
 </body>
 </html>
