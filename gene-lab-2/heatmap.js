@@ -25,7 +25,7 @@
     if (!datasets) {
       datasets = Promise.all([
         fetch('assets/data/heatmap-geography.json?v=4'),
-        fetch('assets/data/heatmap-country-references.json?v=1')
+        fetch('assets/data/heatmap-country-references.json?v=2')
       ]).then(responses => {
         if (responses.some(response => !response.ok)) throw new Error('Map data unavailable');
         return Promise.all(responses.map(response => response.json()));
@@ -58,7 +58,7 @@
     const scores = [];
     for (const [code, names] of Object.entries(data.countries)) {
       const rows = names.map(name => populations.get(name));
-      if (rows.some(row => !row || !(Number(row.name.match(/\(n=(\d+)\)$/)?.[1]) >= data.minimumSampleSize))) continue;
+      if (!rows.length || rows.some(row => !row)) continue;
       // The fixed reference gives every selected regional group equal weight.
       const vector = sample.v.map((_, i) => rows.reduce((sum, row) => sum + row.v[i], 0) / rows.length);
       const distance = Math.hypot(...vector.map((value, i) => value - sample.v[i])) * 100;
@@ -592,8 +592,7 @@
     load().then(([geography, data]) => {
       if (!host.isConnected) return;
       const scores = scoreCountries(sample, library, data);
-      const method = labels.heatmapMethod.replace('{min}', data.minimumSampleSize);
-      mount(host, geography, scores, ranked, language, { ...labels, heatmapMethod: method }, preview, openFull);
+      mount(host, geography, scores, ranked, language, labels, preview, openFull);
     }).catch(() => {
       if (host.isConnected) host.replaceChildren(make('p', 'empty', labels.heatmapError));
     });
