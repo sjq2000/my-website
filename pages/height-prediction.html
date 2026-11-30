@@ -592,6 +592,26 @@
 
     /* 与正文容器对齐 */
     .paid-report-upsell { max-width: 832px; margin-left: auto; margin-right: auto; }
+
+    /* 靶身高 */
+    .target-head { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .target-sub { color: #888; font-size: 13px; margin-bottom: 16px; line-height: 1.7; }
+    .target-grid { grid-template-columns: 1fr 1fr !important; }
+    .target-out {
+      margin-top: 18px; padding: 16px; border-radius: 10px; text-align: center;
+      background: rgba(0, 255, 136, 0.06); border: 1px solid rgba(0, 255, 136, 0.22);
+    }
+    .target-out.err { background: rgba(255, 125, 143, .08); border-color: rgba(255,125,143,.3); color: #ff9dab; }
+    .target-value { font-size: 28px; font-weight: 900; color: #00ff88; margin-bottom: 6px; }
+    .target-line { color: #bbb; font-size: 13px; line-height: 1.8; }
+    .target-line.dim { color: #777; font-size: 12.5px; }
+    html[data-theme="light"] .target-head { color: #111; }
+    html[data-theme="light"] .target-sub { color: #444; }
+    html[data-theme="light"] .target-out { background: #eaf7ef; border-color: rgba(6,113,63,.3); }
+    html[data-theme="light"] .target-value { color: #06713f; }
+    html[data-theme="light"] .target-line { color: #333; }
+    html[data-theme="light"] .target-line.dim { color: #666; }
+    @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr !important; } }
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <script src="../assets/theme.js?v=16"></script>
@@ -661,6 +681,23 @@
 
       <button class="btn-primary" onclick="calculate()">计算身高预测</button>
       <p class="note">结果仅作发育趋势参考，实际成年身高还会受到遗传、营养、睡眠、运动和发育节奏影响。</p>
+    </div>
+
+    <div class="panel">
+      <div class="target-head">靶身高预测（父母身高）</div>
+      <p class="target-sub">遗传靶身高：男生 (父 + 母 + 13) ÷ 2，女生 (父 + 母 − 13) ÷ 2。</p>
+      <div class="form-grid target-grid">
+        <div class="input-group">
+          <label>父亲身高（cm）</label>
+          <input type="number" id="fatherHeight" placeholder="例如：175" min="120" max="220" step="0.1">
+        </div>
+        <div class="input-group">
+          <label>母亲身高（cm）</label>
+          <input type="number" id="motherHeight" placeholder="例如：162" min="120" max="220" step="0.1">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="calcTargetHeight()">计算靶身高</button>
+      <div class="target-out" id="targetOut" hidden></div>
     </div>
 
     <div class="results" id="results">
@@ -1251,5 +1288,34 @@
 
   <script src="../assets/i18n.js"></script>
   <script src="../assets/height-share.js"></script>
+
+  <script>
+    function calcTargetHeight() {
+      var sexEl = document.getElementById('sex');
+      var fEl = document.getElementById('fatherHeight');
+      var mEl = document.getElementById('motherHeight');
+      var out = document.getElementById('targetOut');
+      var sex = sexEl ? sexEl.value : 'male';
+      var f = parseFloat(fEl && fEl.value);
+      var m = parseFloat(mEl && mEl.value);
+      var ok = function (v) { return isFinite(v) && v > 100 && v < 230; };
+      out.hidden = false;
+      if (!ok(f) || !ok(m)) {
+        out.className = 'target-out err';
+        out.textContent = '请填写 100–230 cm 之间的父母身高';
+        return;
+      }
+      var diff = sex === 'male' ? 13 : -13;
+      var val = (f + m + diff) / 2;
+      var lo = val - 8.5, hi = val + 8.5;
+      out.className = 'target-out';
+      out.innerHTML =
+        '<div class="target-value">' + val.toFixed(1) + ' cm</div>' +
+        '<div class="target-line">' + (sex === 'male' ? '男生' : '女生') +
+        '：(' + f + (sex === 'male' ? ' + ' : ' + ') + m + ' ' + (diff > 0 ? '+ 13' : '− 13') + ') ÷ 2 = ' +
+        val.toFixed(1) + ' cm</div>' +
+        '<div class="target-line dim">遗传参考区间 ' + lo.toFixed(1) + ' – ' + hi.toFixed(1) + ' cm（靶身高 ±8.5）</div>';
+    }
+  </script>
 </body>
 </html>
