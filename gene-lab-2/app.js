@@ -19,7 +19,15 @@ const I18N = {
     matchesTitle: "最接近的人群", matchesSub: "内置参考群体 · 原始 G25 欧氏距离",
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
     unlockAll: "解锁完整排名", unlockMatches: "免费版只展示前 5 个匹配。",
-    breakdownTitle: "祖源成分拆解", breakdownSub: "用成分模型做非负最小二乘拟合",
+    breakdownTitle: "祖源成分拆解", breakdownSub: "选一套参考模型，比较当前样本的 G25 拟合比例。",
+    autoModel: "自动选择区域模型", modelResolved: "本次模型", showComponents: "显示全部成分",
+    modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "时期模型",
+    legacyModel: "23魔方原成分模型", residualUnits: "G25 距离 × 100",
+    autoModelMeaning: "自动模式先比较各模型的区域主参考，再用选中模型的完整成分拟合。",
+    breakdownMeaning: "比例取决于所选参考样本。拟合距离越小，表示参考混合越接近当前坐标。",
+    referenceKinds: { ancient: "古代参考", modern: "现代代理", simulated: "模拟代理" },
+    noModelFit: "当前坐标无法用此模型进行拟合。",
+
     heatmapTitle: "遗传热力图", heatmapSub: "按距离给全球人群上色",
     comingSoon: "热力图暂未开放",
     totalPop: "库内人群", sampleDim: "坐标维度", bestMatch: "最佳匹配",
@@ -31,7 +39,7 @@ const I18N = {
     load: "载入", clear: "清空", save: "保存", delete: "删除",
     savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
     proHint: "退出预览",
-    fit: "拟合度", residual: "残差",
+    fit: "拟合距离", residual: "残差",
     srcOwn: "上传自己的 G25 坐标", srcOwnHint: "已有 25 维坐标？直接粘贴或选文件",
     srcEst: "祖源估算", srcEstHint: "没有坐标？按祖先来源人群估算",
     accuracy: "精确度", pickPop: "选人群", empty2: "未选择",
@@ -52,7 +60,15 @@ const I18N = {
     matchesTitle: "Closest matches", matchesSub: "Built-in references · G25 Euclidean distance",
     closest: "Closest", distance: "Distance", tier: "Proximity", rank: "#",
     unlockAll: "Unlock full ranking", unlockMatches: "Free plan shows the top 5 matches.",
-    breakdownTitle: "Ancestral breakdown", breakdownSub: "Non-negative least squares over the component model",
+    breakdownTitle: "Ancestral breakdown", breakdownSub: "Choose a reference model to fit the current sample’s G25 coordinates.",
+    autoModel: "Automatic regional model", modelResolved: "Selected model", showComponents: "Show all components",
+    modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Period models",
+    legacyModel: "23Mofang legacy components", residualUnits: "G25 distance × 100",
+    autoModelMeaning: "Auto compares the primary regional references before fitting the complete selected model.",
+    breakdownMeaning: "Proportions depend on the selected references. A smaller fit distance means the reference mixture is closer to the target coordinates.",
+    referenceKinds: { ancient: "Ancient reference", modern: "Modern proxy", simulated: "Simulated proxy" },
+    noModelFit: "This model could not fit the current coordinates.",
+
     heatmapTitle: "Genetic heatmap", heatmapSub: "Populations coloured by distance",
     comingSoon: "Heatmap coming soon",
     totalPop: "Populations", sampleDim: "Dimensions", bestMatch: "Best match",
@@ -64,7 +80,7 @@ const I18N = {
     load: "Load", clear: "Clear", save: "Save", delete: "Delete",
     savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
     proHint: "Exit preview",
-    fit: "Fit", residual: "Residual",
+    fit: "Fit distance", residual: "Residual",
     srcOwn: "Upload your own G25 coordinates", srcOwnHint: "Already have 25 values? Paste or pick a file",
     srcEst: "Ancestry estimate", srcEstHint: "No coordinates? Estimate from ancestral populations",
     accuracy: "Accuracy", pickPop: "Pick", empty2: "none",
@@ -90,7 +106,7 @@ const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
   plan: LS.get("gl2-plan", "free"),
-  view: location.hash === "#overview" ? "dashboard" : LS.get("gl2-view", "dashboard"),
+  view: location.hash === "#overview" ? "dashboard" : location.hash === "#breakdown" ? "breakdown" : LS.get("gl2-view", "dashboard"),
   sample: SJQGeneSample.read(),
   saved: LS.get("gl2-saved", []),
   estSize: LS.get("gl2-est-size", 4),
@@ -98,6 +114,9 @@ const state = {
   sources: [],
   models: null,
   results: [],
+  ancestryModels: [],
+  breakdownModel: LS.get("gl2-breakdown-model", "auto"),
+  showAllComponents: LS.get("gl2-all-components", false),
   breakdown: null
 };
 
@@ -139,6 +158,27 @@ async function loadLibrary() {
   state.lib = flat;
 }
 
+async function loadAncestryModels() {
+  const data = await fetchJson(["assets/data/ancestry-models.json?v=1"]);
+  const bySource = new Map(state.sources.map(source => [source.id, new Map(source.rows.map(row => [row[0], row]))]));
+  const references = new Map(Object.entries(data.references).map(([id, ref]) => {
+    const v = bySource.get(ref.source)?.get(ref.sample)?.slice(1, 26).map(Number);
+    if (v?.length !== 25 || !v.every(Number.isFinite)) throw new Error("Invalid model reference: " + ref.sample);
+    return [id, { ...ref, v }];
+  }));
+  function resolve(id) {
+    if (!references.has(id)) throw new Error("Unknown model reference: " + id);
+    return references.get(id);
+  }
+  state.ancestryModels = data.models.map(model => ({
+    id: model.id,
+    zh: model.zh,
+    en: model.en,
+    refs: model.references.map(resolve),
+    anchors: model.anchors?.map(resolve)
+  }));
+}
+
 /* ---------------- math ---------------- */
 function distance(a, b) {
   let s = 0;
@@ -168,83 +208,42 @@ function rank() {
 
 function vsum(arr) { let s = 0; for (const v of arr) s += v; return s; }
 
-/* NNLS：投影梯度下降 */
+function fitBreakdown(sample, references) {
+  const { weights } = window.SJQG25Fit.fitVectors(sample.v, references.map(ref => ref.v), 1900);
+  const fitted = Array(25).fill(0);
+  references.forEach((ref, index) => ref.v.forEach((coord, dim) => fitted[dim] += weights[index] * coord));
+  return { weights, residual: distance(sample.v, fitted) };
+}
+
 function breakdown(sample) {
-  if (!sample || !state.models) return null;
-  const model = state.models.mofang ? state.models.mofang : state.models[Object.keys(state.models)[0]];
-  const B = model.items.map((it) => it[1]);
-  const labels = model.items.map((it) => it[0]);
-  const k = B.length;
-  const x = sample.v;
-
-  // Gram 矩阵与 B^T x
-  const gram = [];
-  for (let i = 0; i < k; i++) {
-    gram.push(new Array(k).fill(0));
-    for (let j = 0; j < k; j++) {
-      let s2 = 0;
-      for (let d = 0; d < 25; d++) s2 += B[i][d] * B[j][d];
-      gram[i][j] = s2;
+  if (!sample || !state.ancestryModels.length) return null;
+  const preference = state.breakdownModel;
+  const previous = state.models?.mofang;
+  let model = state.ancestryModels.find(candidate => candidate.id === preference);
+  if (previous && preference === "mofang") {
+    model = {
+      id: "mofang",
+      zh: I18N.zh.legacyModel,
+      en: I18N.en.legacyModel,
+      refs: previous.items.map(([label, v]) => ({ zh: label, en: label, v }))
+    };
+  }
+  if (!model) {
+    let nearest = Infinity;
+    for (const regional of state.ancestryModels.filter(candidate => candidate.anchors)) {
+      const { residual } = fitBreakdown(sample, regional.anchors);
+      if (residual < nearest) {
+        nearest = residual;
+        model = regional;
+      }
     }
   }
-  const btx = new Array(k).fill(0);
-  for (let i = 0; i < k; i++) {
-    let s2 = 0;
-    for (let d = 0; d < 25; d++) s2 += B[i][d] * x[d];
-    btx[i] = s2;
-  }
-  // Gershgorin 上界 → 安全步长
-  let L = 0;
-  for (let i = 0; i < k; i++) {
-    let row = 0;
-    for (let j = 0; j < k; j++) row += Math.abs(gram[i][j]);
-    if (row > L) L = row;
-  }
-  const step = L > 0 ? 1 / L : 1;
-
-  const w = new Array(k).fill(0);
-  for (let iter = 0; iter < 20000; iter++) {
-    // grad = gram·w − B^T x
-    const grad = new Array(k).fill(0);
-    for (let i = 0; i < k; i++) {
-      let g = -btx[i];
-      for (let j = 0; j < k; j++) g += gram[i][j] * w[j];
-      grad[i] = g;
-    }
-    let delta = 0;
-    for (let i = 0; i < k; i++) {
-      const next = Math.max(0, w[i] - step * grad[i]);
-      delta += Math.abs(next - w[i]);
-      w[i] = next;
-    }
-    if (delta < 1e-12) break;
-  }
-
-  let sum = w.reduce((a, b) => a + b, 0);
-  let used = w;
-  let fallback = false;
-  if (sum <= 1e-9) {
-    // 样本不在模型覆盖范围内（比如用中国成分模型去解释欧洲样本）：
-    // 退化成「到各成分的接近度」加权，保证界面永远有可读结果
-    fallback = true;
-    const dists = B.map((b) => distance(b, x));
-    const inv = dists.map((d) => 1 / Math.pow(d + 1e-6, 2));
-    const isum = inv.reduce((a, b) => a + b, 0);
-    used = inv.map((v) => v / isum);
-    sum = 1;
-  }
-  const parts = used.map((v, i) => ({ label: labels[i], value: sum > 0 ? v / sum : 0 }))
-    .filter((p) => p.value > 0.002)
+  if (!model) return null;
+  const { weights, residual } = fitBreakdown(sample, model.refs);
+  if (!Number.isFinite(residual)) return null;
+  const parts = model.refs.map((ref, index) => ({ ...ref, value: weights[index] }))
     .sort((a, b) => b.value - a.value);
-
-  let resid = 0;
-  for (let d = 0; d < 25; d++) {
-    let pred = 0;
-    for (let i = 0; i < k; i++) pred += (used[i] / sum) * B[i][d];
-    const e = x[d] - pred;
-    resid += e * e;
-  }
-  return { parts, residual: Math.sqrt(resid), modelLabel: model.label, fallback };
+  return { model, parts, residual };
 }
 
 /* ---------------- persistence ---------------- */
@@ -255,6 +254,8 @@ function persist() {
   LS.set("gl2-view", state.view);
   LS.set("gl2-saved", state.saved);
   LS.set("gl2-est-size", state.estSize);
+  LS.set("gl2-breakdown-model", state.breakdownModel);
+  LS.set("gl2-all-components", state.showAllComponents);
 }
 
 /* ---------------- ui helpers ---------------- */
@@ -362,6 +363,8 @@ function showReport(view) {
     window.scrollTo(0, 0);
   }
   workbenchSection = "";
+  if (view === "breakdown" && location.hash !== "#breakdown") history.replaceState(null, "", "#breakdown");
+  else if (view !== "breakdown" && location.hash === "#breakdown") history.replaceState(null, "", "#overview");
   state.view = view;
   persist();
   render();
@@ -437,23 +440,72 @@ function cardsRow(limit, preview, freeLimit) {
 }
 
 /* ---------------- breakdown view pieces ---------------- */
+function breakdownControls(t) {
+  const controls = el("div", "breakdown-controls");
+  const label = el("label", "breakdown-model-field");
+  const title = el("span");
+  title.textContent = t.model;
+  const select = el("select");
+  select.id = "breakdownModel";
+  select.add(new Option(t.autoModel, "auto"));
+  for (const [regional, groupLabel] of [[true, t.regionalModels], [false, t.periodModels]]) {
+    const group = el("optgroup");
+    group.label = groupLabel;
+    state.ancestryModels.filter(model => Boolean(model.anchors) === regional)
+      .forEach(model => group.appendChild(new Option(model[state.lang], model.id)));
+    select.appendChild(group);
+  }
+  if (state.models?.mofang) select.add(new Option(t.legacyModel, "mofang"));
+  select.value = state.breakdownModel;
+  if (!select.value) select.value = "auto";
+  select.onchange = () => {
+    state.breakdownModel = select.value;
+    state.breakdown = breakdown(state.sample);
+    persist();
+    render();
+    $("#breakdownModel").focus({ preventScroll: true });
+  };
+  label.append(title, select);
+
+  const showAll = el("label", "breakdown-toggle");
+  const checkbox = el("input");
+  checkbox.type = "checkbox";
+  checkbox.id = "breakdownShowAll";
+  checkbox.checked = state.showAllComponents;
+  checkbox.onchange = () => {
+    state.showAllComponents = checkbox.checked;
+    persist();
+    render();
+    $("#breakdownShowAll").focus({ preventScroll: true });
+  };
+  showAll.append(checkbox, document.createTextNode(t.showComponents));
+  controls.append(label, showAll);
+  return controls;
+}
+
 function breakdownCard(preview) {
   const t = T();
-  const card = el("div", "card");
+  const card = el("div", "card breakdown-card");
   const head = el("div", "card-head");
-  const fitTxt = state.breakdown ? (t.fit + " " + state.breakdown.residual.toFixed(3)) : "";
-  head.innerHTML = '<h2>' + t.breakdownTitle + "</h2><span class=\"sub\">" + (preview ? t.breakdownSub : fitTxt) + "</span>";
+  const heading = el("h2");
+  heading.textContent = t.breakdownTitle;
+  const fit = el("span", "sub");
+  const result = state.breakdown;
+  fit.textContent = result ? t.fit + " " + (result.residual * 100).toFixed(3) : t.breakdownSub;
+  fit.title = t.residualUnits;
+  head.append(heading, fit);
   card.appendChild(head);
+  if (!preview && state.ancestryModels.length) card.appendChild(breakdownControls(t));
 
-  if (!state.breakdown || !state.breakdown.parts.length) {
-    card.appendChild(el("div", "empty", t.noSample));
+  if (!result) {
+    card.appendChild(el("div", "empty", state.sample ? t.noModelFit : t.noSample));
     return card;
   }
 
   const list = el("div", "bars");
-  const previewLimit = preview ? 4 : state.breakdown.parts.length;
-  state.breakdown.parts.forEach((p, index) => {
-    if (state.plan !== "pro" && index >= previewLimit) {
+  const parts = !preview && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
+  parts.forEach((part, index) => {
+    if (preview && state.plan !== "pro" && index >= 4) {
       const placeholder = el("div", "bar-row locked-component");
       placeholder.setAttribute("aria-hidden", "true");
       placeholder.innerHTML = '<span class="bl">████████</span><span class="bt"></span><span class="bv">—%</span>';
@@ -461,25 +513,46 @@ function breakdownCard(preview) {
       return;
     }
     const row = el("div", "bar-row");
-    row.innerHTML = '<span class="bl">' + p.label + '</span>' +
-      '<span class="bt"><i style="width:' + (p.value * 100).toFixed(1) + '%"></i></span>' +
-      '<span class="bv">' + (p.value * 100).toFixed(1) + "%</span>";
+    const name = el("span", "bl");
+    name.textContent = part[state.lang];
+    name.title = part[state.lang];
+    const track = el("span", "bt");
+    const bar = el("i");
+    const percentage = (part.value * 100).toFixed(1) + "%";
+    bar.style.width = percentage;
+    track.appendChild(bar);
+    const value = el("span", "bv");
+    value.textContent = percentage;
+    row.append(name, track, value);
     list.appendChild(row);
   });
   card.appendChild(list);
 
-  if (state.breakdown.fallback) {
-    const warn = el("p", "note-line");
-    warn.style.color = "var(--warn)";
-    warn.textContent = state.lang === "zh"
-      ? "这个成分模型只覆盖东亚人群。当前样本不在覆盖范围内，百分比是按到各成分的接近度近似出来的。"
-      : "This component model only covers East Asian populations. The sample is outside its range, so the percentages are an approximation by proximity.";
-    card.appendChild(warn);
-  }
-
   const meta = el("p", "note-line");
-  meta.textContent = (state.breakdown.modelLabel || "") + " · " + t.residual + " " + state.breakdown.residual.toFixed(4);
+  meta.textContent = t.modelResolved + " · " + result.model[state.lang] + " · " + t.residualUnits;
   card.appendChild(meta);
+  if (!preview) {
+    const note = el("p", "note-line");
+    note.textContent = state.breakdownModel === "auto" ? t.autoModelMeaning + " " + t.breakdownMeaning : t.breakdownMeaning;
+    card.appendChild(note);
+    if (result.model.id !== "mofang") {
+      const details = el("details", "breakdown-references");
+      const summary = el("summary");
+      summary.textContent = t.modelReferences;
+      const references = el("ul");
+      for (const ref of result.model.refs) {
+        const item = el("li");
+        const display = el("strong");
+        display.textContent = ref[state.lang] + " · " + t.referenceKinds[ref.kind];
+        const sampleName = el("span");
+        sampleName.textContent = ref.sample;
+        item.append(display, sampleName);
+        references.appendChild(item);
+      }
+      details.append(summary, references);
+      card.appendChild(details);
+    }
+  }
   return card;
 }
 
@@ -879,12 +952,13 @@ function randomSample() {
 }
 
 function loadSample(s) {
+  const view = !workbenchSection && state.view === "breakdown" ? "breakdown" : "dashboard";
   state.sample = s;
   rank();
   state.breakdown = breakdown(s);
   SJQGeneSample.write(s);
   closeModal();
-  showReport("dashboard");
+  showReport(view);
   toast(T().sampleLoaded + ": " + s.name);
 }
 
@@ -955,7 +1029,7 @@ function bind() {
   };
   window.addEventListener("hashchange", () => {
     workbenchSection = sectionFromHash();
-    if (!workbenchSection) state.view = "dashboard";
+    if (!workbenchSection) state.view = location.hash === "#breakdown" ? "breakdown" : "dashboard";
     render();
     syncWorkbench(true);
   });
@@ -973,7 +1047,7 @@ function bind() {
   bind();
   render();
   try {
-    await Promise.all([loadLibrary(), loadModels()]);
+    await Promise.all([loadLibrary().then(loadAncestryModels), loadModels()]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
     if (!workbenchSection && !state.sample && !LS.get("gl2-seeded", false)) {

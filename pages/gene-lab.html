@@ -881,6 +881,7 @@
   <footer>© 2025 【SJQ】身体数据实验室 · G25 Workbench 在浏览器本地运行</footer>
 
   <script src="../assets/gene-sample.js?v=1"></script>
+  <script src="../assets/g25-fit.js?v=1"></script>
   <script>
     const DIMENSIONS = 25;
     const state = { source: [], target: [], sourceError: "", targetError: "", files: [], activeFile: -1, filteredLines: [], library: { loading: true, rows: [], sources: [], total: 0 }, distanceBlocks: [], distanceText: [], singleBlocks: [], singleText: [], multiCsv: "", multiTsv: "" };
@@ -1887,12 +1888,7 @@
     document.getElementById("runAllDistance").addEventListener("click", () => { const error=requireData(); if(error){document.getElementById("distanceResults").innerHTML=`<div class="empty-state">${escapeHtml(error)}</div>`;return;} state.target.forEach((_,i)=>runSingleDistance(i)); });
     document.getElementById("clearDistance").addEventListener("click",()=>{state.distanceBlocks=[];state.distanceText=[];document.getElementById("distanceResults").innerHTML='<div class="empty-state">输出已清空。</div>';});
 
-    function projectSimplex(vector) { const sorted=[...vector].sort((a,b)=>b-a); let sum=0,rho=0; for(let i=0;i<sorted.length;i++){sum+=sorted[i];if(sorted[i]-(sum-1)/(i+1)>0)rho=i+1;} const theta=(sorted.slice(0,rho).reduce((s,v)=>s+v,0)-1)/Math.max(rho,1); return vector.map(v=>Math.max(v-theta,0)); }
-    function spectralStep(sourceVectors) { const dims=sourceVectors[0].length; let v=Array(dims).fill(1/Math.sqrt(dims)); for(let k=0;k<16;k++){const p=sourceVectors.map(row=>row.reduce((s,x,i)=>s+x*v[i],0)),n=Array(dims).fill(0);sourceVectors.forEach((row,r)=>row.forEach((x,c)=>n[c]+=x*p[r]));const norm=Math.sqrt(n.reduce((s,x)=>s+x*x,0))||1;v=n.map(x=>x/norm);} const p=sourceVectors.map(row=>row.reduce((s,x,i)=>s+x*v[i],0)),lambda=p.reduce((s,x)=>s+x*x,0);return 1/Math.max(2*lambda,1e-10); }
-    function fitVectors(targetValues, sourceVectors, iterations) {
-      const count=sourceVectors.length,dims=targetValues.length;if(count===1)return{weights:[1]};let weights=Array(count).fill(1/count),accelerated=[...weights],momentum=1,step=spectralStep(sourceVectors)*.92;
-      for(let k=0;k<iterations;k++){const prediction=Array(dims).fill(0);sourceVectors.forEach((row,r)=>row.forEach((x,c)=>prediction[c]+=accelerated[r]*x));const residual=prediction.map((x,c)=>x-targetValues[c]),gradient=sourceVectors.map(row=>2*row.reduce((s,x,c)=>s+x*residual[c],0)),next=projectSimplex(accelerated.map((w,i)=>w-step*gradient[i])),nextM=(1+Math.sqrt(1+4*momentum*momentum))/2;accelerated=next.map((w,i)=>w+((momentum-1)/nextM)*(w-weights[i]));weights=next;momentum=nextM;} return{weights};
-    }
+    const { fitVectors } = window.SJQG25Fit;
     function fitOptions(prefix) { return { cycles:Number(document.getElementById(`${prefix}Cycles`).value), reduce:prefix==="single"?Number(document.getElementById("singleReduce").value):0, adc:Number(document.getElementById(`${prefix}Adc`).value), recalc:document.getElementById(`${prefix}Recalc`).value==="yes", aggregate:document.getElementById(`${prefix}Aggregate`).value==="yes", zeros:document.getElementById(`${prefix}Zeros`).value==="yes", fast:prefix==="multi"&&document.getElementById("multiFast").value==="yes" }; }
     function fitTarget(target, options) {
       const start=performance.now(),iterations=options.fast?450:options.cycles===.25?800:options.cycles===4?4200:1900,refs=[...state.source];
