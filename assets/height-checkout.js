@@ -16,6 +16,8 @@
   const assessmentNote = field('heightAssessmentNote');
   const assessmentOffer = field('heightAssessmentOffer');
   let assessmentRequested = false;
+  let noticeTranslation;
+  let developerTranslation;
   const notice = field('heightCheckoutNotice');
   const retry = field('heightCheckoutRetry');
   const predictionIds = ['sex', 'birthYear', 'birthMonth', 'measureYear', 'measureMonth', 'currentHeight'];
@@ -52,7 +54,8 @@
   }
 
   function display(zh, en, { retryable = false, focus = false } = {}) {
-    notice.textContent = document.documentElement.lang.startsWith('en') ? en : zh;
+    noticeTranslation = [zh, en];
+    notice.textContent = heightText(zh, en);
     notice.hidden = !zh;
     retry.hidden = !retryable;
     if (focus) notice.focus();
@@ -256,8 +259,8 @@
   function setDeveloper(active, message) {
     developerActive = active;
     developerButton.setAttribute('aria-pressed', String(active));
-    const language = document.documentElement.lang.startsWith('en') ? 1 : 0;
-    developerStatus.textContent = message[language];
+    developerTranslation = message;
+    developerStatus.textContent = heightText(...message);
     developerStatus.hidden = false;
     update();
   }
@@ -304,6 +307,11 @@
     }
   });
 
+
+  window.addEventListener('sjq-language-change', () => {
+    if (noticeTranslation) notice.textContent = heightText(...noticeTranslation);
+    if (developerTranslation) developerStatus.textContent = heightText(...developerTranslation);
+  });
 
   const returnUrl = new URL(location.href);
   const sessionId = returnUrl.searchParams.get('session_id');

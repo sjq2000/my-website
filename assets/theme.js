@@ -21,7 +21,10 @@
     if (btn) {
       var light = theme === "light";
       btn.textContent = light ? "\u263E" : "\u2600";
-      btn.title = light ? "切换到夜间模式" : "切换到日间模式";
+      var english = root.lang.startsWith("en");
+      btn.title = english
+        ? (light ? "Switch to dark mode" : "Switch to light mode")
+        : (light ? "切换到夜间模式" : "切换到日间模式");
       btn.setAttribute("aria-label", btn.title);
       btn.setAttribute("aria-pressed", light ? "true" : "false");
     }
@@ -37,6 +40,7 @@
     btn.id = "themeToggle";
     btn.className = "theme-toggle";
     btn.type = "button";
+    btn.dataset.noTranslate = "true";
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       try { localStorage.setItem(KEY, next); } catch (e) {}
@@ -47,6 +51,10 @@
     nav.appendChild(btn);
     apply(read());
   }
+
+  window.addEventListener("sjq-language-change", function () {
+    apply(root.getAttribute("data-theme"));
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mount);

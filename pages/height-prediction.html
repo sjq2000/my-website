@@ -669,7 +669,7 @@
     .height-share { display: none !important; }
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
-  <script src="../assets/theme.js?v=16"></script>
+  <script src="../assets/theme.js?v=17"></script>
 </head>
 <body>
   <nav>
@@ -802,7 +802,7 @@
         </div>
 
         <div class="panel" data-height-paid inert>
-          <div class="report" id="reportText"></div>
+          <div class="report" id="reportText" data-no-translate="true"></div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1033,6 +1033,16 @@
       return 0.5 * (1 + erf(z / Math.SQRT2));
     }
     var lastGrowthChart = null;
+    var heightInterpretation = null;
+
+    function heightText(zh, en) {
+      return document.documentElement.lang.startsWith('en') ? en : zh;
+    }
+
+    function setHeightInterpretation(zh, en) {
+      heightInterpretation = [zh, en];
+      document.getElementById('reportText').innerHTML = heightText(zh, en);
+    }
 
     function drawGrowthChart(profile, age, currentHeight, percentile, canvas = document.getElementById('growthChart')) {
       if (!canvas || !profile || !profile.standards.length) return;
@@ -1157,7 +1167,8 @@
       ctx.font = '10px system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('百分位', width - margin.right - 3, margin.top - 9);
+      ctx.textAlign = 'right';
+      ctx.fillText(heightText('百分位', 'Percentile'), width - 6, margin.top - 9);
 
       var pointAge = Math.max(minAge, Math.min(maxAge, age));
       var pointX = xScale(pointAge);
@@ -1217,13 +1228,13 @@
       var currentHeight = parseFloat(document.getElementById('currentHeight').value);
 
       if (!birthYear || !birthMonth || birthMonth < 1 || birthMonth > 12 || !measureYear || !measureMonth || measureMonth < 1 || measureMonth > 12 || !currentHeight || currentHeight <= 0) {
-        alert('请填写有效的出生年月、测量年月和测量身高');
+        alert(heightText('请填写有效的出生年月、测量年月和测量身高', 'Enter a valid birth date, measurement date and measured height.'));
         return;
       }
 
       var age = getAge(birthYear, birthMonth, measureYear, measureMonth);
       if (age < 0) {
-        alert('测量时间不能早于出生时间');
+        alert(heightText('测量时间不能早于出生时间', 'The measurement date cannot be earlier than the birth date.'));
         return;
       }
       updateTargetHeight();
@@ -1234,7 +1245,10 @@
       if (age < 6.5) {
         document.getElementById('percentileValue').textContent = '--';
         document.getElementById('adultValue').textContent = '--';
-        document.getElementById('reportText').innerHTML = '<strong>结果：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) + ' 岁</span>，年龄过小，暂不计算身高预测。';
+        setHeightInterpretation(
+          '<strong>结果：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) + ' 岁</span>，年龄过小，暂不计算身高预测。',
+          'Age at measurement was <span class="hl">' + fmt(age, 1) + ' years</span>. This is below the model’s supported age range.'
+        );
         setRows([
           ['性别', profile.label],
           ['当前年龄', fmt(age, 2) + ' 岁'],
@@ -1253,7 +1267,10 @@
       if (isMature) {
         document.getElementById('percentileValue').textContent = fmt(percentile, 1) + '%';
         document.getElementById('adultValue').textContent = fmt(currentHeight, 1) + ' cm';
-        document.getElementById('reportText').innerHTML = '<strong>结果：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) + ' 岁</span>，已经发育完全，当前身高可视为成年身高；对应成年人身高约 <span class="hl">' + fmt(percentile, 1) + '%</span> 百分位。';
+        setHeightInterpretation(
+          '<strong>结果：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) + ' 岁</span>，已经发育完全，当前身高可视为成年身高；对应成年人身高约 <span class="hl">' + fmt(percentile, 1) + '%</span> 百分位。',
+          'At <span class="hl">' + fmt(age, 1) + ' years</span>, this model uses your measured height as your adult height. Its percentile on the adult reference curve is <span class="hl">' + fmt(percentile, 1) + '</span>.'
+        );
         setRows([
           ['性别', profile.label],
           ['当前年龄', fmt(age, 2) + ' 岁'],
@@ -1283,11 +1300,16 @@
 
       document.getElementById('percentileValue').textContent = fmt(percentile, 1) + '%';
       document.getElementById('adultValue').textContent = fmt(predictedAdult, 1) + ' cm';
-      document.getElementById('reportText').innerHTML =
+      setHeightInterpretation(
         '<strong>结果解读：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) +
         ' 岁</span>，测量身高对应同龄约 <span class="hl">' + fmt(percentile, 1) +
         '%</span> 百分位。综合当前身高位置和后续发育趋势，预测成年身高约为 <span class="hl">' +
-        fmt(predictedAdult, 1) + ' cm</span>。';
+        fmt(predictedAdult, 1) + ' cm</span>。',
+        'At <span class="hl">' + fmt(age, 1) +
+        ' years</span>, your measured height corresponds to a percentile of <span class="hl">' + fmt(percentile, 1) +
+        '</span> for your age. The model estimates an adult height of <span class="hl">' +
+        fmt(predictedAdult, 1) + ' cm</span>.'
+      );
 
       setRows([
         ['性别', profile.label],
@@ -1322,7 +1344,7 @@
       });
     });
 
-    window.addEventListener('resize', function() {
+    function redrawHeightChart() {
       if (!lastGrowthChart) return;
       drawGrowthChart(
         lastGrowthChart.profile,
@@ -1330,11 +1352,17 @@
         lastGrowthChart.currentHeight,
         lastGrowthChart.percentile
       );
+    }
+
+    window.addEventListener('resize', redrawHeightChart);
+    window.addEventListener('sjq-language-change', function () {
+      if (heightInterpretation) setHeightInterpretation(...heightInterpretation);
+      redrawHeightChart();
     });
   </script>
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
-  <script src="../assets/i18n.js?v=height-example"></script>
+  <script src="../assets/i18n.js?v=height-english"></script>
 
   <script>
     function updateTargetHeight() {
@@ -1354,7 +1382,7 @@
 
   </script>
 
-  <script src="../assets/height-checkout.js?v=4" defer></script>
-  <script src="../assets/height-report-example.js" defer></script>
+  <script src="../assets/height-checkout.js?v=5" defer></script>
+  <script src="../assets/height-report-example.js?v=2" defer></script>
 </body>
 </html>

@@ -29,6 +29,7 @@
 
   document.getElementById('openHeightReportExample').addEventListener('click', open);
   window.addEventListener('resize', draw);
+  window.addEventListener('sjq-language-change', draw);
   window.addEventListener('hashchange', openFromLink);
   dialog.addEventListener('close', () => {
     if (location.hash === '#report-example') {
