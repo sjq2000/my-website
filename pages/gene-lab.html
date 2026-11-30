@@ -1434,7 +1434,7 @@
         payload.sources.forEach(source => source.rows.forEach(row => rows.push({ index: rows.length, name: row[0], values: row.slice(1), sourceId: source.id, sourceLabel: source.label })));
         state.library = { loading: false, rows, sources: payload.sources.map(({id,label,count}) => ({id,label,count})), total: payload.total };
         try {
-        const fres = await fetch("../assets/data/g25-facets.json");
+        const fres = await fetch("../assets/data/g25-facets.json?v=2");
         if (fres.ok) state.facets = await fres.json();
       } catch (e) { console.warn("facets", e); }
       buildFacets();

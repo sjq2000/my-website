@@ -24,8 +24,8 @@
   function load() {
     if (!datasets) {
       datasets = Promise.all([
-        fetch('assets/data/heatmap-geography.json?v=3'),
-        fetch('../assets/data/g25-facets.json')
+        fetch('assets/data/heatmap-geography.json?v=4'),
+        fetch('../assets/data/g25-facets.json?v=2')
       ]).then(responses => {
         if (responses.some(response => !response.ok)) throw new Error('Map data unavailable');
         return Promise.all(responses.map(response => response.json()));
@@ -163,7 +163,7 @@
 
   function loadProvinces(country) {
     if (!provinceFiles.has(country)) {
-      provinceFiles.set(country, fetch('assets/data/heatmap-provinces/' + country + '.json?v=1')
+      provinceFiles.set(country, fetch('assets/data/heatmap-provinces/' + country + '.json?v=2')
         .then(response => {
           if (!response.ok) throw new Error('Province map unavailable');
           return response.json();
@@ -495,7 +495,7 @@
   }
 
   function mount(host, geography, facets, ranked, language, labels, preview, openFull, tryGlobe = true) {
-    const scores = scoreRegions(ranked, name => geography.countryOverrides?.[name] ?? geography.lookup[facets[name]?.[1]]);
+    const scores = scoreRegions(ranked, name => geography.lookup[facets[name]?.[1]]);
     host.replaceChildren();
     if (!scores.size) {
       host.appendChild(make('p', 'empty', labels.heatmapNoRegions));
