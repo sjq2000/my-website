@@ -639,7 +639,7 @@
     @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr !important; } }
 
     /* 区块标题 */
-    .sec-head { margin: 30px 0 12px; }
+    .sec-head { margin: 0 0 18px; }
     .sec-title { font-size: 20px; font-weight: 800; color: #fff; }
     .sec-sub { color: #888; font-size: 13px; margin-top: 4px; }
     html[data-theme="light"] .sec-title { color: #111; }
@@ -665,6 +665,33 @@
     html[data-theme="light"] .dev-ok { background: rgba(0,104,176,.08); border-color: rgba(0,104,176,.28); color: #111; }
     .dev-msg { font-size: 12px; color: #ff8f8f; margin-left: 4px; }
     .dev-msg.ok { color: #00ff88; }
+
+    /* 开发者：页脚小点 + 悬浮输入框 */
+    .dev-dot {
+      display: inline-block; margin-left: 6px; font-size: 14px; line-height: 1;
+      color: rgba(255, 255, 255, 0.10); cursor: default; user-select: none;
+    }
+    .dev-dot:hover { color: rgba(255, 255, 255, 0.22); }
+    html[data-theme="light"] .dev-dot { color: rgba(0, 0, 0, 0.12); }
+    html[data-theme="light"] .dev-dot:hover { color: rgba(0, 0, 0, 0.28); }
+    .dev-panel {
+      position: fixed; left: 16px; bottom: 16px; z-index: 999;
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 10px; border-radius: 10px;
+      background: rgba(12, 16, 22, 0.96); border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    }
+    html[data-theme="light"] .dev-panel { background: #fff; border-color: rgba(0, 0, 0, .14); }
+    .dev-panel input {
+      width: 96px; padding: 5px 8px; font-size: 12.5px; border-radius: 7px;
+      background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .16); color: #e0e0e0;
+    }
+    html[data-theme="light"] .dev-panel input { background: #fff; border-color: rgba(0,0,0,.18); color: #111; }
+    .dev-panel button {
+      padding: 5px 12px; font-size: 12.5px; border-radius: 7px; cursor: pointer;
+      background: rgba(0, 191, 255, .16); border: 1px solid rgba(0, 191, 255, .32); color: #e0e0e0;
+    }
+    html[data-theme="light"] .dev-panel button { background: rgba(0,104,176,.08); border-color: rgba(0,104,176,.28); color: #111; }
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <script src="../assets/theme.js?v=16"></script>
@@ -725,12 +752,11 @@
       <div class="target-value-lg" id="targetValue" hidden>--</div>
     </div>
 
-    <div class="sec-head">
-      <div class="sec-title">精确身高预测</div>
-      <div class="sec-sub">按出生时间、测量时间和当前身高，估算同龄百分位与成年身高。</div>
-    </div>
-
     <div class="panel">
+      <div class="sec-head">
+        <div class="sec-title">精确身高预测</div>
+        <div class="sec-sub">按出生时间、测量时间和当前身高，估算同龄百分位与成年身高。</div>
+      </div>
       <div class="form-grid">
         <div class="input-group">
           <label>性别</label>
@@ -1470,12 +1496,49 @@
         return row;
       }
 
-      // 放在每个付费按钮旁边
-      var lockCard = document.querySelector('.lock-card');
-      if (lockCard) lockCard.appendChild(buildDevRow('hp'));
+      // 隐蔽入口：页脚的小圆点连点 3 次
+      var box = null;
+      function showBox() {
+        if (box) { box.hidden = false; box.querySelector('input').focus(); return; }
+        box = document.createElement('div');
+        box.className = 'dev-panel';
+        var inp = document.createElement('input');
+        inp.type = 'password';
+        inp.placeholder = '口令';
+        inp.maxLength = 10;
+        var ok = document.createElement('button');
+        ok.textContent = '确定';
+        var msg = document.createElement('span');
+        msg.className = 'dev-msg';
+        ok.onclick = function () {
+          var v = (inp.value || '').trim();
+          if (!v) { msg.textContent = '请输入'; return; }
+          sha256Hex(v).then(function (h) {
+            if (h !== HASH) { msg.className = 'dev-msg'; msg.textContent = '不对'; return; }
+            msg.className = 'dev-msg ok';
+            msg.textContent = '已解锁';
+            unlock();
+            setTimeout(function () { box.hidden = true; }, 600);
+          });
+        };
+        inp.onkeydown = function (e) { if (e.key === 'Enter') ok.click(); };
+        box.append(inp, ok, msg);
+        document.body.appendChild(box);
+        inp.focus();
+      }
 
-      var upsell = document.querySelector('.paid-report-upsell');
-      if (upsell) upsell.appendChild(buildDevRow('ga'));
+      var dot = document.createElement('span');
+      dot.className = 'dev-dot';
+      dot.textContent = '·';
+      var hits = 0, timer = null;
+      dot.onclick = function () {
+        hits++;
+        clearTimeout(timer);
+        timer = setTimeout(function () { hits = 0; }, 1500);
+        if (hits >= 3) { hits = 0; showBox(); }
+      };
+      var footer = document.querySelector('footer');
+      (footer || document.body).appendChild(dot);
 
       applyUnlock();
     })();
