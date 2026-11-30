@@ -516,7 +516,7 @@
     html[data-theme="light"] .free-tag { color: #06713f; border-color: rgba(6,113,63,.4); background: #eaf7ef; }
 
     /* 付费锁 */
-    .pay-lock { position: relative; }
+    .pay-lock, #growthChartCard { position: relative; }
     #results.locked .summary-card:nth-child(3) .summary-value,
     #results.locked .growth-chart-head,
     #results.locked .growth-chart-wrap,
@@ -610,9 +610,10 @@
     .ga-tips b { color: #fff; }
     .ga-locked .ga-body { filter: blur(6px); pointer-events: none; user-select: none; }
     .ga-cta { margin-top: 14px; text-align: center; }
-    .ga-cta a {
-      display: inline-block; padding: 10px 18px; border-radius: 9px; text-decoration: none;
-      background: linear-gradient(135deg,#00bfff,#0080ff); color: #04121b; font-weight: 800; font-size: 13.5px;
+    .ga-cta button {
+      display: inline-block; padding: 10px 18px; border: 0; border-radius: 9px; cursor: pointer;
+      background: linear-gradient(135deg,#00bfff,#0080ff); color: #04121b;
+      font-family: inherit; line-height: inherit; font-weight: 800; font-size: 13.5px;
     }
     html[data-theme="light"] .ga-card { background: #eaf7ef; border-color: rgba(6,113,63,.25); }
     html[data-theme="light"] .ga-score { color: #06713f; }
@@ -724,12 +725,7 @@
     <div id="heightCheckoutNotice" data-no-translate="true" role="status" tabindex="-1" hidden></div>
     <button type="button" id="heightCheckoutRetry" class="btn-primary" hidden>再次核对付款</button>
     <div class="results pay-lock locked" id="results">
-      <div class="lock-overlay"><div class="lock-card">
-        <p>查看成年身高估算、同龄百分位、发育曲线与解读。</p>
-        <button type="button" class="height-checkout" data-height-buy="hp" data-checkout-url="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b">解锁成年身高预测报告 · US$4.80</button>
-        <button type="button" class="bundle" data-height-buy="both" data-checkout-url="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d">加购生长评估，两份共 US$8.00</button>
-      </div></div>
-      <div id="heightPredictionReport" inert>
+      <div id="heightPredictionReport">
         <div class="summary-grid">
           <div class="summary-card">
             <div class="summary-value" id="ageValue">--</div>
@@ -740,22 +736,27 @@
             <div class="summary-label">同龄百分位</div>
           </div>
           <div class="summary-card">
-            <div class="summary-value" id="adultValue">--</div>
-            <div class="summary-label">预测成年身高</div>
+            <div class="summary-value" id="adultValue" data-height-paid inert>--</div>
+            <div class="summary-label" id="adultHeightLabel">预测成年身高（解锁可见）</div>
           </div>
         </div>
 
         <div class="growth-chart-card" id="growthChartCard">
-          <div class="growth-chart-head">
+          <div class="lock-overlay"><div class="lock-card">
+            <p>查看成年身高估算、同龄百分位、发育曲线与解读。</p>
+            <button type="button" class="height-checkout" data-height-buy="hp" data-checkout-url="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b">解锁成年身高预测报告 · US$4.80</button>
+            <button type="button" class="bundle" data-height-buy="both" data-checkout-url="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d">加购生长评估，两份共 US$8.00</button>
+          </div></div>
+          <div class="growth-chart-head" data-height-paid inert>
             <div class="growth-chart-title" id="growthChartTitle">身高发育曲线</div>
             <div class="growth-chart-meta">年龄（岁） · 身高（cm）</div>
           </div>
-          <div class="growth-chart-wrap">
+          <div class="growth-chart-wrap" data-height-paid inert>
             <canvas id="growthChart" aria-label="身高发育百分位曲线"></canvas>
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" data-height-paid inert>
           <div class="report" id="reportText"></div>
           <div class="table-wrap">
             <table>
@@ -809,7 +810,15 @@
           </div>
           <button type="button" id="heightAssessmentGenerate" class="btn-primary">更新生长评估</button>
         </div>
-        <div id="heightAssessmentReport" hidden></div>
+        <div id="heightAssessmentReport" hidden>
+          <div class="ga-card" id="heightAssessmentCard">
+            <div class="ga-body" id="heightAssessmentBody" hidden></div>
+            <div class="ga-tips" id="heightAssessmentNote" hidden>请先计算上方的成年身高，再查看生长状态评估。</div>
+            <div class="ga-cta" id="heightAssessmentOffer" hidden>
+              <button type="button" data-height-buy="both">解锁两份报告 · US$8.00</button>
+            </div>
+          </div>
+        </div>
       </section>
     </section>
   </div>
@@ -1233,106 +1242,6 @@
 
   </script>
 
-  <script src="../assets/height-growth-report.js"></script>
-  <script src="../assets/height-checkout.js?v=3" defer></script>
-
-  <script>
-    (function () {
-      var KEY = 'sjq-height-unlock';
-      function flags() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
-      function num(id, dflt) {
-        var v = parseFloat((document.getElementById(id) || {}).value);
-        return isFinite(v) && v >= 0 ? v : dflt;
-      }
-      function pct(v, ref) { return Math.max(0, Math.min(1.25, v / ref)) / 1.25 * 100; }
-
-      function build() {
-        var d = num('vitaminD', 22);
-        var p = num('animalProtein', 40);
-        var ca = num('calciumIntake', 500);
-        var sl = num('sleepHours', 7);
-        var ex = num('exerciseLevel', 50);
-
-        var parts = [
-          ['维生素D', pct(d, 30), d.toFixed(1) + ' ng/mL', 0.25],
-          ['动物蛋白', pct(p, 55), p.toFixed(0) + ' g/天', 0.20],
-          ['钙摄入', pct(ca, 800), ca.toFixed(0) + ' mg/天', 0.20],
-          ['睡眠', pct(sl, 9), sl.toFixed(1) + ' 小时', 0.25],
-          ['运动', pct(ex, 100), ex === 0 ? '不运动' : ex + '%', 0.10]
-        ];
-        var score = parts.reduce(function (a, x) { return a + x[1] * x[3]; }, 0);
-
-        var weakest = parts.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
-        var tips = {
-          '维生素D': '维生素D 偏低，户外日照或补充剂是性价比最高的一步，每天 15–20 分钟日照即可。',
-          '动物蛋白': '动物蛋白摄入不足，按体重每公斤 1.2–1.5 g 补足，优先鸡蛋、奶、瘦肉。',
-          '钙摄入': '钙摄入不足，每天 300–500 ml 奶或等量豆制品，配合维生素D 才吸收。',
-          '睡眠': '睡眠时长偏短，生长激素主要在深睡分泌，尽量保证 8 小时以上并固定入睡时间。',
-          '运动': '运动量偏低，纵向弹跳和抗阻训练对骨骼纵向生长刺激最直接。'
-        };
-        return { score: score, parts: parts, tip: tips[weakest[0]] || '' };
-      }
-
-      function render() {
-        var out = document.getElementById('heightAssessmentReport');
-        if (!out) return;
-        var f0 = flags();
-        if (!f0.hp) {
-          out.innerHTML = '<div class="ga-card"><div class="ga-tips"><b>需要先做成年身高预测。</b>' +
-            '生长评估会用到上面算出的年龄和身高位置，单独买没有意义。</div>' +
-            '<div class="ga-cta"><a href="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b" target="_blank" rel="noopener">先解锁成年身高预测 · US$4.80</a></div></div>';
-          out.hidden = false;
-          return;
-        }
-        var r = build();
-        var unlocked = !!flags().ga;
-        var rows = r.parts.map(function (x) {
-          return '<div class="ga-row"><span class="ga-l">' + x[0] + '</span>' +
-            '<span class="ga-t"><i style="width:' + x[1].toFixed(1) + '%"></i></span>' +
-            '<span class="ga-v">' + x[2] + '</span></div>';
-        }).join('');
-        out.innerHTML =
-          '<div class="ga-card' + (unlocked ? '' : ' ga-locked') + '">' +
-            '<div class="ga-body">' +
-              '<div class="ga-score">' + r.score.toFixed(0) + '<small>/ 100 生长支持度</small></div>' +
-              rows +
-              '<div class="ga-tips"><b>最该补的一项：</b>' + r.tip + '</div>' +
-            '</div>' +
-            (unlocked ? '' : '<div class="ga-cta"><a href="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d" target="_blank" rel="noopener">两份一起买 · US$8.00（含成年身高报告）</a></div>') +
-          '</div>';
-        out.hidden = false;
-      }
-
-      var btn = document.getElementById('heightAssessmentGenerate');
-      if (btn) btn.onclick = function () {
-        render();
-      };
-
-      function placeOverlay() {
-        var res = document.getElementById('results');
-        var ov = document.querySelector('#results .lock-overlay');
-        var chart = document.querySelector('#results .growth-chart-card');
-        if (ov && chart) {
-          chart.appendChild(ov);          // 直接覆盖在图表上
-          chart.style.position = 'relative';
-        } else if (res && ov) {
-          res.appendChild(ov);
-        }
-        var lbl = document.querySelector('#results .summary-card:nth-child(3) .summary-label');
-        if (lbl) lbl.textContent = '预测成年身高（解锁可见）';
-      }
-
-      function initVisibility() {
-        placeOverlay();
-        var b = document.getElementById('heightAssessmentGenerate');
-        if (b) b.hidden = false;            // 按钮一直显示
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initVisibility);
-      } else {
-        initVisibility();
-      }
-    })();
-  </script>
+  <script src="../assets/height-checkout.js?v=4" defer></script>
 </body>
 </html>

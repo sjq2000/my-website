@@ -3,13 +3,19 @@
 
   const field = id => document.getElementById(id);
   const results = field('results');
-  const report = field('heightPredictionReport');
+  const paidPredictionParts = results.querySelectorAll('[data-height-paid]');
+  const adultHeightLabel = field('adultHeightLabel');
+  const predictionBundle = results.querySelector('[data-height-buy="both"]');
   const assessment = field('heightAssessment');
-  const assessmentDetails = field('heightAssessmentDetails');
   const developerButton = field('heightDeveloperOpen');
   const developerStatus = field('heightDeveloperStatus');
   const assessmentGenerate = field('heightAssessmentGenerate');
   const assessmentReport = field('heightAssessmentReport');
+  const assessmentCard = field('heightAssessmentCard');
+  const assessmentBody = field('heightAssessmentBody');
+  const assessmentNote = field('heightAssessmentNote');
+  const assessmentOffer = field('heightAssessmentOffer');
+  let assessmentRequested = false;
   const notice = field('heightCheckoutNotice');
   const retry = field('heightCheckoutRetry');
   const predictionIds = ['sex', 'birthYear', 'birthMonth', 'measureYear', 'measureMonth', 'currentHeight'];
@@ -66,31 +72,76 @@
       receipt.measurement === measurementKey() && products[receipt.product]?.includes(product));
   }
 
-  function renderAssessment() {
-    const data = window.heightPredictionData;
-    if (!data || !owns('ga')) {
-      assessmentReport.hidden = true;
-      return;
-    }
-    assessmentReport.innerHTML = window.renderHeightGrowthReport({
-      ...data,
-      ...values(assessmentIds),
-      exerciseLevel: field('exerciseLevel').value || 50
-    });
-    assessmentReport.hidden = false;
+  function readAssessmentValue(id, defaultValue) {
+    const value = parseFloat(field(id).value);
+    return Number.isFinite(value) && value >= 0 ? value : defaultValue;
+  }
+
+  function assessmentPercent(value, reference) {
+    return Math.max(0, Math.min(1.25, value / reference)) / 1.25 * 100;
+  }
+
+  function buildAssessment() {
+    const vitaminD = readAssessmentValue('vitaminD', 22);
+    const protein = readAssessmentValue('animalProtein', 40);
+    const calcium = readAssessmentValue('calciumIntake', 500);
+    const sleep = readAssessmentValue('sleepHours', 7);
+    const exercise = readAssessmentValue('exerciseLevel', 50);
+
+    const parts = [
+      ['维生素D', assessmentPercent(vitaminD, 30), vitaminD.toFixed(1) + ' ng/mL', 0.25],
+      ['动物蛋白', assessmentPercent(protein, 55), protein.toFixed(0) + ' g/天', 0.20],
+      ['钙摄入', assessmentPercent(calcium, 800), calcium.toFixed(0) + ' mg/天', 0.20],
+      ['睡眠', assessmentPercent(sleep, 9), sleep.toFixed(1) + ' 小时', 0.25],
+      ['运动', assessmentPercent(exercise, 100), exercise === 0 ? '不运动' : exercise + '%', 0.10]
+    ];
+    const score = parts.reduce((total, [, percent, , weight]) => total + percent * weight, 0);
+    const [weakest] = parts.reduce((lowest, part) => part[1] < lowest[1] ? part : lowest);
+    const tips = {
+      '维生素D': '维生素D 偏低，户外日照或补充剂是性价比最高的一步，每天 15–20 分钟日照即可。',
+      '动物蛋白': '动物蛋白摄入不足，按体重每公斤 1.2–1.5 g 补足，优先鸡蛋、奶、瘦肉。',
+      '钙摄入': '钙摄入不足，每天 300–500 ml 奶或等量豆制品，配合维生素D 才吸收。',
+      '睡眠': '睡眠时长偏短，生长激素主要在深睡分泌，尽量保证 8 小时以上并固定入睡时间。',
+      '运动': '运动量偏低，纵向弹跳和抗阻训练对骨骼纵向生长刺激最直接。'
+    };
+    return { score, parts, tip: tips[weakest] };
+  }
+
+  function renderAssessment(hasPrediction, hasAssessment) {
+    assessmentReport.hidden = !assessmentRequested && !hasAssessment;
+    if (assessmentReport.hidden) return;
+
+    const hasData = !!window.heightPredictionData;
+    const showBody = hasData && (hasPrediction || hasAssessment);
+    assessmentNote.hidden = showBody;
+    assessmentNote.textContent = hasData
+      ? '生长状态评估随成年身高报告一起解锁。'
+      : '请先计算上方的成年身高，再查看生长状态评估。';
+    assessmentOffer.hidden = hasAssessment;
+    assessmentBody.hidden = !showBody;
+    assessmentBody.inert = !hasAssessment;
+    assessmentCard.classList.toggle('ga-locked', !hasAssessment);
+    if (!showBody) return;
+
+    const { score, parts, tip } = buildAssessment();
+    const rows = parts.map(([name, progress, value]) =>
+      '<div class="ga-row"><span class="ga-l">' + name + '</span>' +
+      '<span class="ga-t"><i style="width:' + progress.toFixed(1) + '%"></i></span>' +
+      '<span class="ga-v">' + value + '</span></div>'
+    ).join('');
+    assessmentBody.innerHTML =
+      '<div class="ga-score">' + score.toFixed(0) + '<small>/ 100 生长支持度</small></div>' +
+      rows + '<div class="ga-tips"><b>最该补的一项：</b>' + tip + '</div>';
   }
 
   function update() {
     const hasPrediction = owns('hp');
     const hasAssessment = owns('ga');
     results.classList.toggle('locked', !hasPrediction);
-    report.inert = !hasPrediction;
-    document.querySelector('[data-height-buy="both"]').hidden = hasAssessment;
-    document.querySelector('[data-height-buy="ga"]').hidden = hasAssessment;
-    if (hasAssessment && assessmentGenerate.hidden) assessmentDetails.open = true;
-    assessmentGenerate.hidden = !hasAssessment;
-    renderAssessment();
-    window.dispatchEvent(new Event('sjq-height-report-updated'));
+    for (const part of paidPredictionParts) part.inert = !hasPrediction;
+    adultHeightLabel.textContent = hasPrediction ? '预测成年身高' : '预测成年身高（解锁可见）';
+    predictionBundle.hidden = hasAssessment;
+    renderAssessment(hasPrediction, hasAssessment);
   }
 
   function restore(draft) {
@@ -172,7 +223,7 @@
         display('当前浏览器无法保存本次计算，请允许网站存储或换一个浏览器后付款。', 'This browser could not save your calculation. Allow site storage or switch browsers before paying.', { focus: true });
         return;
       }
-      const url = new URL(link.dataset.checkoutUrl);
+      const url = new URL(link.dataset.checkoutUrl || predictionBundle.dataset.checkoutUrl);
       url.searchParams.set('client_reference_id', draft.reference);
       window.SJQAnalytics?.track('report_checkout_click', 'height');
       location.assign(url);
@@ -182,23 +233,19 @@
   window.addEventListener('sjq-height-result', update);
   for (const id of predictionIds) {
     field(id).addEventListener('input', () => {
+      window.heightPredictionData = null;
       results.classList.remove('show');
       update();
     });
-    field(id).addEventListener('change', update);
   }
   assessmentGenerate.addEventListener('click', () => {
     if (assessmentIds.some(id => !field(id).reportValidity())) return;
-    if (!window.heightPredictionData) {
-      field('heightPredictionForm').scrollIntoView({ block: 'start' });
-      field('birthYear').focus({ preventScroll: true });
-      return;
-    }
+    assessmentRequested = true;
     if (state.last?.measurement === measurementKey()) {
       Object.assign(state.last.fields, values(assessmentIds));
       save();
     }
-    renderAssessment();
+    renderAssessment(owns('hp'), owns('ga'));
   });
   retry.addEventListener('click', verifyReturn);
 
