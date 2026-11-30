@@ -355,3 +355,9 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
   .heatmap-tools { gap: 12px; }
   .heatmap-tool-group { gap: 5px; }
 }
+
+.heatmap-drilldown { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.heatmap-drilldown span:empty { display: none; }
+.heatmap-province-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.heatmap-province-head h3 { line-height: 1.2; }
+.heatmap-province-canvas { cursor: pointer; max-width: 808px; margin-inline: auto; }

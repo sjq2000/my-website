@@ -7,10 +7,12 @@
   const width = 1200;
   const height = 530;
   const padding = 23;
-  const limits = [0, 4, 10, 20, 30];
-  const palette = [
-    [249, 185, 82], [187, 214, 98], [57, 189, 172], [48, 119, 165], [38, 66, 110]
-  ];
+  const defaultLimit = 20;
+  const palette = [[255, 161, 84], [48, 173, 161], [51, 89, 158]];
+  const globeColours = palette.map(rgb => 'rgb(' + rgb.join(',') + ')');
+  const provinceFiles = new Map();
+  const countrySource = 'https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-details/';
+  const provinceSource = 'https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/';
 
   function make(tag, className, text) {
     const element = document.createElement(tag);
@@ -22,7 +24,7 @@
   function load() {
     if (!datasets) {
       datasets = Promise.all([
-        fetch('assets/data/heatmap-geography.json?v=2'),
+        fetch('assets/data/heatmap-geography.json?v=3'),
         fetch('../assets/data/g25-facets.json')
       ]).then(responses => {
         if (responses.some(response => !response.ok)) throw new Error('Map data unavailable');
@@ -35,12 +37,11 @@
     return datasets;
   }
 
-  function scoreCountries(ranked, facets, lookup) {
+  function scoreRegions(ranked, regionOf) {
     const scores = new Map();
     for (const match of ranked) {
       if (match.src === 'ancient' || !Number.isFinite(match.d)) continue;
-      const label = facets[match.name]?.[1];
-      const code = lookup[label];
+      const code = regionOf(match.name);
       if (!code) continue;
       const score = scores.get(code);
       if (score) {
@@ -58,13 +59,13 @@
     return [x, y];
   }
 
-  function regionPaths(features) {
+  function regionPaths(features, projection = project) {
     return features.map(([code, polygons]) => {
       const path = new Path2D();
       for (const rings of polygons) {
         for (const ring of rings) {
           for (let index = 0; index < ring.length; index += 2) {
-            const point = project(ring[index], ring[index + 1]);
+            const point = projection(ring[index], ring[index + 1]);
             if (index === 0) path.moveTo(...point);
             else path.lineTo(...point);
           }
@@ -75,14 +76,22 @@
     });
   }
 
-  function colour(distance) {
-    for (let index = 1; index < limits.length; index++) {
-      if (distance > limits[index]) continue;
-      const offset = (distance - limits[index - 1]) / (limits[index] - limits[index - 1]);
-      const rgb = palette[index - 1].map((low, channel) => Math.round(low + (palette[index][channel] - low) * offset));
-      return 'rgb(' + rgb.join(',') + ')';
+  function colour(distance, limit = defaultLimit) {
+    const value = Math.min(2, distance / limit * 2);
+    const index = Math.min(1, Math.floor(value));
+    const weight = value - index;
+    const rgb = palette[index].map((low, channel) => Math.round(low + (palette[index + 1][channel] - low) * weight));
+    return 'rgb(' + rgb.join(',') + ')';
+  }
+
+  function showRegion(detail, name, score, labels) {
+    detail.replaceChildren(
+      make('strong', '', name),
+      make('span', '', score ? score.distance.toFixed(2) + ' · ' + labels.heatmapUnits : labels.heatmapNoData)
+    );
+    if (score) {
+      detail.appendChild(make('span', '', labels.heatmapNearest + ' ' + score.name + ' · ' + labels.heatmapReferenceCount + ' ' + score.count));
     }
-    return 'rgb(' + palette.at(-1).join(',') + ')';
   }
 
   function regionControls(ranked, scores, names, language, labels, onSelect) {
@@ -103,36 +112,25 @@
     function inspect(code) {
       selectedRegions.set(ranked, code);
       select.value = scores.has(code) ? code : '';
-      detail.replaceChildren();
-      if (!code) return;
-      const score = scores.get(code);
-      detail.append(
-        make('strong', '', names.of(code)),
-        make('span', '', score ? score.distance.toFixed(2) + ' · ' + labels.heatmapUnits : labels.heatmapNoData)
-      );
-      if (score) {
-        detail.appendChild(make('span', '', labels.heatmapNearest + ' ' + score.name + ' · ' + labels.heatmapReferenceCount + ' ' + score.count));
-      }
+      if (code) showRegion(detail, names.of(code), scores.get(code), labels);
+      else detail.replaceChildren();
     }
 
     select.onchange = () => onSelect(select.value);
     return { element, inspect };
   }
 
-  function attribution(text) {
+  function attribution(text, url = countrySource) {
     const note = make('p', 'note-line', text);
     const source = make('a', 'heatmap-attribution', 'Natural Earth');
-    source.href = 'https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-details/';
+    source.href = url;
     source.target = '_blank';
     source.rel = 'noopener';
     note.append(document.createTextNode(' · '), source);
     return note;
   }
 
-  const globeColours = ['#ffa154', '#30ada1', '#33599e'];
-
-  function exportGlobe(globe, options, labels) {
-    const map = globe.snapshot(options);
+  function exportMap(map, limit, labels) {
     const output = document.createElement('canvas');
     output.width = map.width;
     output.height = map.height + 62;
@@ -149,7 +147,7 @@
     context.fillStyle = '#e8f1f7';
     context.fillText(labels.heatmapNearLabel + ' · 0', 14, y + 34);
     context.textAlign = 'right';
-    context.fillText(options.limit + '+ · ' + labels.heatmapFarLabel, output.width - 14, y + 34);
+    context.fillText(limit + '+ · ' + labels.heatmapFarLabel, output.width - 14, y + 34);
     context.textAlign = 'left';
     context.fillText(labels.heatmapUnits + ' · SJQ Lab · Natural Earth', 14, y + 51, output.width - 28);
     output.toBlob(blob => {
@@ -161,6 +159,179 @@
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }, 'image/png');
+  }
+
+  function loadProvinces(country) {
+    if (!provinceFiles.has(country)) {
+      provinceFiles.set(country, fetch('assets/data/heatmap-provinces/' + country + '.json?v=1')
+        .then(response => {
+          if (!response.ok) throw new Error('Province map unavailable');
+          return response.json();
+        }).catch(error => {
+          provinceFiles.delete(country);
+          throw error;
+        }));
+    }
+    return provinceFiles.get(country);
+  }
+
+  function mapLegend(limit, labels) {
+    const legend = make('div', 'heatmap-legend');
+    const gradient = make('div', 'heatmap-gradient');
+    gradient.setAttribute('aria-hidden', 'true');
+    gradient.style.background = 'linear-gradient(90deg,' + globeColours.join(',') + ')';
+    const scale = make('div', 'heatmap-scale');
+    scale.setAttribute('aria-label', labels.heatmapUnits);
+    scale.append(
+      make('span', '', '0 · ' + labels.heatmapNearLabel),
+      make('span', '', limit + '+ · ' + labels.heatmapFarLabel)
+    );
+    legend.append(gradient, scale, make('span', 'heatmap-no-data', labels.heatmapNoData));
+    return legend;
+  }
+
+  function pickPath(canvas, context, paths, event) {
+    const bounds = canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width * canvas.width;
+    const y = (event.clientY - bounds.top) / bounds.height * canvas.height;
+    return paths.find(({ code, path }) => code && context.isPointInPath(path, x, y, 'evenodd'))?.code;
+  }
+
+  function paintAreas(context, paths, scores, selected, limit) {
+    for (const { code, path } of paths) {
+      const score = scores.get(code);
+      context.fillStyle = score ? colour(score.distance, limit) : '#2c3b4e';
+      context.strokeStyle = '#122336';
+      context.lineWidth = 1.2;
+      context.fill(path, 'evenodd');
+      context.stroke(path);
+    }
+    const outline = selected && paths.find(({ code }) => code === selected)?.path;
+    if (outline) {
+      context.strokeStyle = '#f5fbff';
+      context.lineWidth = 2.3;
+      context.stroke(outline);
+    }
+  }
+
+  function mountProvinces(body, data, ranked, language, limit, labels) {
+    const areas = data.features.map(([code, english, chinese, polygons]) => ({
+      code, name: language === 'zh' ? chinese : english, polygons
+    }));
+    const scores = scoreRegions(ranked, name => data.lookup[name]);
+    const bounds = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const { polygons } of areas) {
+      for (const polygon of polygons) {
+        for (const ring of polygon) {
+          for (let i = 0; i < ring.length; i += 2) {
+            bounds[0] = Math.min(bounds[0], ring[i]);
+            bounds[1] = Math.min(bounds[1], ring[i + 1]);
+            bounds[2] = Math.max(bounds[2], ring[i]);
+            bounds[3] = Math.max(bounds[3], ring[i + 1]);
+          }
+        }
+      }
+    }
+    const canvas = make('canvas', 'heatmap-province-canvas heatmap-canvas');
+    canvas.width = 900;
+    canvas.height = 590;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', labels.heatmapProvinceMethod);
+    const context = canvas.getContext('2d');
+    const [west, south, east, north] = bounds;
+    const latitudeFactor = Math.cos((north + south) * Math.PI / 360);
+    const unit = Math.min((canvas.width - 44) / Math.max(0.01, (east - west) * latitudeFactor),
+      (canvas.height - 44) / Math.max(0.01, north - south));
+    const paths = regionPaths(areas.map(area => [area.code, area.polygons]), (lon, lat) => [
+      canvas.width / 2 + (lon - (west + east) / 2) * latitudeFactor * unit,
+      canvas.height / 2 + ((south + north) / 2 - lat) * unit
+    ]);
+    const titleByCode = new Map(areas.map(({ code, name }) => [code, name]));
+    const selector = make('label', 'heatmap-region');
+    selector.appendChild(make('span', '', labels.heatmapProvincePick));
+    const select = make('select');
+    select.id = 'heatmapProvince';
+    for (const { code, name } of areas.sort((a, b) => a.name.localeCompare(b.name, language))) {
+      select.add(new Option(scores.has(code) ? name : name + ' · ' + labels.heatmapNoData, code));
+    }
+    selector.appendChild(select);
+    const detail = make('div', 'heatmap-region-detail');
+    detail.setAttribute('role', 'status');
+    const controls = make('div', 'heatmap-controls');
+    controls.append(selector, detail);
+
+    function inspect(code) {
+      if (!code) return;
+      select.value = code;
+      showRegion(detail, titleByCode.get(code), scores.get(code), labels);
+      context.fillStyle = '#0c1928';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      paintAreas(context, paths, scores, code, limit);
+    }
+
+    select.onchange = () => inspect(select.value);
+    canvas.onclick = event => inspect(pickPath(canvas, context, paths, event));
+    const exportButton = make('button', 'btn ghost', labels.heatmapExport);
+    exportButton.type = 'button';
+    exportButton.onclick = () => exportMap(canvas, limit, labels);
+    const tools = make('div', 'heatmap-tools');
+    tools.appendChild(exportButton);
+    body.replaceChildren(canvas, tools, mapLegend(limit, labels), controls, attribution(labels.heatmapProvinceMethod, provinceSource));
+    inspect(scores.keys().next().value ?? areas[0]?.code);
+  }
+
+  function provinceDrilldown(host, world, geography, ranked, names, language, labels) {
+    const panel = make('section', 'heatmap-province');
+    panel.hidden = true;
+    const heading = make('h3');
+    const back = make('button', 'btn ghost', labels.heatmapBackWorld);
+    back.type = 'button';
+    const header = make('div', 'heatmap-province-head');
+    header.append(heading, back);
+    const body = make('div');
+    panel.append(header, body);
+    host.appendChild(panel);
+
+    const tools = make('div', 'heatmap-drilldown');
+    const open = make('button', 'btn ghost', labels.heatmapOpenProvinces);
+    open.type = 'button';
+    const status = make('span');
+    tools.append(open, status);
+
+    let requestId = 0;
+    back.onclick = () => {
+      requestId++;
+      panel.hidden = true;
+      world.hidden = false;
+      open.focus({ preventScroll: true });
+    };
+
+    function choose(country, limit) {
+      const available = Boolean(geography.provinceCoverage?.[country]);
+      open.hidden = !available;
+      status.textContent = country && !available ? labels.heatmapNoProvinces : '';
+      open.onclick = async () => {
+        const request = ++requestId;
+        world.hidden = true;
+        panel.hidden = false;
+        heading.textContent = names.of(country);
+        body.replaceChildren(make('p', 'empty', labels.heatmapProvinceLoading));
+        back.focus({ preventScroll: true });
+        header.scrollIntoView({ block: 'nearest' });
+        try {
+          const data = await loadProvinces(country);
+          if (panel.isConnected && !panel.hidden && requestId === request) {
+            mountProvinces(body, data, ranked, language, limit(), labels);
+          }
+        } catch {
+          if (panel.isConnected && !panel.hidden && requestId === request) {
+            body.replaceChildren(make('p', 'empty', labels.heatmapError));
+          }
+        }
+      };
+    }
+
+    return { element: tools, choose };
   }
 
   function bindGlobe(canvas, globe, change, choose) {
@@ -221,7 +392,7 @@
     });
   }
 
-  function mountGlobe(host, geography, scores, ranked, language, names, labels, fallback) {
+  function mountGlobe(host, geography, scores, ranked, language, names, labels, drilldown, fallback) {
     if (!window.SJQHeatmapGlobe) return false;
     const stage = make('div', 'heatmap-globe-stage');
     const canvas = make('canvas', 'heatmap-globe');
@@ -234,7 +405,7 @@
     const globe = window.SJQHeatmapGlobe.create(canvas, overlay, geography, scores, ranked, names);
     if (!globe) return false;
 
-    const options = { limit: 20, labels: true, grid: false, selected: selectedRegions.get(ranked) ?? scores.keys().next().value };
+    const options = { limit: defaultLimit, labels: true, grid: false, selected: selectedRegions.get(ranked) ?? scores.keys().next().value };
     function update(action) {
       action();
       globe.draw(options);
@@ -242,6 +413,7 @@
     function choose(code, focus = false) {
       options.selected = code;
       regions.inspect(code);
+      drilldown.choose(code, () => options.limit);
       if (focus) globe.focus(code);
       globe.draw(options);
     }
@@ -260,7 +432,7 @@
       button('−', labels.heatmapZoomOut, () => update(() => globe.zoom(0.8))),
       button('+', labels.heatmapZoomIn, () => update(() => globe.zoom(1.25))),
       button(labels.heatmapFit, labels.heatmapFit, () => update(globe.fit)),
-      button(labels.heatmapExport, labels.heatmapExport, () => exportGlobe(globe, options, labels))
+      button(labels.heatmapExport, labels.heatmapExport, () => exportMap(globe.snapshot(options), options.limit, labels))
     );
     const toggles = make('div', 'heatmap-tool-group');
     for (const [key, text] of [['labels', labels.heatmapShowLabels], ['grid', labels.heatmapShowGrid]]) {
@@ -300,7 +472,8 @@
     updateLegend();
     range.append(caption, slider);
     legend.append(gradient, scale, range);
-    host.append(stage, tools, legend, regions.element, attribution(labels.heatmapGlobeMethod));
+    legend.appendChild(make('span', 'heatmap-no-data', labels.heatmapNoData));
+    host.append(stage, tools, legend, regions.element, drilldown.element, attribution(labels.heatmapMethod));
     bindGlobe(canvas, globe, update, choose);
     choose(options.selected, true);
     const observer = new ResizeObserver(() => globe.draw(options));
@@ -322,7 +495,7 @@
   }
 
   function mount(host, geography, facets, ranked, language, labels, preview, openFull, tryGlobe = true) {
-    const scores = scoreCountries(ranked, facets, geography.lookup);
+    const scores = scoreRegions(ranked, name => geography.countryOverrides?.[name] ?? geography.lookup[facets[name]?.[1]]);
     host.replaceChildren();
     if (!scores.size) {
       host.appendChild(make('p', 'empty', labels.heatmapNoRegions));
@@ -330,7 +503,10 @@
     }
 
     const names = new Intl.DisplayNames([language === 'zh' ? 'zh-CN' : 'en'], { type: 'region' });
-    if (!preview && tryGlobe && mountGlobe(host, geography, scores, ranked, language, names, labels,
+    const world = make('div', 'heatmap-world');
+    host.appendChild(world);
+    const drilldown = preview ? null : provinceDrilldown(host, world, geography, ranked, names, language, labels);
+    if (!preview && tryGlobe && mountGlobe(world, geography, scores, ranked, language, names, labels, drilldown,
       () => mount(host, geography, facets, ranked, language, labels, preview, openFull, false))) return;
     const things = regionPaths(geography.features);
     const canvas = make('canvas', 'heatmap-canvas');
@@ -358,62 +534,36 @@
         ctx.lineTo(...project(180, lat));
         ctx.stroke();
       }
-      for (const { code, path } of things) {
-        const score = scores.get(code);
-        ctx.fillStyle = score ? colour(score.distance) : '#2c3b4e';
-        ctx.strokeStyle = '#122336';
-        ctx.lineWidth = 1.2;
-        ctx.fill(path, 'evenodd');
-        ctx.stroke(path);
-      }
-      const selection = selected && things.find(item => item.code === selected);
-      if (selection) {
-        ctx.strokeStyle = '#f5fbff';
-        ctx.lineWidth = 2.3;
-        ctx.stroke(selection.path);
-      }
+      paintAreas(ctx, things, scores, selected);
     }
 
-    const legend = make('div', 'heatmap-legend');
-    const gradient = make('div', 'heatmap-gradient');
-    gradient.setAttribute('aria-hidden', 'true');
-    gradient.style.background = 'linear-gradient(90deg,' +
-      limits.map(value => colour(value) + ' ' + (value / limits.at(-1) * 100) + '%').join(',') + ')';
-    const scale = make('div', 'heatmap-scale');
-    scale.setAttribute('aria-label', labels.heatmapUnits);
-    scale.append(make('span', '', labels.heatmapClose), make('span', '', labels.heatmapFar));
-    const baseline = make('span', 'heatmap-no-data', labels.heatmapNoData);
-    legend.append(gradient, scale, baseline);
-    host.append(canvas, legend);
+    world.append(canvas, mapLegend(defaultLimit, labels));
     draw();
 
     if (preview) {
       const more = make('button', 'btn ghost heatmap-open', labels.heatmapOpen);
       more.type = 'button';
       more.onclick = openFull;
-      host.appendChild(more);
+      world.appendChild(more);
       return;
     }
 
     const regions = regionControls(ranked, scores, names, language, labels, inspect);
-    host.appendChild(regions.element);
+    world.append(regions.element, drilldown.element);
 
     function inspect(code) {
       selected = code;
       regions.inspect(code);
+      drilldown.choose(code, () => defaultLimit);
       draw();
     }
 
-    canvas.addEventListener('click', event => {
-      const rect = canvas.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width * width;
-      const y = (event.clientY - rect.top) / rect.height * height;
-      const match = things.find(({ code, path }) => code && ctx.isPointInPath(path, x, y, 'evenodd'));
-      if (match) inspect(match.code);
-    });
+    canvas.onclick = event => {
+      const code = pickPath(canvas, ctx, things, event);
+      if (code) inspect(code);
+    };
     inspect(selected);
-
-    host.appendChild(attribution(labels.heatmapMethod));
+    world.appendChild(attribution(labels.heatmapMethod));
   }
 
   function render(host, ranked, language, labels, preview, openFull) {

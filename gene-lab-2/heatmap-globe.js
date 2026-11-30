@@ -4,8 +4,6 @@
   const radians = Math.PI / 180;
   const worldWidth = 1440;
   const worldHeight = 720;
-  const fieldWidth = 360;
-  const fieldHeight = 180;
   const basemaps = new WeakMap();
   const fields = new WeakMap();
 
@@ -117,43 +115,21 @@
     return result;
   }
 
-  function makeField(ranked, points) {
+  function makeField(ranked, base, scores) {
     if (fields.has(ranked)) return fields.get(ranked);
-    const pixels = new Uint8Array(fieldWidth * fieldHeight * 4);
-    const outer = Math.cos(18 * radians);
-    const core = Math.cos(8 * radians);
-    const rows = Array.from({ length: fieldHeight }, (_, i) => (90 - (i + 0.5) * 180 / fieldHeight) * radians);
-    const cols = Array.from({ length: fieldWidth }, (_, i) => ((i + 0.5) * 360 / fieldWidth - 180) * radians);
-    const sinLongitudes = cols.map(value => Math.sin(value));
-    const cosLongitudes = cols.map(value => Math.cos(value));
-    for (let row = 0; row < fieldHeight; row++) {
-      const y = Math.sin(rows[row]);
-      const parallel = Math.cos(rows[row]);
-      for (let col = 0; col < fieldWidth; col++) {
-        const x = sinLongitudes[col] * parallel;
-        const z = cosLongitudes[col] * parallel;
-        let total = 0;
-        let sum = 0;
-        let nearest = outer;
-        for (const { location, distance } of points) {
-          const similarity = location[0] * x + location[1] * y + location[2] * z;
-          if (similarity <= outer) continue;
-          const strength = (similarity - outer) ** 3;
-          sum += strength * distance;
-          total += strength;
-          nearest = Math.max(nearest, similarity);
-        }
-        if (total === 0) continue;
-        const index = (row * fieldWidth + col) * 4;
-        const value = Math.min(1, sum / total / 100) * 255;
-        pixels[index] = Math.floor(value);
-        pixels[index + 1] = Math.round((value - pixels[index]) * 255);
-        const coverage = Math.min(1, (nearest - outer) / (core - outer));
-        pixels[index + 3] = Math.round(coverage * coverage * (3 - 2 * coverage) * 255);
-      }
+    const canvas = makeCanvas(worldWidth, worldHeight);
+    const context = canvas.getContext('2d');
+    for (const { code, path } of base.regionPaths) {
+      const score = scores.get(code);
+      if (!score) continue;
+      const value = Math.min(100, score.distance) / 100 * 255;
+      const coarse = Math.floor(value);
+      const fine = Math.round((value - coarse) * 255);
+      context.fillStyle = 'rgb(' + coarse + ',' + fine + ',0)';
+      context.fill(path, 'evenodd');
     }
-    fields.set(ranked, pixels);
-    return pixels;
+    fields.set(ranked, canvas);
+    return canvas;
   }
 
   function program(gl) {
@@ -174,16 +150,15 @@
     return result;
   }
 
-  function texture(gl, index, input, width, height) {
+  function texture(gl, index, input, filter = gl.LINEAR) {
     const result = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + index);
     gl.bindTexture(gl.TEXTURE_2D, result);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (width) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, input);
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, input);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, input);
     return result;
   }
 
@@ -212,7 +187,7 @@
     const uniforms = Object.fromEntries(['basemap', 'field', 'orientation', 'scale', 'limit', 'grid']
       .map(name => [name, gl.getUniformLocation(shader, name)]));
     const baseTexture = texture(gl, 0, base.canvas);
-    const heatTexture = texture(gl, 1, makeField(ranked, points), fieldWidth, fieldHeight);
+    const heatTexture = texture(gl, 1, makeField(ranked, base, scores), gl.NEAREST);
     gl.uniform1i(uniforms.basemap, 0);
     gl.uniform1i(uniforms.field, 1);
 
