@@ -275,10 +275,9 @@
     }
 
     function focus(code) {
-      const point = byCode.get(code);
-      if (!point) return;
-      lon = point.lon;
-      lat = point.lat;
+      const location = geography.anchors[code];
+      if (!location) return;
+      [lon, lat] = location;
     }
 
     function fit() {

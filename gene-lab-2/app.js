@@ -30,12 +30,13 @@ const I18N = {
 
     heatmapTitle: "遗传热力图", heatmapSub: "按国家比较 G25 距离，查看有参考数据的省级地区",
     heatmapUnits: "G25 距离 × 100",
-    heatmapMapLabel: "世界地图，颜色表示各地区最接近的现代参考与当前样本的 G25 距离",
+    heatmapMapLabel: "世界地图，颜色表示各国固定参考与当前样本的 G25 距离",
     heatmapNoData: "暂无可定位参考", heatmapNoRegions: "当前参考库没有可用于地图的距离。",
     heatmapRegion: "选择国家或地区", heatmapChoose: "请选择", heatmapNearest: "最接近参考",
     heatmapReferenceCount: "该地区参考数", heatmapOpen: "打开完整热力图",
     heatmapLoading: "正在加载地图…", heatmapError: "地图数据加载失败，请切换页面后重试。",
-    heatmapMethod: "每个国家或地区按距离最近的现代参考上色，灰色表示缺少可定位的参考。",
+    heatmapMethod: "国家层使用固定的主体群体或多地区参考，每组至少 {min} 人。多组时先等权平均 G25 坐标，再计算距离。",
+    heatmapCountryReferences: "查看参考与样本量", heatmapNoCountryReference: "暂无符合样本量要求的国家参考",
     heatmapGlobeLabel: "遗传距离地球。拖动或按方向键旋转，使用加减键缩放。",
     heatmapNearLabel: "较接近", heatmapFarLabel: "较远", heatmapRange: "距离色阶上限",
     heatmapZoomOut: "缩小地图", heatmapZoomIn: "放大地图", heatmapFit: "聚焦近邻", heatmapExport: "导出 PNG",
@@ -84,12 +85,13 @@ const I18N = {
 
     heatmapTitle: "Genetic heatmap", heatmapSub: "Compare G25 distances by country and explore provinces with reference data",
     heatmapUnits: "G25 distance × 100",
-    heatmapMapLabel: "World map coloured by the G25 distance from the nearest modern reference in each region",
+    heatmapMapLabel: "World map coloured by G25 distance to each country’s fixed reference",
     heatmapNoData: "No located reference", heatmapNoRegions: "No reference distances are available for the map.",
     heatmapRegion: "Country or territory", heatmapChoose: "Choose a country or territory", heatmapNearest: "Closest reference",
     heatmapReferenceCount: "Regional references", heatmapOpen: "Open the full heatmap",
     heatmapLoading: "Loading the map…", heatmapError: "The map could not load. Switch views and try again.",
-    heatmapMethod: "Each country or territory is coloured by its closest modern reference. Grey indicates no located reference.",
+    heatmapMethod: "Countries use fixed major-population or multi-region references with at least {min} individuals per group. Where several groups are used, their G25 coordinates are averaged equally before calculating distance.",
+    heatmapCountryReferences: "References and sample sizes", heatmapNoCountryReference: "No country reference meeting the sample-size threshold",
     heatmapGlobeLabel: "Genetic distance globe. Drag or use the arrow keys to rotate. Use plus and minus to zoom.",
     heatmapNearLabel: "Closer", heatmapFarLabel: "Farther", heatmapRange: "Colour scale limit",
     heatmapZoomOut: "Zoom out", heatmapZoomIn: "Zoom in", heatmapFit: "Focus closest matches", heatmapExport: "Export PNG",
@@ -607,7 +609,7 @@ function heatmapCard(preview = false) {
   const host = el("div", "heatmap-host");
   card.appendChild(host);
   if (window.SJQGeneHeatmap) {
-    window.SJQGeneHeatmap.render(host, state.results, state.lang, t, preview, () => showReport("heatmap"));
+    window.SJQGeneHeatmap.render(host, state.results, state.sample, state.lib, state.lang, t, preview, () => showReport("heatmap"));
   } else {
     host.appendChild(el("p", "empty", t.heatmapError));
   }

@@ -361,3 +361,5 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .heatmap-province-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .heatmap-province-head h3 { line-height: 1.2; }
 .heatmap-province-canvas { cursor: pointer; max-width: 808px; margin-inline: auto; }
+.heatmap-reference-list summary { cursor: pointer; color: var(--accent); }
+.heatmap-reference-list ul { margin: 5px 0 0; padding-inline-start: 18px; }

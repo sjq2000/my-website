@@ -7,7 +7,7 @@
   const width = 1200;
   const height = 530;
   const padding = 23;
-  const defaultLimit = 20;
+  const defaultLimit = 50;
   const palette = [[255, 161, 84], [48, 173, 161], [51, 89, 158]];
   const globeColours = palette.map(rgb => 'rgb(' + rgb.join(',') + ')');
   const provinceFiles = new Map();
@@ -25,7 +25,7 @@
     if (!datasets) {
       datasets = Promise.all([
         fetch('assets/data/heatmap-geography.json?v=4'),
-        fetch('../assets/data/g25-facets.json?v=2')
+        fetch('assets/data/heatmap-country-references.json?v=1')
       ]).then(responses => {
         if (responses.some(response => !response.ok)) throw new Error('Map data unavailable');
         return Promise.all(responses.map(response => response.json()));
@@ -51,6 +51,20 @@
       }
     }
     return scores;
+  }
+
+  function scoreCountries(sample, library, data) {
+    const populations = new Map(library.filter(row => row.src !== 'ancient').map(row => [row.name, row]));
+    const scores = [];
+    for (const [code, names] of Object.entries(data.countries)) {
+      const rows = names.map(name => populations.get(name));
+      if (rows.some(row => !row || !(Number(row.name.match(/\(n=(\d+)\)$/)?.[1]) >= data.minimumSampleSize))) continue;
+      // The fixed reference gives every selected regional group equal weight.
+      const vector = sample.v.map((_, i) => rows.reduce((sum, row) => sum + row.v[i], 0) / rows.length);
+      const distance = Math.hypot(...vector.map((value, i) => value - sample.v[i])) * 100;
+      if (Number.isFinite(distance)) scores.push([code, { distance, references: names }]);
+    }
+    return new Map(scores.sort((a, b) => a[1].distance - b[1].distance));
   }
 
   function project(longitude, latitude) {
@@ -84,23 +98,31 @@
     return 'rgb(' + rgb.join(',') + ')';
   }
 
-  function showRegion(detail, name, score, labels) {
+  function showRegion(detail, name, score, labels, missing = labels.heatmapNoData) {
     detail.replaceChildren(
       make('strong', '', name),
-      make('span', '', score ? score.distance.toFixed(2) + ' · ' + labels.heatmapUnits : labels.heatmapNoData)
+      make('span', '', score ? score.distance.toFixed(2) + ' · ' + labels.heatmapUnits : missing)
     );
-    if (score) {
+    if (score?.references) {
+      const references = make('details', 'heatmap-reference-list');
+      references.open = score.references.length === 1;
+      references.appendChild(make('summary', '', labels.heatmapCountryReferences + ' (' + score.references.length + ')'));
+      const list = make('ul');
+      for (const reference of score.references) list.appendChild(make('li', '', reference));
+      references.appendChild(list);
+      detail.appendChild(references);
+    } else if (score) {
       detail.appendChild(make('span', '', labels.heatmapNearest + ' ' + score.name + ' · ' + labels.heatmapReferenceCount + ' ' + score.count));
     }
   }
 
-  function regionControls(ranked, scores, names, language, labels, onSelect) {
+  function regionControls(ranked, scores, regions, names, language, labels, onSelect) {
     const regionLabel = make('label', 'heatmap-region');
     regionLabel.appendChild(make('span', '', labels.heatmapRegion));
     const select = make('select');
     select.id = 'heatmapRegion';
     select.add(new Option(labels.heatmapChoose, ''));
-    for (const [code] of [...scores].sort(([a], [b]) => names.of(a).localeCompare(names.of(b), language))) {
+    for (const code of Object.keys(regions).sort((a, b) => names.of(a).localeCompare(names.of(b), language))) {
       select.add(new Option(names.of(code), code));
     }
     regionLabel.appendChild(select);
@@ -111,8 +133,8 @@
 
     function inspect(code) {
       selectedRegions.set(ranked, code);
-      select.value = scores.has(code) ? code : '';
-      if (code) showRegion(detail, names.of(code), scores.get(code), labels);
+      select.value = code || '';
+      if (code) showRegion(detail, names.of(code), scores.get(code), labels, labels.heatmapNoCountryReference);
       else detail.replaceChildren();
     }
 
@@ -175,7 +197,7 @@
     return provinceFiles.get(country);
   }
 
-  function mapLegend(limit, labels) {
+  function mapLegend(limit, labels, missing = labels.heatmapNoData) {
     const legend = make('div', 'heatmap-legend');
     const gradient = make('div', 'heatmap-gradient');
     gradient.setAttribute('aria-hidden', 'true');
@@ -186,7 +208,7 @@
       make('span', '', '0 · ' + labels.heatmapNearLabel),
       make('span', '', limit + '+ · ' + labels.heatmapFarLabel)
     );
-    legend.append(gradient, scale, make('span', 'heatmap-no-data', labels.heatmapNoData));
+    legend.append(gradient, scale, make('span', 'heatmap-no-data', missing));
     return legend;
   }
 
@@ -417,7 +439,7 @@
       if (focus) globe.focus(code);
       globe.draw(options);
     }
-    const regions = regionControls(ranked, scores, names, language, labels, code => choose(code, true));
+    const regions = regionControls(ranked, scores, geography.anchors, names, language, labels, code => choose(code, true));
 
     const tools = make('div', 'heatmap-tools');
     const zoom = make('div', 'heatmap-tool-group');
@@ -458,7 +480,7 @@
     const slider = make('input');
     slider.type = 'range';
     slider.min = '5';
-    slider.max = '50';
+    slider.max = '100';
     slider.value = String(options.limit);
     function updateLegend() {
       upper.textContent = options.limit + '+ · ' + labels.heatmapFarLabel;
@@ -472,7 +494,7 @@
     updateLegend();
     range.append(caption, slider);
     legend.append(gradient, scale, range);
-    legend.appendChild(make('span', 'heatmap-no-data', labels.heatmapNoData));
+    legend.appendChild(make('span', 'heatmap-no-data', labels.heatmapNoCountryReference));
     host.append(stage, tools, legend, regions.element, drilldown.element, attribution(labels.heatmapMethod));
     bindGlobe(canvas, globe, update, choose);
     choose(options.selected, true);
@@ -494,8 +516,7 @@
     return true;
   }
 
-  function mount(host, geography, facets, ranked, language, labels, preview, openFull, tryGlobe = true) {
-    const scores = scoreRegions(ranked, name => geography.lookup[facets[name]?.[1]]);
+  function mount(host, geography, scores, ranked, language, labels, preview, openFull, tryGlobe = true) {
     host.replaceChildren();
     if (!scores.size) {
       host.appendChild(make('p', 'empty', labels.heatmapNoRegions));
@@ -507,7 +528,7 @@
     host.appendChild(world);
     const drilldown = preview ? null : provinceDrilldown(host, world, geography, ranked, names, language, labels);
     if (!preview && tryGlobe && mountGlobe(world, geography, scores, ranked, language, names, labels, drilldown,
-      () => mount(host, geography, facets, ranked, language, labels, preview, openFull, false))) return;
+      () => mount(host, geography, scores, ranked, language, labels, preview, openFull, false))) return;
     const things = regionPaths(geography.features);
     const canvas = make('canvas', 'heatmap-canvas');
     canvas.width = width;
@@ -537,7 +558,7 @@
       paintAreas(ctx, things, scores, selected);
     }
 
-    world.append(canvas, mapLegend(defaultLimit, labels));
+    world.append(canvas, mapLegend(defaultLimit, labels, labels.heatmapNoCountryReference));
     draw();
 
     if (preview) {
@@ -548,7 +569,7 @@
       return;
     }
 
-    const regions = regionControls(ranked, scores, names, language, labels, inspect);
+    const regions = regionControls(ranked, scores, geography.anchors, names, language, labels, inspect);
     world.append(regions.element, drilldown.element);
 
     function inspect(code) {
@@ -566,10 +587,13 @@
     world.appendChild(attribution(labels.heatmapMethod));
   }
 
-  function render(host, ranked, language, labels, preview, openFull) {
+  function render(host, ranked, sample, library, language, labels, preview, openFull) {
     host.appendChild(make('p', 'empty', labels.heatmapLoading));
-    load().then(([geography, facets]) => {
-      if (host.isConnected) mount(host, geography, facets, ranked, language, labels, preview, openFull);
+    load().then(([geography, data]) => {
+      if (!host.isConnected) return;
+      const scores = scoreCountries(sample, library, data);
+      const method = labels.heatmapMethod.replace('{min}', data.minimumSampleSize);
+      mount(host, geography, scores, ranked, language, { ...labels, heatmapMethod: method }, preview, openFull);
     }).catch(() => {
       if (host.isConnected) host.replaceChildren(make('p', 'empty', labels.heatmapError));
     });
