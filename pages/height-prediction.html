@@ -807,7 +807,6 @@
           </div>
           <button type="button" id="heightAssessmentGenerate" class="btn-primary">更新生长评估</button>
         </div>
-        <button type="button" class="height-checkout" id="gaCheckout" hidden data-height-buy="ga" data-checkout-url="https://buy.stripe.com/cNibJ3gD36ZbbJb2pR3ZK0c">单买生长评估 · US$4.80</button>
         <div id="heightAssessmentReport" hidden></div>
       </section>
     </section>
@@ -1275,6 +1274,14 @@
       function render() {
         var out = document.getElementById('heightAssessmentReport');
         if (!out) return;
+        var f0 = flags();
+        if (!f0.hp) {
+          out.innerHTML = '<div class="ga-card"><div class="ga-tips"><b>需要先做成年身高预测。</b>' +
+            '生长评估会用到上面算出的年龄和身高位置，单独买没有意义。</div>' +
+            '<div class="ga-cta"><a href="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b" target="_blank" rel="noopener">先解锁成年身高预测 · US$4.80</a></div></div>';
+          out.hidden = false;
+          return;
+        }
         var r = build();
         var unlocked = !!flags().ga;
         var rows = r.parts.map(function (x) {
@@ -1289,7 +1296,7 @@
               rows +
               '<div class="ga-tips"><b>最该补的一项：</b>' + r.tip + '</div>' +
             '</div>' +
-            (unlocked ? '' : '<div class="ga-cta"><a href="https://buy.stripe.com/cNibJ3gD36ZbbJb2pR3ZK0c" target="_blank" rel="noopener">解锁完整评估 · US$4.80</a></div>') +
+            (unlocked ? '' : '<div class="ga-cta"><a href="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d" target="_blank" rel="noopener">两份一起买 · US$8.00（含成年身高报告）</a></div>') +
           '</div>';
         out.hidden = false;
       }
@@ -1297,8 +1304,6 @@
       var btn = document.getElementById('heightAssessmentGenerate');
       if (btn) btn.onclick = function () {
         render();
-        var ga = document.getElementById('gaCheckout');
-        if (ga) ga.hidden = !flags().ga;
       };
 
       function placeOverlay() {
@@ -1313,8 +1318,6 @@
         placeOverlay();
         var b = document.getElementById('heightAssessmentGenerate');
         if (b) b.hidden = false;            // 按钮一直显示
-        var g = document.getElementById('gaCheckout');
-        if (g) g.hidden = !flags().ga;      // 结账按钮等点过之后再出现
       }
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initVisibility);
