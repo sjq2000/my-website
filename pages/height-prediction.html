@@ -6,6 +6,7 @@
   <meta name="description" content="身高预测计算器，按出生年月和测量时间计算年龄，对比同龄平均身高并估算成年身高。">
   <title>【SJQ】身体数据实验室 | 身高预测计算器</title>
   <link rel="canonical" href="https://sjqlab.top/pages/height-prediction.html">
+  <meta name="referrer" content="strict-origin">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -362,81 +363,6 @@
 
 
 
-    /* Paid report upsell */
-    .paid-report-upsell {
-      margin: 22px 0 18px;
-      padding: 22px;
-      border-radius: 12px;
-      border: 1px solid rgba(0, 255, 136, 0.2);
-      background: linear-gradient(135deg, rgba(0, 255, 136, 0.08), rgba(0, 191, 255, 0.04));
-    }
-
-    .paid-report-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .paid-report-title {
-      color: #fff;
-      font-size: 18px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .paid-report-subtitle {
-      color: #aaa;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .paid-report-price {
-      color: #00ff88;
-      font-size: 28px;
-      font-weight: 900;
-      white-space: nowrap;
-    }
-
-    .paid-report-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .paid-report-item {
-      color: #bbb;
-      font-size: 13px;
-      line-height: 1.6;
-      padding: 12px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .paid-report-action {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-height: 44px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #00ff88, #00bfff);
-      color: #061010;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 800;
-      transition: all 0.3s;
-    }
-
-    .paid-report-action:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 22px rgba(0, 255, 136, 0.22);
-    }
-
-
     .growth-assessment {
       margin: 22px 0 18px;
       border-color: rgba(0, 255, 136, 0.16);
@@ -456,11 +382,6 @@
       margin-bottom: 18px;
     }
 
-    @media (max-width: 760px) {
-      .paid-report-head { flex-direction: column; }
-      .paid-report-list { grid-template-columns: 1fr; }
-      .paid-report-price { font-size: 24px; }
-    }
 
     footer {
       border-top: 1px solid rgba(255, 255, 255, 0.05);
@@ -568,32 +489,6 @@
     }
 
   
-    /* paid-report-upsell — 紧凑版（收进 680px 容器、清单化、按钮居中） */
-    .paid-report-upsell { max-width: 632px; margin: 22px auto 18px; padding: 20px; }
-    .paid-report-head { margin-bottom: 14px; align-items: center; gap: 12px; }
-    .paid-report-title { font-size: 16px; margin-bottom: 5px; }
-    .paid-report-subtitle { font-size: 13px; line-height: 1.65; }
-    .paid-report-price { font-size: 24px; }
-    .paid-report-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
-    .paid-report-item {
-      display: flex; align-items: flex-start; gap: 8px;
-      padding: 0; border: 0; background: none;
-      font-size: 13.5px; line-height: 1.6; color: #c6d3cf;
-    }
-    .paid-report-item::before {
-      content: "\2713"; color: #00ff88; font-weight: 800;
-      font-size: 13px; line-height: 1.6; flex: none;
-    }
-    .paid-report-action {
-      display: flex; width: fit-content; min-width: 190px;
-      margin: 0 auto; padding: 0 30px; min-height: 40px;
-      font-size: 14px; border-radius: 8px;
-    }
-
-    /* 与正文容器对齐 */
-    .paid-report-upsell { max-width: 832px; margin-left: auto; margin-right: auto; }
-
-
     @media (max-width: 720px) { .summary-grid { grid-template-columns: repeat(2, 1fr) !important; } }
 
     /* 免费靶身高 */
@@ -631,11 +526,33 @@
     html[data-theme="light"] .lock-card { background: #fff; border-color: rgba(6,113,63,.3); }
     .lock-card p { color: #b9c6d1; font-size: 13px; margin-bottom: 10px; }
     html[data-theme="light"] .lock-card p { color: #3a3a3a; }
-    .lock-card a.buy {
-      display: inline-block; padding: 9px 18px; border-radius: 9px; text-decoration: none;
+    .height-checkout {
+      display: inline-block; padding: 11px 14px; border: 0; border-radius: 9px; cursor: pointer;
       background: linear-gradient(135deg,#00bfff,#0080ff); color: #04121b; font-weight: 800; font-size: 13.5px;
     }
-    .lock-card .bundle { display: block; margin-top: 8px; color: #00ff88; font-size: 12.5px; }
+    .lock-card .bundle {
+      display: block; margin: 10px auto 0; padding: 4px;
+      border: 0; background: none; color: #00ff88; font: inherit; font-size: 13px;
+      text-decoration: underline; cursor: pointer;
+    }
+    html[data-theme="light"] .lock-card .bundle { color: #06713f; }
+    #heightCheckoutNotice { margin: 12px 0; color: #9ce4ee; }
+    html[data-theme="light"] #heightCheckoutNotice { color: #08596a; }
+    #heightCheckoutRetry { margin-bottom: 12px; }
+    .growth-assessment .form-grid { margin-top: 15px; }
+    .growth-assessment h3 { margin: 12px 0 8px; }
+    .growth-assessment .metric-pills {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;
+    }
+    .growth-assessment .metric-pill {
+      display: grid; gap: 4px; border: 1px solid currentColor; border-radius: 8px; padding: 8px;
+    }
+    .growth-assessment .report-progress-head { display: flex; justify-content: space-between; }
+    .growth-assessment .report-progress-track { height: 7px; background: #64748b4d; border-radius: 8px; margin-top: 6px; }
+    .growth-assessment .report-progress-fill { height: 100%; background: #008a64; border-radius: 8px; }
+    .growth-assessment .report-table { width: 100%; }
+    html[data-theme="light"] .growth-assessment :is(h2, h3, p) { color: #233746; }
+    [hidden] { display: none !important; }
     @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr !important; } }
 
     /* 区块标题 */
@@ -645,54 +562,6 @@
     html[data-theme="light"] .sec-title { color: #111; }
     html[data-theme="light"] .sec-sub { color: #444; }
 
-    /* 开发者入口 */
-    .dev-row { margin-top: 10px; text-align: center; }
-    .dev-link {
-      background: none; border: 0; padding: 0; cursor: pointer;
-      color: #4a4a4a; font-size: 12px; text-decoration: underline dotted;
-    }
-    .dev-link:hover { color: #888; }
-    .dev-box { display: inline-flex; gap: 6px; align-items: center; margin-left: 8px; }
-    .dev-box input {
-      width: 92px; padding: 4px 8px; font-size: 12.5px; border-radius: 7px;
-      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); color: #e0e0e0;
-    }
-    html[data-theme="light"] .dev-box input { background: #fff; border-color: rgba(0,0,0,.18); color: #111; }
-    .dev-ok {
-      padding: 4px 10px; font-size: 12.5px; border-radius: 7px; cursor: pointer;
-      background: rgba(0,191,255,.14); border: 1px solid rgba(0,191,255,.3); color: #e0e0e0;
-    }
-    html[data-theme="light"] .dev-ok { background: rgba(0,104,176,.08); border-color: rgba(0,104,176,.28); color: #111; }
-    .dev-msg { font-size: 12px; color: #ff8f8f; margin-left: 4px; }
-    .dev-msg.ok { color: #00ff88; }
-
-    /* 开发者：页脚小点 + 悬浮输入框 */
-    .dev-dot {
-      display: inline-block; margin-left: 10px; font-size: 11px; line-height: 1.4;
-      color: rgba(255, 255, 255, 0.30); cursor: pointer; user-select: none;
-      text-decoration: underline dotted;
-    }
-    .dev-dot:hover { color: rgba(255, 255, 255, 0.55); }
-    html[data-theme="light"] .dev-dot { color: rgba(0, 0, 0, 0.32); }
-    html[data-theme="light"] .dev-dot:hover { color: rgba(0, 0, 0, 0.6); }
-    .dev-panel {
-      position: fixed; left: 16px; bottom: 16px; z-index: 999;
-      display: flex; align-items: center; gap: 6px;
-      padding: 8px 10px; border-radius: 10px;
-      background: rgba(12, 16, 22, 0.96); border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
-    }
-    html[data-theme="light"] .dev-panel { background: #fff; border-color: rgba(0, 0, 0, .14); }
-    .dev-panel input {
-      width: 96px; padding: 5px 8px; font-size: 12.5px; border-radius: 7px;
-      background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .16); color: #e0e0e0;
-    }
-    html[data-theme="light"] .dev-panel input { background: #fff; border-color: rgba(0,0,0,.18); color: #111; }
-    .dev-panel button {
-      padding: 5px 12px; font-size: 12.5px; border-radius: 7px; cursor: pointer;
-      background: rgba(0, 191, 255, .16); border: 1px solid rgba(0, 191, 255, .32); color: #e0e0e0;
-    }
-    html[data-theme="light"] .dev-panel button { background: rgba(0,104,176,.08); border-color: rgba(0,104,176,.28); color: #111; }
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <script src="../assets/theme.js?v=16"></script>
@@ -753,9 +622,9 @@
       <div class="target-value-lg" id="targetValue" hidden>--</div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="heightPredictionForm">
       <div class="sec-head">
-        <div class="sec-title">精确身高预测</div>
+        <div class="sec-title">成年身高预测</div>
         <div class="sec-sub">按出生时间、测量时间和当前身高，估算同龄百分位与成年身高。</div>
       </div>
       <div class="form-grid">
@@ -792,108 +661,97 @@
       <p class="note">结果仅作发育趋势参考，实际成年身高还会受到遗传、营养、睡眠、运动和发育节奏影响。</p>
     </div>
 
+    <div id="heightCheckoutNotice" data-no-translate="true" role="status" tabindex="-1" hidden></div>
+    <button type="button" id="heightCheckoutRetry" class="btn-primary" hidden>再次核对付款</button>
     <div class="results pay-lock locked" id="results">
       <div class="lock-overlay"><div class="lock-card">
-        <p>完整报告：同龄百分位、成年身高预测、发育曲线与解读</p>
-        <a class="buy" href="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b" target="_blank" rel="noopener">解锁 · $4.80</a>
-        <a class="bundle" href="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d" target="_blank" rel="noopener">两份一起买 $8.00（省 $1.60）</a>
+        <p>查看成年身高估算、同龄百分位、发育曲线与解读。</p>
+        <button type="button" class="height-checkout" data-height-buy="hp" data-checkout-url="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b">解锁成年身高预测报告 · US$4.80</button>
+        <button type="button" class="bundle" data-height-buy="both" data-checkout-url="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d">加购生长评估，两份共 US$8.00</button>
       </div></div>
-      <div class="summary-grid">
-        <div class="summary-card">
-          <div class="summary-value" id="ageValue">--</div>
-          <div class="summary-label">当前年龄</div>
+      <div id="heightPredictionReport" inert>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-value" id="ageValue">--</div>
+            <div class="summary-label">当前年龄</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-value" id="percentileValue">--</div>
+            <div class="summary-label">同龄百分位</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-value" id="adultValue">--</div>
+            <div class="summary-label">预测成年身高</div>
+          </div>
         </div>
-        <div class="summary-card">
-          <div class="summary-value" id="percentileValue">--</div>
-          <div class="summary-label">同龄百分位</div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-value" id="adultValue">--</div>
-          <div class="summary-label">预测成年身高</div>
-        </div>
-      </div>
 
-      <div class="growth-chart-card" id="growthChartCard">
-        <div class="growth-chart-head">
-          <div class="growth-chart-title" id="growthChartTitle">身高发育曲线</div>
-          <div class="growth-chart-meta">年龄（岁） · 身高（cm）</div>
+        <div class="growth-chart-card" id="growthChartCard">
+          <div class="growth-chart-head">
+            <div class="growth-chart-title" id="growthChartTitle">身高发育曲线</div>
+            <div class="growth-chart-meta">年龄（岁） · 身高（cm）</div>
+          </div>
+          <div class="growth-chart-wrap">
+            <canvas id="growthChart" aria-label="身高发育百分位曲线"></canvas>
+          </div>
         </div>
-        <div class="growth-chart-wrap">
-          <canvas id="growthChart" aria-label="身高发育百分位曲线"></canvas>
-        </div>
-      </div>
 
-      <div class="panel">
-        <div class="report" id="reportText"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>指标</th>
-                <th>结果</th>
-              </tr>
-            </thead>
-            <tbody id="resultRows"></tbody>
-          </table>
+        <div class="panel">
+          <div class="report" id="reportText"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>指标</th>
+                  <th>结果</th>
+                </tr>
+              </thead>
+              <tbody id="resultRows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-
-    <div class="panel growth-assessment">
+    <section class="panel growth-assessment" id="heightAssessment">
       <h2>青少年生长状态评估</h2>
-      <p>填写营养相关指标，生成完整报告后查看营养状态、潜在身高亏损和补足后的参考身高。</p>
-      <div class="form-grid">
-        <div class="input-group">
-          <label>血清25羟基维生素D（ng/mL）</label>
-          <input type="number" id="vitaminD" placeholder="未填按22计算" min="0" max="100" step="0.1">
+      <p>结合营养、睡眠和运动，查看生长支持度与身高参考解读。</p>
+      <button type="button" class="height-checkout" data-height-buy="ga" data-checkout-url="https://buy.stripe.com/cNibJ3gD36ZbbJb2pR3ZK0c">单买生长评估 · US$4.80</button>
+      <div id="heightAssessmentForm" hidden>
+        <p>可补填以下项目。留空的项目会使用模型默认值。</p>
+        <div class="form-grid">
+          <div class="input-group">
+            <label>血清25羟基维生素D（ng/mL）</label>
+            <input type="number" id="vitaminD" placeholder="未填按22计算" min="0" max="100" step="0.1">
+          </div>
+          <div class="input-group">
+            <label>动物蛋白质摄入量（g/天）</label>
+            <input type="number" id="animalProtein" placeholder="未填按40计算" min="0" max="200" step="1">
+          </div>
+          <div class="input-group">
+            <label>Ca摄入量（mg/天）</label>
+            <input type="number" id="calciumIntake" placeholder="未填按500计算" min="0" max="2500" step="10">
+          </div>
+          <div class="input-group">
+            <label>睡眠时长（小时/天）</label>
+            <input type="number" id="sleepHours" placeholder="未填按7计算" min="0" max="14" step="0.1">
+          </div>
+          <div class="input-group">
+            <label>运动情况</label>
+            <select id="exerciseLevel">
+              <option value="">未填按偶尔运动计算</option>
+              <option value="0">完全不运动</option>
+              <option value="25">很少运动</option>
+              <option value="50">偶尔运动</option>
+              <option value="75">规律运动</option>
+              <option value="100">经常运动</option>
+            </select>
+          </div>
         </div>
-        <div class="input-group">
-          <label>动物蛋白质摄入量（g/天）</label>
-          <input type="number" id="animalProtein" placeholder="未填按40计算" min="0" max="200" step="1">
-        </div>
-        <div class="input-group">
-          <label>Ca摄入量（mg/天）</label>
-          <input type="number" id="calciumIntake" placeholder="未填按500计算" min="0" max="2500" step="10">
-        </div>
-        <div class="input-group">
-          <label>睡眠时长（小时/天）</label>
-          <input type="number" id="sleepHours" placeholder="未填按7计算" min="0" max="14" step="0.1">
-        </div>
-        <div class="input-group">
-          <label>运动情况</label>
-          <select id="exerciseLevel">
-            <option value="">未填按偶尔运动计算</option>
-            <option value="0">完全不运动</option>
-            <option value="25">很少运动</option>
-            <option value="50">偶尔运动</option>
-            <option value="75">规律运动</option>
-            <option value="100">经常运动</option>
-          </select>
-        </div>
+        <button type="button" id="heightAssessmentGenerate" class="btn-primary">更新生长评估</button>
       </div>
-    </div>
-
-
-    <!-- paid-report-upsell:start -->
-    <div class="paid-report-upsell">
-      <div class="paid-report-head">
-        <div>
-          <div class="paid-report-title">生成青少年生长状态评估</div>
-          <div class="paid-report-subtitle">结合维生素D、动物蛋白、钙摄入、睡眠和运动，评估生长状态、身高亏损与补足后的参考身高。</div>
-        </div>
-        <div class="paid-report-price">$4.80</div>
-      </div>
-      <div class="paid-report-list">
-        <div class="paid-report-item">综合进度：营养、睡眠、运动加权评估</div>
-        <div class="paid-report-item">潜在影响：估算可能亏损的成年身高</div>
-        <div class="paid-report-item">补足参考：给出优化后的身高参考值</div>
-      </div>
-      <a class="paid-report-action" data-buy="ga" href="https://buy.stripe.com/cNibJ3gD36ZbbJb2pR3ZK0c" target="_blank" rel="noopener">购买生长状态评估 · $4.80</a>
-      <a class="paid-report-action" data-buy="both" href="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d" target="_blank" rel="noopener" style="margin-top:8px;background:linear-gradient(135deg,#00ff88,#00bfff);color:#04121b">两份一起买 · $8.00（省 $1.60）</a>
-    </div>
-    <!-- paid-report-upsell:end -->
+      <div id="heightAssessmentReport" hidden></div>
+    </section>
+  </div>
 
   <footer>
     <p>&copy; 2025 【SJQ】身体数据实验室 &middot; Built with &#10084;&#65039;</p>
@@ -1226,7 +1084,6 @@
         window.heightPredictionData = {
           reportType: 'heightGrowth',
           title: '青少年生长状态评估',
-          price: '¥9.9',
           sex: sex,
           sexLabel: profile.label,
           age: age,
@@ -1263,7 +1120,6 @@
       window.heightPredictionData = {
         reportType: 'heightGrowth',
         title: '青少年生长状态评估',
-        price: '¥9.9',
         sex: sex,
         sexLabel: profile.label,
         age: age,
@@ -1276,7 +1132,7 @@
       window.dispatchEvent(new Event('sjq-height-result'));
     }
 
-    document.querySelectorAll('input').forEach(function(input) {
+    document.querySelectorAll('#heightPredictionForm input').forEach(function(input) {
       input.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') calculate();
       });
@@ -1294,99 +1150,8 @@
   </script>
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
-  <script>
-    function collectPaidReportData() {
-      var titleEl = document.querySelector('.page-header h1') || document.querySelector('h1');
-      var reportEl = document.getElementById('reportText');
-      var rowEls = Array.prototype.slice.call(document.querySelectorAll('#resultRows tr'));
-      var summaryEls = Array.prototype.slice.call(document.querySelectorAll('.summary-card'));
-      var resultEls = Array.prototype.slice.call(document.querySelectorAll('.result, [id$="Result"]'));
-
-      var rows = rowEls.map(function(row) {
-        return Array.prototype.slice.call(row.children).map(function(cell) {
-          return cell.textContent.trim();
-        }).join('：');
-      }).filter(Boolean);
-
-      var summaries = summaryEls.map(function(card) {
-        var value = card.querySelector('.summary-value');
-        var label = card.querySelector('.summary-label');
-        if (!value || !label) return '';
-        return label.textContent.trim() + '：' + value.textContent.trim();
-      }).filter(Boolean);
-
-      var looseResults = resultEls.map(function(el) {
-        return el.textContent.trim();
-      }).filter(function(text) {
-        return text && text !== '--';
-      });
-
-      var inputRows = Array.prototype.slice.call(document.querySelectorAll('.input-group')).map(function(group) {
-        var label = group.querySelector('label');
-        var input = group.querySelector('input');
-        if (!label || !input) return '';
-        return label.textContent.trim() + '：' + input.value;
-      }).filter(Boolean);
-
-      var vitaminD = parseFloat(document.getElementById('vitaminD').value);
-      var animalProtein = parseFloat(document.getElementById('animalProtein').value);
-      var calciumIntake = parseFloat(document.getElementById('calciumIntake').value);
-      var sleepHours = parseFloat(document.getElementById('sleepHours').value);
-      var exerciseLevel = parseFloat(document.getElementById('exerciseLevel').value);
-      vitaminD = isFinite(vitaminD) && vitaminD > 0 ? vitaminD : 22;
-      animalProtein = isFinite(animalProtein) && animalProtein > 0 ? animalProtein : 40;
-      calciumIntake = isFinite(calciumIntake) && calciumIntake > 0 ? calciumIntake : 500;
-      sleepHours = isFinite(sleepHours) && sleepHours > 0 ? sleepHours : 7;
-      exerciseLevel = isFinite(exerciseLevel) ? exerciseLevel : 50;
-
-      var data = {
-        title: titleEl ? titleEl.textContent.replace(/\s+/g, '') : document.title,
-        url: location.pathname.split('/').pop(),
-        createdAt: new Date().toLocaleString(),
-        inputs: inputRows,
-        summaries: summaries,
-        rows: rows,
-        looseResults: looseResults,
-        interpretation: reportEl ? reportEl.textContent.trim() : ''
-      };
-      if (window.heightPredictionData) {
-        Object.keys(window.heightPredictionData).forEach(function(key) {
-          data[key] = window.heightPredictionData[key];
-        });
-      }
-      data.vitaminD = vitaminD;
-      data.animalProtein = animalProtein;
-      data.calciumIntake = calciumIntake;
-      data.sleepHours = sleepHours;
-      data.exerciseLevel = exerciseLevel;
-
-      localStorage.setItem('paidReportData', JSON.stringify(data));
-    }
-
-    document.addEventListener('click', function(event) {
-      var link = event.target.closest && event.target.closest('.paid-report-action');
-      if (!link) return;
-      if (!window.heightPredictionData) {
-        event.preventDefault();
-        alert('请先完成身高预测计算');
-        return;
-      }
-      var vitaminD = parseFloat(document.getElementById('vitaminD').value);
-      var animalProtein = parseFloat(document.getElementById('animalProtein').value);
-      var calciumIntake = parseFloat(document.getElementById('calciumIntake').value);
-      var sleepHours = parseFloat(document.getElementById('sleepHours').value);
-      var exerciseLevel = parseFloat(document.getElementById('exerciseLevel').value);
-      vitaminD = isFinite(vitaminD) && vitaminD > 0 ? vitaminD : 22;
-      animalProtein = isFinite(animalProtein) && animalProtein > 0 ? animalProtein : 40;
-      calciumIntake = isFinite(calciumIntake) && calciumIntake > 0 ? calciumIntake : 500;
-      sleepHours = isFinite(sleepHours) && sleepHours > 0 ? sleepHours : 7;
-      exerciseLevel = isFinite(exerciseLevel) ? exerciseLevel : 50;
-      collectPaidReportData();
-    });
-  </script>
-
   <script src="../assets/i18n.js"></script>
-  <script src="../assets/height-share.js"></script>
+  <script defer src="../assets/height-share.js?v=2"></script>
 
   <script>
     function updateTargetHeight() {
@@ -1406,137 +1171,7 @@
 
   </script>
 
-  <script>
-    (function () {
-      var KEY = 'sjq-height-unlock';
-      var q = new URLSearchParams(location.search);
-      var paid = q.get('paid');
-      var have = {};
-      try { have = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { have = {}; }
-      if (paid === 'hp' || paid === 'both') { have.hp = true; have.ga = true; }
-      if (paid === 'ga' || paid === 'both') { have.ga = true; }
-      if (paid) { try { localStorage.setItem(KEY, JSON.stringify(have)); } catch (e) {} history.replaceState({}, '', location.pathname); }
-      window.__heightPaid = have;
-      var res = document.getElementById('results');
-      if (res && have.hp) res.classList.remove('locked');
-      var ga = document.querySelector('[data-buy="ga"]');
-      if (ga && have.ga) { ga.textContent = '已解锁 · 去填评估数据'; ga.href = 'paid-report.html'; }
-    })();
-  </script>
-
-  <script>
-    (function () {
-      var HASH = "78e370b587b145920213731b7c7c725e512b3b6577c51c800218a7c764c532ae"; // sha256('1985')
-      var KEY = 'sjq-height-unlock';
-
-      function sha256Hex(text) {
-        var buf = new TextEncoder().encode(text);
-        return crypto.subtle.digest('SHA-256', buf).then(function (d) {
-          var out = '';
-          new Uint8Array(d).forEach(function (b) { out += b.toString(16).padStart(2, '0'); });
-          return out;
-        });
-      }
-
-      function flags() {
-        try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
-      }
-
-      function applyUnlock() {
-        var f = flags();
-        var res = document.getElementById('results');
-        if (res && f.hp) res.classList.remove('locked');
-        var ga = document.querySelector('[data-buy="ga"]');
-        if (ga && f.ga) { ga.textContent = '已解锁 · 去填评估数据'; ga.href = 'paid-report.html'; }
-      }
-
-      function unlock(kind) {
-        var f = flags();
-        f.hp = true; f.ga = true;
-        try { localStorage.setItem(KEY, JSON.stringify(f)); } catch (e) {}
-        applyUnlock();
-      }
-
-      function buildDevRow(kind) {
-        var row = document.createElement('div');
-        row.className = 'dev-row';
-        var link = document.createElement('button');
-        link.className = 'dev-link';
-        link.type = 'button';
-        link.textContent = '开发者';
-        var box = document.createElement('span');
-        box.className = 'dev-box';
-        box.hidden = true;
-        var inp = document.createElement('input');
-        inp.type = 'password';
-        inp.placeholder = '口令';
-        inp.maxLength = 10;
-        var ok = document.createElement('button');
-        ok.className = 'dev-ok';
-        ok.type = 'button';
-        ok.textContent = '确定';
-        var msg = document.createElement('span');
-        msg.className = 'dev-msg';
-
-        link.onclick = function () { box.hidden = !box.hidden; if (!box.hidden) inp.focus(); };
-        ok.onclick = function () {
-          var v = (inp.value || '').trim();
-          if (!v) { msg.textContent = '请输入口令'; return; }
-          sha256Hex(v).then(function (h) {
-            if (h !== HASH) { msg.className = 'dev-msg'; msg.textContent = '口令不对'; return; }
-            msg.className = 'dev-msg ok';
-            msg.textContent = '已解锁';
-            unlock(kind);
-            box.hidden = true;
-          });
-        };
-        inp.onkeydown = function (e) { if (e.key === 'Enter') ok.click(); };
-
-        box.append(inp, ok, msg);
-        row.append(link, box);
-        return row;
-      }
-
-      // 隐蔽入口：页脚的小圆点连点 3 次
-      var box = null;
-      function showBox() {
-        if (box) { box.hidden = false; box.querySelector('input').focus(); return; }
-        box = document.createElement('div');
-        box.className = 'dev-panel';
-        var inp = document.createElement('input');
-        inp.type = 'password';
-        inp.placeholder = '口令';
-        inp.maxLength = 10;
-        var ok = document.createElement('button');
-        ok.textContent = '确定';
-        var msg = document.createElement('span');
-        msg.className = 'dev-msg';
-        ok.onclick = function () {
-          var v = (inp.value || '').trim();
-          if (!v) { msg.textContent = '请输入'; return; }
-          sha256Hex(v).then(function (h) {
-            if (h !== HASH) { msg.className = 'dev-msg'; msg.textContent = '不对'; return; }
-            msg.className = 'dev-msg ok';
-            msg.textContent = '已解锁';
-            unlock();
-            setTimeout(function () { box.hidden = true; }, 600);
-          });
-        };
-        inp.onkeydown = function (e) { if (e.key === 'Enter') ok.click(); };
-        box.append(inp, ok, msg);
-        document.body.appendChild(box);
-        inp.focus();
-      }
-
-      var dot = document.createElement('span');
-      dot.className = 'dev-dot';
-      dot.textContent = '开发者';
-      dot.onclick = function () { showBox(); };
-      var footer = document.querySelector('footer');
-      (footer || document.body).appendChild(dot);
-
-      applyUnlock();
-    })();
-  </script>
+  <script src="../assets/height-growth-report.js"></script>
+  <script src="../assets/height-checkout.js" defer></script>
 </body>
 </html>

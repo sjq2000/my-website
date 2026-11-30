@@ -7,7 +7,7 @@
   section.dataset.noTranslate = 'true';
   section.hidden = true;
   section.innerHTML = '<div class="height-share-copy"><p class="height-share-eyebrow">SJQ · RESULT CARD</p><h2></h2><p class="height-share-note"></p><label class="height-share-option"><input type="checkbox"><span></span></label><div class="height-share-actions"><button type="button" data-action="download"></button><button type="button" data-action="share"></button><button type="button" data-action="copy"></button></div><p class="height-share-status" role="status" aria-live="polite"></p></div><img class="height-share-image" width="1080" height="1440" alt="">';
-  results.appendChild(section);
+  document.getElementById('heightPredictionReport').appendChild(section);
   const style = document.createElement('style');
   style.textContent = '.height-share[hidden]{display:none}.height-share{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);gap:32px;align-items:center;margin:24px 0;padding:28px;border:1px solid #245164;border-radius:20px;background:linear-gradient(135deg,#10212b,#0b111b);text-align:left}.height-share h2{font-size:24px;color:#fff;margin:8px 0 14px}.height-share-eyebrow{font-size:12px;letter-spacing:2px;color:#39d7e8}.height-share-note{font-size:16px;color:#b3c4ce;line-height:1.7}.height-share-option{display:flex;gap:10px;align-items:center;margin:20px 0;font-size:14px;color:#c9dae5}.height-share-option input{width:18px;height:18px;accent-color:#00bfff}.height-share-actions{display:flex;flex-wrap:wrap;gap:10px}.height-share-actions button{border:1px solid #356075;border-radius:10px;padding:12px 16px;background:#172d3a;color:#f3faff;font:600 14px/1.4 inherit;cursor:pointer}.height-share-actions button:first-child{background:#00bfff;color:#07131a;border-color:#00bfff}.height-share-actions button:focus-visible{outline:2px solid #fff;outline-offset:3px}.height-share-status{font-size:14px;min-height:24px;color:#9fe0ee;line-height:1.6}.height-share-image{width:100%;height:auto;border-radius:16px;border:1px solid #294958;box-shadow:0 12px 32px #0005}@media(max-width:650px){.height-share{grid-template-columns:1fr;padding:20px;gap:20px}.height-share-image{max-width:300px;margin:auto}.height-share-actions button{flex:1 1 120px}}';
   document.head.appendChild(style);
@@ -96,11 +96,15 @@
   });
   includeDetails.addEventListener('change', render);
   window.addEventListener('sjq-language-change', render);
-  window.addEventListener('sjq-height-result', () => {
+  window.addEventListener('sjq-height-result', () => track('calculator_complete'));
+  window.addEventListener('sjq-height-report-updated', () => {
     const data = window.heightPredictionData;
-    if (!data || ![data.predictedAdult, data.currentHeight, data.percentile].every(Number.isFinite)) return;
+    if (results.classList.contains('locked') || !data || ![data.predictedAdult, data.currentHeight, data.percentile].every(Number.isFinite)) {
+      section.hidden = true;
+      return;
+    }
     snapshot = {predictedAdult:data.predictedAdult, currentHeight:data.currentHeight, percentile:data.percentile, isMature:!!data.isMature};
-    status.textContent = ''; section.hidden = false; render(); track('calculator_complete');
+    status.textContent = ''; section.hidden = false; render();
   });
   function invalidate() { snapshot = null; section.hidden = true; window.heightPredictionData = null; }
   window.addEventListener('sjq-height-invalidated', invalidate);

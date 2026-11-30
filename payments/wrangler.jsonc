@@ -1,0 +1,6 @@
+{
+  "name": "sjqlab-height-payments",
+  "main": "verify-height-order.mjs",
+  "compatibility_date": "2026-11-30",
+  "vars": { "SITE_ORIGIN": "https://sjqlab.top" }
+}
