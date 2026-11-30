@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="中文基因坐标分析工具：在浏览器本地完成数据导入、参考群体、目标样本、基因距离、单样本拟合和多样本拟合。">
-  <title>【SJQ】身体数据实验室 | 基因坐标实验室</title>
+  <title>【SJQ】基因分析实验室 · 高级工作台</title>
   <link rel="canonical" href="https://sjqlab.top/pages/gene-lab.html">
   <style>
     :root {
@@ -446,6 +446,8 @@
     .sample-item small { display: block; overflow: hidden; color: #687683; font: 12px/1.5 Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
     .sample-delete { min-height: 34px; padding: 6px 10px; border: 1px solid rgba(255,127,143,.25); border-radius: 8px; background: rgba(255,127,143,.06); color: #ff9dab; cursor: pointer; }
     .sample-delete:hover { background: rgba(255,127,143,.13); }
+    .sample-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .lab-overview-link { display: inline-flex; position: relative; z-index: 1; margin-top: 12px; text-decoration: none; }
 
     @media (max-width: 860px) {
       .data-workspace { grid-template-columns: 1fr; }
@@ -548,8 +550,7 @@
       <li class="nav-dropdown"><a href="fitness-calculator.html" class="active">项目</a><div class="nav-dropdown-menu">
         <a href="fitness-calculator.html">体测计算器</a><a href="body-fat-calculator.html">体脂率计算器</a><a href="testosterone.html">睾酮评估</a>
         <a href="muscle-potential.html">增肌潜力计算器</a><a href="height-prediction.html">身高预测计算器</a><a href="bio-age-calculator.html">生理年龄计算器</a>
-        <a href="gene-lab.html" class="active">基因分析实验室</a><a href="private-service.html">私人分析服务</a>
-        <a href="../gene-lab-2/index.html">基因实验室 2</a>
+        <a href="../gene-lab-2/index.html" class="active">基因分析实验室</a><a href="private-service.html">私人分析服务</a>
       </div></li>
       <li><a href="column.html">专栏</a></li><li><a href="records.html">个人记录</a></li>
     </ul>
@@ -558,9 +559,10 @@
   <main>
     <header class="page-header">
       <div class="eyebrow">SJQ G25 Workbench</div>
-      <h1>基因<span>坐标实验室</span></h1>
-      <p>六个页签：① 成分换算 → ② 距离分析 → ③ 成分拟合 → ④ 数据导入 → ⑤ 天赋评分 → ⑥ 祖源估算。普通用户只用前两个就能出结果，高级选项默认折叠。</p>
+      <h1>高级工作台</h1>
+      <p>导入坐标、自选参考群体、比较基因距离，或进行单样本和多样本拟合。</p>
       <div class="status-row"><span class="status-pill"><span class="status-dot"></span>每行 25 个数字 · 自动校验</span><span class="status-pill secondary">本地计算 · 数据不上传</span></div>
+      <a class="btn ghost lab-overview-link" href="../gene-lab-2/index.html#overview">返回报告总览</a>
     </header>
 
     <section class="lab-shell" aria-label="Global25 中文分析工作区">
@@ -868,6 +870,7 @@
   </main>
   <footer>© 2025 【SJQ】身体数据实验室 · G25 Workbench 在浏览器本地运行</footer>
 
+  <script src="../assets/gene-sample.js?v=1"></script>
   <script>
     const DIMENSIONS = 25;
     const state = { source: [], target: [], sourceError: "", targetError: "", files: [], activeFile: -1, filteredLines: [], library: { loading: true, rows: [], sources: [], total: 0 }, distanceBlocks: [], distanceText: [], singleBlocks: [], singleText: [], multiCsv: "", multiTsv: "" };
@@ -1621,8 +1624,21 @@
       const query = search.value, matches = state[kind].filter(row => matchesFilter(row.name, query)), visible = matches.slice(0, 250);
       counter.textContent = matches.length + (matches.length > 250 ? "（仅展示前 250 条）" : "");
       if (!visible.length) { list.innerHTML = `<div class="empty-state" style="padding:20px">${state[kind].length ? "没有匹配的样本" : "暂无样本"}</div>`; return; }
-      list.innerHTML = visible.map(row => `<article class="sample-item"><div><strong>${escapeHtml(row.name)}</strong><small>${row.values.slice(0,4).map(value => Number(value).toFixed(6)).join(", ")} … 共 25 维</small></div><button class="sample-delete" type="button" data-delete-line="${row.lineIndex}">删除</button></article>`).join("");
+      list.innerHTML = visible.map(row => {
+        const reportButton = kind === "target"
+          ? `<button class="btn ghost" type="button" data-report-line="${row.lineIndex}">在总览查看</button>` : "";
+        return `<article class="sample-item"><div><strong>${escapeHtml(row.name)}</strong><small>${row.values.slice(0,4).map(value => Number(value).toFixed(6)).join(", ")} … 共 25 维</small></div><div class="sample-actions">${reportButton}<button class="sample-delete" type="button" data-delete-line="${row.lineIndex}">删除</button></div></article>`;
+      }).join("");
       list.querySelectorAll("[data-delete-line]").forEach(button => button.addEventListener("click", () => { removeSampleLines(kind, [Number(button.dataset.deleteLine)]); managerMessage(kind, "已删除 1 个样本。", true); }));
+      list.querySelectorAll("[data-report-line]").forEach(button => button.addEventListener("click", () => {
+        const row = state.target.find(sample => sample.lineIndex === Number(button.dataset.reportLine));
+        if (!row) return;
+        if (!SJQGeneSample.write({ name: row.name, v: row.values, src: "workbench" })) {
+          managerMessage("target", "浏览器无法保存当前样本，请复制整行坐标到报告总览。");
+          return;
+        }
+        location.href = "../gene-lab-2/index.html#overview";
+      }));
     }
     ["source","target"].forEach(kind => {
       document.getElementById(`${kind}LibrarySearch`).addEventListener("input", () => { libraryMessage(kind, ""); renderLibraryResults(kind); });
@@ -2763,6 +2779,35 @@ var EST_COUNTRY = {
 })();
 
   </script>
+<script>
+  (function () {
+    const tabs = { "#fit": "single", "#fit-active": "single", "#distance-active": "analyze", "#convert": "convert", "#pgs": "pgs" };
+    function openSection() {
+      const tab = tabs[location.hash];
+      if (!tab) return;
+      if (location.hash.endsWith("-active")) {
+        const line = SJQGeneSample.toRow(SJQGeneSample.read());
+        if (line) {
+          const sample = parseCoordinates(line).rows[0];
+          if (sample) {
+            let sampleIndex = state.target.findIndex(row =>
+              (row.name === sample.name || row.name.startsWith(sample.name + "#")) &&
+              row.values.every((value, index) => value === sample.values[index]));
+            if (sampleIndex < 0) {
+              targetInput.value = [targetInput.value.trim(), line].filter(Boolean).join("\n");
+              refreshData("target");
+              sampleIndex = state.target.length - 1;
+            }
+            document.getElementById("singleTarget").value = String(sampleIndex);
+          }
+        }
+      }
+      document.querySelector(`[data-tab="${tab}"]`)?.click();
+    }
+    openSection();
+    window.addEventListener("hashchange", openSection);
+  })();
+</script>
 <script src="../assets/i18n.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* 基因实验室 2 — 本地 G25 分析工作台 */
+/* 基因分析实验室 — 报告总览 */
 "use strict";
 
 const LS = {
@@ -11,8 +11,12 @@ const I18N = {
     dashboard: "总览", matches: "匹配", breakdown: "成分拆解", heatmap: "热力图",
     upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本",
     sample: "样本", noSample: "未载入样本", loadDemo: "载入示例样本", demoLoaded: "已载入示例样本",
-    upgrade: "升级", planFree: "FREE", planPro: "PRO",
-    matchesTitle: "最接近的人群", matchesSub: "按 G25 欧氏距离排序，越小越接近",
+    upgrade: "预览完整版", planFree: "FREE", planPro: "预览",
+    lab: "基因分析实验室", tools: "分析工具", advanced: "高级工作台",
+    fitSample: "用当前样本拟合", distanceSample: "用当前样本比距离",
+    addSample: "添加样本", coordinateConversion: "G25 成分换算与购买",
+    pgs: "多基因评分", sampleStorageError: "浏览器无法保存当前样本，请在高级工作台粘贴坐标。",
+    matchesTitle: "最接近的人群", matchesSub: "内置参考群体 · 原始 G25 欧氏距离",
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
     unlockAll: "解锁完整排名", unlockMatches: "免费版只展示前 5 个匹配。",
     unlockBreakdown: "免费版只展示前 4 个成分。",
@@ -27,8 +31,8 @@ const I18N = {
     generate: "生成坐标", needPercent: "至少填一项百分比",
     estNameMofang: "23魔方估算", estNameWegene: "微基因估算",
     load: "载入", clear: "清空", save: "保存", delete: "删除",
-    savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "至少要 25 个数字",
-    langBtn: "EN", themeBtn: "☀", proHint: "已解锁",
+    savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
+    langBtn: "EN", themeBtn: "☀", proHint: "退出预览",
     unlock: "解锁报告",
     fit: "拟合度", residual: "残差", other: "其他",
     srcOwn: "上传自己的 G25 坐标", srcOwnHint: "已有 25 维坐标？直接粘贴或选文件",
@@ -43,8 +47,12 @@ const I18N = {
     dashboard: "Dashboard", matches: "Matches", breakdown: "Breakdown", heatmap: "Heatmap",
     upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample",
     sample: "Sample", noSample: "No sample loaded", loadDemo: "Load demo sample", demoLoaded: "Demo sample loaded",
-    upgrade: "Upgrade", planFree: "FREE", planPro: "PRO",
-    matchesTitle: "Closest matches", matchesSub: "Ranked by G25 Euclidean distance",
+    upgrade: "Preview full report", planFree: "FREE", planPro: "PREVIEW",
+    lab: "Genetic Analysis Lab", tools: "Analysis tools", advanced: "Advanced workbench",
+    fitSample: "Fit current sample", distanceSample: "Compare current sample",
+    addSample: "Add a sample", coordinateConversion: "G25 conversion and checkout",
+    pgs: "Polygenic scores", sampleStorageError: "The browser could not save this sample. Paste its coordinates in the advanced workbench.",
+    matchesTitle: "Closest matches", matchesSub: "Built-in references · G25 Euclidean distance",
     closest: "Closest", distance: "Distance", tier: "Proximity", rank: "#",
     unlockAll: "Unlock full ranking", unlockMatches: "Free plan shows the top 5 matches.",
     unlockBreakdown: "Free plan shows the top 4 components.",
@@ -59,8 +67,8 @@ const I18N = {
     generate: "Generate", needPercent: "Fill at least one percentage",
     estNameMofang: "23Mofang estimate", estNameWegene: "WeGene estimate",
     load: "Load", clear: "Clear", save: "Save", delete: "Delete",
-    savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "need at least 25 numbers",
-    langBtn: "中文", themeBtn: "☾", proHint: "Unlocked",
+    savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
+    langBtn: "中文", themeBtn: "☾", proHint: "Exit preview",
     unlock: "Unlock report",
     fit: "Fit", residual: "Residual", other: "Other",
     srcOwn: "Upload your own G25 coordinates", srcOwnHint: "Already have 25 values? Paste or pick a file",
@@ -79,8 +87,8 @@ const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
   plan: LS.get("gl2-plan", "free"),
-  view: LS.get("gl2-view", "dashboard"),
-  sample: LS.get("gl2-sample", null),
+  view: location.hash === "#overview" ? "dashboard" : LS.get("gl2-view", "dashboard"),
+  sample: SJQGeneSample.read(),
   saved: LS.get("gl2-saved", []),
   estSize: LS.get("gl2-est-size", 4),
   lib: [],
@@ -242,7 +250,6 @@ function persist() {
   LS.set("gl2-theme", state.theme);
   LS.set("gl2-plan", state.plan);
   LS.set("gl2-view", state.view);
-  LS.set("gl2-sample", state.sample);
   LS.set("gl2-saved", state.saved);
   LS.set("gl2-est-size", state.estSize);
 }
@@ -269,6 +276,8 @@ function closeModal() { $("#modalMask").hidden = true; }
 /* ---------------- top bar / sidebar ---------------- */
 function renderTopbar() {
   const t = T();
+  $("#geneLabTitle").textContent = t.lab;
+  $("#geneLabMenu").textContent = t.lab;
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
   $("#planBadge").textContent = state.plan === "pro" ? t.planPro : t.planFree;
   $("#langBtn").textContent = state.lang === "zh" ? "EN" : "中文";
@@ -305,6 +314,27 @@ function renderSidebar() {
     b.onclick = () => { state.view = id; persist(); render(); };
     nav.appendChild(b);
   }
+  nav.appendChild(el("div", "nav-sep"));
+  nav.appendChild(el("div", "nav-cap", t.tools));
+  nav.append(
+    workbenchLink(t.advanced, state.sample ? "#fit-active" : "#fit", "nav-item"),
+    workbenchLink(t.coordinateConversion, "#convert", "nav-item"),
+    workbenchLink(t.pgs, "#pgs", "nav-item")
+  );
+}
+
+function workbenchLink(label, section, className) {
+  const link = el("a", className + " workbench-link");
+  link.textContent = label;
+  link.href = "../pages/gene-lab.html" + section;
+  if (section.endsWith("-active")) {
+    link.addEventListener("click", event => {
+      if (SJQGeneSample.write(state.sample)) return;
+      event.preventDefault();
+      toast(T().sampleStorageError);
+    });
+  }
+  return link;
 }
 
 /* ---------------- cards ---------------- */
@@ -392,11 +422,9 @@ function breakdownCard(preview) {
     card.appendChild(warn);
   }
 
-  if (!preview) {
-    const meta = el("p", "note-line");
-    meta.textContent = (state.breakdown.modelLabel || "") + " · " + t.residual + " " + state.breakdown.residual.toFixed(4);
-    card.appendChild(meta);
-  }
+  const meta = el("p", "note-line");
+  meta.textContent = (state.breakdown.modelLabel || "") + " · " + t.residual + " " + state.breakdown.residual.toFixed(4);
+  card.appendChild(meta);
   return card;
 }
 
@@ -420,7 +448,22 @@ function viewDashboard() {
   const t = T();
   const wrap = el("div");
   const head = el("div", "page-head");
-  head.innerHTML = "<h1>" + t.dashboard + "</h1><p>" + (state.sample ? state.sample.name : t.noSample) + "</p>";
+  const title = el("h1");
+  title.textContent = t.dashboard;
+  const sampleName = el("p");
+  sampleName.textContent = state.sample ? state.sample.name : t.noSample;
+  const actions = el("div", "report-actions");
+  const addSample = el("button", "btn primary");
+  addSample.textContent = t.addSample;
+  addSample.onclick = openPicker;
+  actions.appendChild(addSample);
+  if (state.sample) {
+    actions.append(
+      workbenchLink(t.fitSample, "#fit-active", "btn"),
+      workbenchLink(t.distanceSample, "#distance-active", "btn")
+    );
+  }
+  head.append(title, sampleName, actions);
   wrap.appendChild(head);
 
   if (!state.sample) {
@@ -610,7 +653,9 @@ function viewSaved() {
     const tb = el("tbody");
     state.saved.forEach((s, i) => {
       const tr = el("tr");
-      tr.innerHTML = "<td>" + s.name + '</td><td class="num">' + s.v.length + "</td><td></td>";
+      tr.innerHTML = '<td></td><td class="num"></td><td></td>';
+      tr.cells[0].textContent = s.name;
+      tr.cells[1].textContent = s.v.length;
       const td = tr.lastElementChild;
       const bUse = el("button", "btn ghost small", t.load);
       bUse.onclick = () => loadSample({ name: s.name, v: s.v, src: "saved" });
@@ -794,22 +839,29 @@ function loadSample(s) {
   state.sample = s;
   rank();
   state.breakdown = breakdown(s);
-  persist();
+  SJQGeneSample.write(s);
   closeModal();
   state.view = "dashboard";
+  persist();
   render();
   toast(T().sampleLoaded + ": " + s.name);
 }
 
 function parseG25(line) {
-  if (!line) return null;
-  const m = line.split(":");
+  const input = line.trim().replace(/，/g, ",");
+  if (!input || /[\r\n]/.test(input)) return null;
+  const cells = input.split(",").map(cell => cell.trim());
   let name = "sample";
-  let body = line;
-  if (m.length >= 2) { name = m[0].trim(); body = m.slice(1).join(":"); }
-  const nums = body.split(/[,\s]+/).map(Number).filter((x) => Number.isFinite(x));
-  if (nums.length < 25) return null;
-  return { name: name || "sample", v: nums.slice(0, 25), src: "manual" };
+  let values;
+  if (cells.length === 26) {
+    [name, ...values] = cells;
+  } else {
+    const colon = input.indexOf(":");
+    if (colon >= 0) name = input.slice(0, colon).trim();
+    values = input.slice(colon + 1).trim().split(/\s*,\s*|\s+/);
+  }
+  if (values.length !== 25 || values.some(value => !value || !Number.isFinite(Number(value)))) return null;
+  return { name: name || "sample", v: values.map(Number), src: "manual" };
 }
 
 /* ---------------- render ---------------- */
@@ -840,7 +892,7 @@ function bind() {
   $("#upgradeBtn").onclick = () => {
     state.plan = state.plan === "pro" ? "free" : "pro";
     persist(); render();
-    toast(state.plan === "pro" ? "PRO" : "FREE");
+    toast(state.plan === "pro" ? T().planPro : T().planFree);
   };
 }
 

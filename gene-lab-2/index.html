@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>基因实验室 2 · DNA 分析工作台</title>
+<title>基因分析实验室 · 报告总览</title>
 <link rel="stylesheet" href="../assets/theme-light.css?v=17">
 <link rel="stylesheet" href="nav.css?v=17">
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 <script src="../assets/theme.js?v=17"></script>
 </head>
 <body>
@@ -25,8 +25,7 @@
         <a href="../pages/testosterone.html">睾酮评估</a>
         <a href="../pages/muscle-potential.html">增肌潜力计算器</a>
         <a href="../pages/bio-age-calculator.html">生理年龄计算器</a>
-        <a href="../pages/gene-lab.html">基因分析实验室</a>
-        <a href="index.html" class="active">基因实验室 2</a>
+        <a href="index.html" class="active" id="geneLabMenu">基因分析实验室</a>
         <a href="../pages/private-service.html">私人分析服务</a>
         <a href="../support.html">支持宋珏清</a>
       </div>
@@ -37,7 +36,7 @@
 </nav>
 
 <header class="topbar">
-  <div class="brand"><span class="brand-mark">GL2</span><span class="brand-text">基因实验室 2</span><span class="beta">beta</span></div>
+  <div class="brand"><span class="brand-mark">G25</span><span class="brand-text" id="geneLabTitle">基因分析实验室</span></div>
 
   <button class="sample-chip" id="sampleChip" title="切换样本">
     <span class="dot"></span>
@@ -69,7 +68,8 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="app.js?v=17"></script>
+<script src="../assets/gene-sample.js?v=1"></script>
+<script src="app.js?v=18"></script>
 <script>
   (function () {
     var t = document.getElementById('snToggle');

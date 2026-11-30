@@ -299,3 +299,22 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .slot-row .sv { flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot-row .sv.empty2 { color: var(--dim); }
 .btn.small { padding: 4px 10px; font-size: 12px; }
+
+.workbench-link { text-decoration: none; }
+.report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.report-actions .btn { display: inline-flex; align-items: center; }
+.report-actions .btn:focus-visible, .workbench-link:focus-visible { outline: 2px solid var(--accent); }
+
+@media (max-width: 760px) {
+  .shell { display: block; }
+  .sidebar { position: static; display: flex; flex-wrap: wrap; gap: 4px; width: auto; padding: 8px; }
+  .sidebar .nav-cap, .sidebar .nav-sep { display: none; }
+  .sidebar .nav-item { width: auto; padding: 5px 8px; }
+  .view { padding: 16px 12px; }
+  .topbar { gap: 6px; padding: 0 8px; }
+  .brand-text { display: none; }
+  .sample-chip { min-width: 0; }
+  .icon-btn, .cta-btn, .plan-badge { flex-shrink: 0; }
+  .row-actions { flex-wrap: wrap; }
+  .bar-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; }
+}
