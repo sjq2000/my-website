@@ -335,3 +335,23 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .heatmap-attribution { color: var(--accent); }
 .heatmap-open { margin-top: 12px; }
 @media (max-width: 550px) { .heatmap-controls { grid-template-columns: 1fr; } }
+
+.heatmap-globe-stage { position: relative; height: clamp(310px, 60vw, 510px); overflow: hidden; isolation: isolate; background: #101e2c; border-radius: 12px; }
+.heatmap-globe, .heatmap-globe-labels { position: absolute; inset: 0; width: 100%; height: 100%; }
+.heatmap-globe { display: block; cursor: grab; touch-action: none; }
+.heatmap-globe:active { cursor: grabbing; }
+.heatmap-globe:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; z-index: 1; }
+.heatmap-globe-labels { pointer-events: none; }
+.heatmap-tools, .heatmap-tool-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.heatmap-tools { justify-content: space-between; margin-top: 12px; }
+.heatmap-tool-group .btn { min-width: 37px; padding: 7px 10px; min-height: 36px; }
+.heatmap-switch { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.heatmap-switch input, .heatmap-range input { accent-color: var(--accent); }
+.heatmap-globe-legend { max-width: none; color: var(--muted); }
+.heatmap-range { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.heatmap-range input { min-width: 40px; flex: 1; }
+@media (max-width: 550px) {
+  .heatmap-globe-stage { height: clamp(250px, 80vw, 365px); }
+  .heatmap-tools { gap: 12px; }
+  .heatmap-tool-group { gap: 5px; }
+}

@@ -2,6 +2,7 @@
   'use strict';
 
   let datasets;
+  let releaseGlobe;
   const selectedRegions = new WeakMap();
   const width = 1200;
   const height = 530;
@@ -21,7 +22,7 @@
   function load() {
     if (!datasets) {
       datasets = Promise.all([
-        fetch('assets/data/heatmap-geography.json?v=1'),
+        fetch('assets/data/heatmap-geography.json?v=2'),
         fetch('../assets/data/g25-facets.json')
       ]).then(responses => {
         if (responses.some(response => !response.ok)) throw new Error('Map data unavailable');
@@ -84,7 +85,243 @@
     return 'rgb(' + palette.at(-1).join(',') + ')';
   }
 
-  function mount(host, geography, facets, ranked, language, labels, preview, openFull) {
+  function regionControls(ranked, scores, names, language, labels, onSelect) {
+    const regionLabel = make('label', 'heatmap-region');
+    regionLabel.appendChild(make('span', '', labels.heatmapRegion));
+    const select = make('select');
+    select.id = 'heatmapRegion';
+    select.add(new Option(labels.heatmapChoose, ''));
+    for (const [code] of [...scores].sort(([a], [b]) => names.of(a).localeCompare(names.of(b), language))) {
+      select.add(new Option(names.of(code), code));
+    }
+    regionLabel.appendChild(select);
+    const detail = make('div', 'heatmap-region-detail');
+    detail.setAttribute('role', 'status');
+    const element = make('div', 'heatmap-controls');
+    element.append(regionLabel, detail);
+
+    function inspect(code) {
+      selectedRegions.set(ranked, code);
+      select.value = scores.has(code) ? code : '';
+      detail.replaceChildren();
+      if (!code) return;
+      const score = scores.get(code);
+      detail.append(
+        make('strong', '', names.of(code)),
+        make('span', '', score ? score.distance.toFixed(2) + ' · ' + labels.heatmapUnits : labels.heatmapNoData)
+      );
+      if (score) {
+        detail.appendChild(make('span', '', labels.heatmapNearest + ' ' + score.name + ' · ' + labels.heatmapReferenceCount + ' ' + score.count));
+      }
+    }
+
+    select.onchange = () => onSelect(select.value);
+    return { element, inspect };
+  }
+
+  function attribution(text) {
+    const note = make('p', 'note-line', text);
+    const source = make('a', 'heatmap-attribution', 'Natural Earth');
+    source.href = 'https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-details/';
+    source.target = '_blank';
+    source.rel = 'noopener';
+    note.append(document.createTextNode(' · '), source);
+    return note;
+  }
+
+  const globeColours = ['#ffa154', '#30ada1', '#33599e'];
+
+  function exportGlobe(globe, options, labels) {
+    const map = globe.snapshot(options);
+    const output = document.createElement('canvas');
+    output.width = map.width;
+    output.height = map.height + 62;
+    const context = output.getContext('2d');
+    const y = map.height;
+    context.drawImage(map, 0, 0);
+    context.fillStyle = '#101e2c';
+    context.fillRect(0, y, output.width, 62);
+    const gradient = context.createLinearGradient(14, 0, output.width - 14, 0);
+    globeColours.forEach((colour, index) => gradient.addColorStop(index / 2, colour));
+    context.fillStyle = gradient;
+    context.fillRect(14, y + 10, output.width - 28, 6);
+    context.font = '13px system-ui, sans-serif';
+    context.fillStyle = '#e8f1f7';
+    context.fillText(labels.heatmapNearLabel + ' · 0', 14, y + 34);
+    context.textAlign = 'right';
+    context.fillText(options.limit + '+ · ' + labels.heatmapFarLabel, output.width - 14, y + 34);
+    context.textAlign = 'left';
+    context.fillText(labels.heatmapUnits + ' · SJQ Lab · Natural Earth', 14, y + 51, output.width - 28);
+    output.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = make('a');
+      link.href = url;
+      link.download = 'sjqlab-genetic-heatmap.png';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  }
+
+  function bindGlobe(canvas, globe, change, choose) {
+    const pointers = new Map();
+    let gesture = false;
+    function point(event) {
+      return { x: event.clientX, y: event.clientY };
+    }
+    function span() {
+      const [first, second] = pointers.values();
+      return Math.hypot(first.x - second.x, first.y - second.y);
+    }
+    canvas.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || pointers.size >= 2) return;
+      if (!pointers.size) gesture = false;
+      pointers.set(event.pointerId, point(event));
+      canvas.setPointerCapture(event.pointerId);
+      if (pointers.size === 2) gesture = true;
+    });
+    canvas.addEventListener('pointermove', event => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous) return;
+      if (pointers.size === 2) {
+        const before = span();
+        pointers.set(event.pointerId, point(event));
+        if (before >= 10) change(() => globe.zoom(span() / before));
+        return;
+      }
+      const dx = event.clientX - previous.x;
+      const dy = event.clientY - previous.y;
+      if (!gesture && Math.hypot(dx, dy) < 4) return;
+      gesture = true;
+      pointers.set(event.pointerId, point(event));
+      change(() => globe.move(dx, dy));
+    });
+    canvas.addEventListener('pointerup', event => {
+      if (!pointers.delete(event.pointerId) || gesture) return;
+      const rect = canvas.getBoundingClientRect();
+      const code = globe.pick(event.clientX - rect.left, event.clientY - rect.top);
+      if (code) choose(code);
+    });
+    canvas.addEventListener('pointercancel', event => pointers.delete(event.pointerId));
+    canvas.addEventListener('lostpointercapture', event => pointers.delete(event.pointerId));
+    canvas.addEventListener('wheel', event => {
+      if (!event.ctrlKey && document.activeElement !== canvas) return;
+      event.preventDefault();
+      change(() => globe.zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15));
+    }, { passive: false });
+    canvas.addEventListener('keydown', event => {
+      const keys = {
+        ArrowLeft: () => globe.move(26, 0), ArrowRight: () => globe.move(-26, 0),
+        ArrowUp: () => globe.move(0, 26), ArrowDown: () => globe.move(0, -26),
+        '+': () => globe.zoom(1.25), '=': () => globe.zoom(1.25), '-': () => globe.zoom(0.8)
+      };
+      if (!keys[event.key]) return;
+      event.preventDefault();
+      change(keys[event.key]);
+    });
+  }
+
+  function mountGlobe(host, geography, scores, ranked, language, names, labels, fallback) {
+    if (!window.SJQHeatmapGlobe) return false;
+    const stage = make('div', 'heatmap-globe-stage');
+    const canvas = make('canvas', 'heatmap-globe');
+    canvas.tabIndex = 0;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', labels.heatmapGlobeLabel);
+    const overlay = make('canvas', 'heatmap-globe-labels');
+    overlay.setAttribute('aria-hidden', 'true');
+    stage.append(canvas, overlay);
+    const globe = window.SJQHeatmapGlobe.create(canvas, overlay, geography, scores, ranked, names);
+    if (!globe) return false;
+
+    const options = { limit: 20, labels: true, grid: false, selected: selectedRegions.get(ranked) ?? scores.keys().next().value };
+    function update(action) {
+      action();
+      globe.draw(options);
+    }
+    function choose(code, focus = false) {
+      options.selected = code;
+      regions.inspect(code);
+      if (focus) globe.focus(code);
+      globe.draw(options);
+    }
+    const regions = regionControls(ranked, scores, names, language, labels, code => choose(code, true));
+
+    const tools = make('div', 'heatmap-tools');
+    const zoom = make('div', 'heatmap-tool-group');
+    function button(text, label, action) {
+      const element = make('button', 'btn ghost', text);
+      element.type = 'button';
+      element.setAttribute('aria-label', label);
+      element.onclick = action;
+      return element;
+    }
+    zoom.append(
+      button('−', labels.heatmapZoomOut, () => update(() => globe.zoom(0.8))),
+      button('+', labels.heatmapZoomIn, () => update(() => globe.zoom(1.25))),
+      button(labels.heatmapFit, labels.heatmapFit, () => update(globe.fit)),
+      button(labels.heatmapExport, labels.heatmapExport, () => exportGlobe(globe, options, labels))
+    );
+    const toggles = make('div', 'heatmap-tool-group');
+    for (const [key, text] of [['labels', labels.heatmapShowLabels], ['grid', labels.heatmapShowGrid]]) {
+      const label = make('label', 'heatmap-switch');
+      const input = make('input');
+      input.type = 'checkbox';
+      input.checked = options[key];
+      input.onchange = () => update(() => { options[key] = input.checked; });
+      label.append(input, make('span', '', text));
+      toggles.append(label);
+    }
+    tools.append(zoom, toggles);
+
+    const legend = make('div', 'heatmap-legend heatmap-globe-legend');
+    const gradient = make('div', 'heatmap-gradient');
+    gradient.setAttribute('aria-hidden', 'true');
+    gradient.style.background = 'linear-gradient(90deg,' + globeColours.join(',') + ')';
+    const scale = make('div', 'heatmap-scale');
+    const upper = make('span');
+    scale.append(make('span', '', '0 · ' + labels.heatmapNearLabel), upper);
+    const range = make('label', 'heatmap-range');
+    const caption = make('span');
+    const slider = make('input');
+    slider.type = 'range';
+    slider.min = '5';
+    slider.max = '50';
+    slider.value = String(options.limit);
+    function updateLegend() {
+      upper.textContent = options.limit + '+ · ' + labels.heatmapFarLabel;
+      caption.textContent = labels.heatmapRange + ' · ' + options.limit;
+    }
+    slider.oninput = () => {
+      options.limit = Number(slider.value);
+      updateLegend();
+      globe.draw(options);
+    };
+    updateLegend();
+    range.append(caption, slider);
+    legend.append(gradient, scale, range);
+    host.append(stage, tools, legend, regions.element, attribution(labels.heatmapGlobeMethod));
+    bindGlobe(canvas, globe, update, choose);
+    choose(options.selected, true);
+    const observer = new ResizeObserver(() => globe.draw(options));
+    observer.observe(stage);
+    function contextLost(event) {
+      event.preventDefault();
+      dispose();
+      releaseGlobe = null;
+      fallback();
+    }
+    function dispose() {
+      canvas.removeEventListener('webglcontextlost', contextLost);
+      observer.disconnect();
+      globe.dispose();
+    }
+    canvas.addEventListener('webglcontextlost', contextLost);
+    releaseGlobe = dispose;
+    return true;
+  }
+
+  function mount(host, geography, facets, ranked, language, labels, preview, openFull, tryGlobe = true) {
     const scores = scoreCountries(ranked, facets, geography.lookup);
     host.replaceChildren();
     if (!scores.size) {
@@ -92,8 +329,10 @@
       return;
     }
 
-    const things = regionPaths(geography.features);
     const names = new Intl.DisplayNames([language === 'zh' ? 'zh-CN' : 'en'], { type: 'region' });
+    if (!preview && tryGlobe && mountGlobe(host, geography, scores, ranked, language, names, labels,
+      () => mount(host, geography, facets, ranked, language, labels, preview, openFull, false))) return;
+    const things = regionPaths(geography.features);
     const canvas = make('canvas', 'heatmap-canvas');
     canvas.width = width;
     canvas.height = height;
@@ -156,41 +395,15 @@
       return;
     }
 
-    const regionLabel = make('label','heatmap-region');
-    regionLabel.appendChild(make('span', '', labels.heatmapRegion));
-    const select = make('select');
-    select.id = 'heatmapRegion';
-    select.add(new Option(labels.heatmapChoose, ''));
-    for (const [code] of [...scores].sort(([a], [b]) => names.of(a).localeCompare(names.of(b), language))) {
-      select.add(new Option(names.of(code), code));
-    }
-    regionLabel.appendChild(select);
-    const detail = make('div', 'heatmap-region-detail');
-    detail.setAttribute('role', 'status');
-    const controls = make('div', 'heatmap-controls');
-    controls.append(regionLabel, detail);
-    host.appendChild(controls);
+    const regions = regionControls(ranked, scores, names, language, labels, inspect);
+    host.appendChild(regions.element);
 
     function inspect(code) {
       selected = code;
-      selectedRegions.set(ranked, code);
-      select.value = scores.has(code) ? code : '';
-      detail.replaceChildren();
-      if (code) {
-        const label = make('strong', '', names.of(code));
-        const score = scores.get(code);
-        detail.append(
-          label,
-          make('span', '', score ? score.distance.toFixed(2) + ' · ' + labels.heatmapUnits : labels.heatmapNoData)
-        );
-        if (score) {
-          detail.appendChild(make('span', '', labels.heatmapNearest + ' ' + score.name + ' · ' + labels.heatmapReferenceCount + ' ' + score.count));
-        }
-      }
+      regions.inspect(code);
       draw();
     }
 
-    select.onchange = () => inspect(select.value);
     canvas.addEventListener('click', event => {
       const rect = canvas.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width * width;
@@ -200,13 +413,7 @@
     });
     inspect(selected);
 
-    const note = make('p', 'note-line', labels.heatmapMethod);
-    const source = make('a', 'heatmap-attribution', 'Natural Earth');
-    source.href = 'https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-details/';
-    source.target = '_blank';
-    source.rel = 'noopener';
-    note.append(document.createTextNode(' · '), source);
-    host.appendChild(note);
+    host.appendChild(attribution(labels.heatmapMethod));
   }
 
   function render(host, ranked, language, labels, preview, openFull) {
@@ -218,5 +425,10 @@
     });
   }
 
-  window.SJQGeneHeatmap = Object.freeze({ render });
+  function dispose() {
+    if (releaseGlobe) releaseGlobe();
+    releaseGlobe = null;
+  }
+
+  window.SJQGeneHeatmap = Object.freeze({ render, dispose });
 })();

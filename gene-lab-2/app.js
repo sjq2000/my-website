@@ -36,6 +36,11 @@ const I18N = {
     heatmapReferenceCount: "该地区参考数", heatmapOpen: "打开完整热力图",
     heatmapLoading: "正在加载地图…", heatmapError: "地图数据加载失败，请切换页面后重试。",
     heatmapMethod: "每个地区按最接近的一条现代参考上色。颜色表示样本间的相似程度，灰色表示缺少可定位的参考。",
+    heatmapGlobeLabel: "遗传距离地球。拖动或按方向键旋转，使用加减键缩放。",
+    heatmapNearLabel: "较接近", heatmapFarLabel: "较远", heatmapRange: "距离色阶上限",
+    heatmapZoomOut: "缩小地图", heatmapZoomIn: "放大地图", heatmapFit: "聚焦近邻", heatmapExport: "导出 PNG",
+    heatmapShowLabels: "地名", heatmapShowGrid: "经纬网",
+    heatmapGlobeMethod: "用地区代表点附近的现代参考距离插值上色。颜色表示估算的相似度。点选地区可查看参考群体和实际 G25 距离。",
     totalPop: "库内人群", sampleDim: "坐标维度", bestMatch: "最佳匹配",
     search: "搜索人群名…", pickSample: "选择样本", close: "关闭",
     tabLibrary: "内置人群", tabComposition: "成分换算", tabPaste: "粘贴坐标",
@@ -83,6 +88,11 @@ const I18N = {
     heatmapReferenceCount: "Regional references", heatmapOpen: "Open the full heatmap",
     heatmapLoading: "Loading the map…", heatmapError: "The map could not load. Switch views and try again.",
     heatmapMethod: "Each region is coloured by its nearest modern reference. Colour shows similarity between samples; grey areas have no located reference.",
+    heatmapGlobeLabel: "Genetic distance globe. Drag or use the arrow keys to rotate. Use plus and minus to zoom.",
+    heatmapNearLabel: "Closer", heatmapFarLabel: "Farther", heatmapRange: "Colour scale limit",
+    heatmapZoomOut: "Zoom out", heatmapZoomIn: "Zoom in", heatmapFit: "Focus closest matches", heatmapExport: "Export PNG",
+    heatmapShowLabels: "Labels", heatmapShowGrid: "Grid",
+    heatmapGlobeMethod: "Colours interpolate modern reference distances near regional representative points. Select a region to see its reference group and calculated G25 distance.",
     totalPop: "Populations", sampleDim: "Dimensions", bestMatch: "Best match",
     search: "Search population…", pickSample: "Pick a sample", close: "Close",
     tabLibrary: "Library", tabComposition: "From composition", tabPaste: "Paste row",
@@ -581,20 +591,22 @@ function breakdownCard(preview) {
 function heatmapCard(preview = false) {
   const t = T();
   const card = el("div", "card heatmap-card");
-  const head = el("div", "card-head");
-  const title = el("h2");
-  title.textContent = t.heatmapTitle;
-  const note = el("span", "sub");
-  note.textContent = t.heatmapSub;
-  head.append(title, note);
-  card.appendChild(head);
+  if (preview) {
+    const head = el("div", "card-head");
+    head.append(el("h2", "", t.heatmapTitle), el("span", "sub", t.heatmapSub));
+    card.appendChild(head);
+  }
   if (!state.sample) {
     card.appendChild(el("p", "empty", t.noSample));
     return card;
   }
   const host = el("div", "heatmap-host");
   card.appendChild(host);
-  window.SJQGeneHeatmap.render(host, state.results, state.lang, t, preview, () => showReport("heatmap"));
+  if (window.SJQGeneHeatmap) {
+    window.SJQGeneHeatmap.render(host, state.results, state.lang, t, preview, () => showReport("heatmap"));
+  } else {
+    host.appendChild(el("p", "empty", t.heatmapError));
+  }
   return card;
 }
 
@@ -666,7 +678,7 @@ function viewHeatmap() {
   const t = T();
   const wrap = el("div");
   const head = el("div", "page-head");
-  head.innerHTML = "<h1>" + t.heatmapTitle + "</h1>";
+  head.append(el("h1", "", t.heatmapTitle), el("p", "", t.heatmapSub));
   wrap.appendChild(head);
   wrap.appendChild(heatmapCard());
   return wrap;
@@ -1016,13 +1028,14 @@ function render() {
   renderHeader();
   renderSidebar();
   const v = $("#view");
+  window.SJQGeneHeatmap?.dispose();
+  v.replaceChildren();
   v.hidden = Boolean(workbenchSection);
   $("#workbenchView").hidden = !workbenchSection;
   if (workbenchSection) {
     renderWorkbench();
     return;
   }
-  v.innerHTML = "";
   let node;
   switch (state.view) {
     case "matches": node = viewMatches(); break;
