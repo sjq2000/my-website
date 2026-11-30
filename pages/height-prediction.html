@@ -1297,6 +1297,18 @@
         var ga = document.getElementById('gaCheckout');
         if (ga) ga.hidden = !flags().ga;
       };
+
+      function initVisibility() {
+        var b = document.getElementById('heightAssessmentGenerate');
+        if (b) b.hidden = false;            // 按钮一直显示
+        var g = document.getElementById('gaCheckout');
+        if (g) g.hidden = !flags().ga;      // 结账按钮等点过之后再出现
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVisibility);
+      } else {
+        initVisibility();
+      }
     })();
   </script>
 </body>
