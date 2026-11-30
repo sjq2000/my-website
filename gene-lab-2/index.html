@@ -4,56 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>基因分析实验室 · 报告总览</title>
+<link rel="stylesheet" href="nav.css?v=20">
+<link rel="stylesheet" href="styles.css?v=20">
 <link rel="stylesheet" href="../assets/theme-light.css?v=17">
-<link rel="stylesheet" href="nav.css?v=17">
-<link rel="stylesheet" href="styles.css?v=19">
 <script src="../assets/theme.js?v=17"></script>
 </head>
 <body>
 
 <nav class="site-nav">
-  <a href="../index.html" class="sn-brand"><span class="sn-mark">SJQ</span><span class="sn-text">身体数据实验室</span></a>
-  <button class="sn-toggle" id="snToggle">☰</button>
-  <ul class="sn-links" id="snLinks">
+  <a href="../index.html" class="nav-brand"><span class="brand-mark">SJQ</span><span class="brand-text" id="siteBrandText">身体数据实验室</span></a>
+  <button class="menu-toggle" id="siteMenuToggle" type="button" aria-expanded="false" aria-controls="siteMenu" aria-label="打开导航">☰</button>
+  <ul class="nav-links" id="siteMenu">
     <li><a href="../index.html">Home</a></li>
-    <li class="sn-drop">
-      <a href="../pages/private-service.html">项目</a>
-      <div class="sn-menu">
+    <li class="nav-dropdown">
+      <a href="index.html" class="active" id="siteProjects">项目</a>
+      <div class="nav-dropdown-menu">
         <a href="../pages/height-prediction.html">身高预测计算器</a>
         <a href="../pages/fitness-calculator.html">体测计算器</a>
         <a href="../pages/body-fat-calculator.html">体脂率计算器</a>
         <a href="../pages/testosterone.html">睾酮评估</a>
         <a href="../pages/muscle-potential.html">增肌潜力计算器</a>
         <a href="../pages/bio-age-calculator.html">生理年龄计算器</a>
-        <a href="index.html" class="active" id="geneLabMenu">基因分析实验室</a>
+        <a href="index.html" class="active" id="geneLabMenu" aria-current="page">基因分析实验室</a>
         <a href="../pages/private-service.html">私人分析服务</a>
         <a href="../support.html">支持宋珏清</a>
       </div>
     </li>
-    <li><a href="../pages/column.html">专栏</a></li>
-    <li><a href="../pages/records.html">个人记录</a></li>
+    <li><a href="../pages/column.html" id="siteArticles">专栏</a></li>
+    <li><a href="../pages/records.html" id="siteRecords">个人记录</a></li>
   </ul>
+  <div class="sjq-language-switcher" role="group" aria-label="Language">
+    <button type="button" data-lab-lang="zh" aria-pressed="true" class="active">中文</button>
+    <span aria-hidden="true">|</span>
+    <button type="button" data-lab-lang="en" aria-pressed="false">EN</button>
+  </div>
 </nav>
-
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">G25</span><span class="brand-text" id="geneLabTitle">基因分析实验室</span></div>
-
-  <button class="sample-chip" id="sampleChip" title="切换样本">
-    <span class="dot"></span>
-    <span class="sample-name" id="sampleName">未载入样本</span>
-    <span class="chev">▾</span>
-  </button>
-
-  <div class="spacer"></div>
-
-  <div class="plan-badge" id="planBadge">FREE</div>
-  <button class="icon-btn" id="langBtn" title="语言">EN</button>
-  <button class="cta-btn" id="upgradeBtn">升级</button>
-</header>
 
 <div class="shell">
   <aside class="sidebar" id="sidebar"></aside>
   <main class="view">
+    <div class="lab-toolbar">
+      <button class="sample-chip" id="sampleChip" type="button" title="切换样本">
+        <span class="dot"></span>
+        <span class="sample-name" id="sampleName">未载入样本</span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="lab-toolbar-actions">
+        <span class="plan-badge" id="planBadge">FREE</span>
+        <button class="btn" id="upgradeBtn" type="button">预览完整版</button>
+      </div>
+    </div>
     <div id="view"></div>
     <section id="workbenchView" class="workbench-view" aria-labelledby="workbenchTitle" hidden>
       <div class="page-head">
@@ -77,12 +77,6 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="../assets/gene-sample.js?v=1"></script>
-<script src="app.js?v=19"></script>
-<script>
-  (function () {
-    var t = document.getElementById('snToggle');
-    if (t) t.onclick = function () { document.getElementById('snLinks').classList.toggle('open'); };
-  })();
-</script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
