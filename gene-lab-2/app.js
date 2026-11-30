@@ -28,8 +28,14 @@ const I18N = {
     referenceKinds: { ancient: "古代参考", modern: "现代代理", simulated: "模拟代理" },
     noModelFit: "当前坐标无法用此模型进行拟合。",
 
-    heatmapTitle: "遗传热力图", heatmapSub: "按距离给全球人群上色",
-    comingSoon: "热力图暂未开放",
+    heatmapTitle: "遗传热力图", heatmapSub: "比较当前样本与各地区现代参考人群的距离",
+    heatmapClose: "0 · 较接近", heatmapFar: "30+ · 较远", heatmapUnits: "G25 距离 × 100",
+    heatmapMapLabel: "世界地图，颜色表示各地区最接近的现代参考与当前样本的 G25 距离",
+    heatmapNoData: "暂无可定位参考", heatmapNoRegions: "当前参考库没有可用于地图的距离。",
+    heatmapRegion: "查看地区", heatmapChoose: "选择一个地区", heatmapNearest: "最接近参考",
+    heatmapReferenceCount: "该地区参考数", heatmapOpen: "打开完整热力图",
+    heatmapLoading: "正在加载地图…", heatmapError: "地图数据加载失败，请切换页面后重试。",
+    heatmapMethod: "每个地区按最接近的一条现代参考上色。颜色表示样本间的相似程度，灰色表示缺少可定位的参考。",
     totalPop: "库内人群", sampleDim: "坐标维度", bestMatch: "最佳匹配",
     search: "搜索人群名…", pickSample: "选择样本", close: "关闭",
     tabLibrary: "内置人群", tabComposition: "成分换算", tabPaste: "粘贴坐标",
@@ -69,8 +75,14 @@ const I18N = {
     referenceKinds: { ancient: "Ancient reference", modern: "Modern proxy", simulated: "Simulated proxy" },
     noModelFit: "This model could not fit the current coordinates.",
 
-    heatmapTitle: "Genetic heatmap", heatmapSub: "Populations coloured by distance",
-    comingSoon: "Heatmap coming soon",
+    heatmapTitle: "Genetic heatmap", heatmapSub: "Compare the current sample with modern references by region",
+    heatmapClose: "0 · Closer", heatmapFar: "30+ · Farther", heatmapUnits: "G25 distance × 100",
+    heatmapMapLabel: "World map coloured by the G25 distance from the nearest modern reference in each region",
+    heatmapNoData: "No located reference", heatmapNoRegions: "No reference distances are available for the map.",
+    heatmapRegion: "Inspect a region", heatmapChoose: "Choose a region", heatmapNearest: "Closest reference",
+    heatmapReferenceCount: "Regional references", heatmapOpen: "Open the full heatmap",
+    heatmapLoading: "Loading the map…", heatmapError: "The map could not load. Switch views and try again.",
+    heatmapMethod: "Each region is coloured by its nearest modern reference. Colour shows similarity between samples; grey areas have no located reference.",
     totalPop: "Populations", sampleDim: "Dimensions", bestMatch: "Best match",
     search: "Search population…", pickSample: "Pick a sample", close: "Close",
     tabLibrary: "Library", tabComposition: "From composition", tabPaste: "Paste row",
@@ -99,6 +111,13 @@ function sectionFromHash() {
   return workbenchSections.has(section) ? section : "";
 }
 
+function reportViewFromHash() {
+  const hash = location.hash;
+  if (hash === "#overview") return "dashboard";
+  if (hash === "#breakdown" || hash === "#heatmap") return hash.slice(1);
+  return null;
+}
+
 let workbenchSection = sectionFromHash();
 let workbenchFrame;
 
@@ -106,7 +125,7 @@ const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
   plan: LS.get("gl2-plan", "free"),
-  view: location.hash === "#overview" ? "dashboard" : location.hash === "#breakdown" ? "breakdown" : LS.get("gl2-view", "dashboard"),
+  view: reportViewFromHash() || LS.get("gl2-view", "dashboard"),
   sample: SJQGeneSample.read(),
   saved: LS.get("gl2-saved", []),
   estSize: LS.get("gl2-est-size", 4),
@@ -363,8 +382,11 @@ function showReport(view) {
     window.scrollTo(0, 0);
   }
   workbenchSection = "";
-  if (view === "breakdown" && location.hash !== "#breakdown") history.replaceState(null, "", "#breakdown");
-  else if (view !== "breakdown" && location.hash === "#breakdown") history.replaceState(null, "", "#overview");
+  if ((view === "breakdown" || view === "heatmap") && location.hash !== "#" + view) {
+    history.replaceState(null, "", "#" + view);
+  } else if (view !== "breakdown" && view !== "heatmap" && /^#(breakdown|heatmap)$/.test(location.hash)) {
+    history.replaceState(null, "", "#overview");
+  }
   state.view = view;
   persist();
   render();
@@ -556,13 +578,23 @@ function breakdownCard(preview) {
   return card;
 }
 
-function heatmapCard() {
+function heatmapCard(preview = false) {
   const t = T();
-  const card = el("div", "card");
+  const card = el("div", "card heatmap-card");
   const head = el("div", "card-head");
-  head.innerHTML = '<h2>' + t.heatmapTitle + "</h2><span class=\"sub\">" + t.heatmapSub + "</span>";
+  const title = el("h2");
+  title.textContent = t.heatmapTitle;
+  const note = el("span", "sub");
+  note.textContent = t.heatmapSub;
+  head.append(title, note);
   card.appendChild(head);
-  card.appendChild(el("div", "todo", t.comingSoon));
+  if (!state.sample) {
+    card.appendChild(el("p", "empty", t.noSample));
+    return card;
+  }
+  const host = el("div", "heatmap-host");
+  card.appendChild(host);
+  window.SJQGeneHeatmap.render(host, state.results, state.lang, t, preview, () => showReport("heatmap"));
   return card;
 }
 
@@ -603,7 +635,7 @@ function viewDashboard() {
     return wrap;
   }
 
-  wrap.append(cardsRow(8, true, 5), breakdownCard(true), heatmapCard());
+  wrap.append(cardsRow(8, true, 5), breakdownCard(true), heatmapCard(true));
 
   return wrap;
 }
@@ -952,7 +984,7 @@ function randomSample() {
 }
 
 function loadSample(s) {
-  const view = !workbenchSection && state.view === "breakdown" ? "breakdown" : "dashboard";
+  const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap") ? state.view : "dashboard";
   state.sample = s;
   rank();
   state.breakdown = breakdown(s);
@@ -1029,7 +1061,7 @@ function bind() {
   };
   window.addEventListener("hashchange", () => {
     workbenchSection = sectionFromHash();
-    if (!workbenchSection) state.view = location.hash === "#breakdown" ? "breakdown" : "dashboard";
+    if (!workbenchSection) state.view = reportViewFromHash() || "dashboard";
     render();
     syncWorkbench(true);
   });
