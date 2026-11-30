@@ -1,0 +1,47 @@
+/* 站点导航（与主站一致的外观，作用域限 .site-nav） */
+.site-nav {
+  position: sticky; top: 0; z-index: 60;
+  height: 56px; padding: 0 16px;
+  display: flex; align-items: center; gap: 10px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.sn-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 800; }
+.sn-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 26px; border-radius: 7px;
+  background: #15d8d2; color: #051015; font-size: 11px; font-weight: 900;
+  font-family: Arial, sans-serif;
+}
+.sn-text { font-size: 14px; letter-spacing: .2px; }
+.sn-links { display: flex; align-items: center; gap: 18px; list-style: none; margin-left: auto; }
+.sn-links > li > a { color: var(--muted); text-decoration: none; font-size: 13.5px; padding: 4px 0; }
+.sn-links > li > a:hover, .sn-links > li > a.active { color: var(--accent); }
+.sn-drop { position: relative; }
+.sn-drop > a::after { content: "▾"; font-size: 9px; margin-left: 4px; }
+.sn-menu {
+  display: none; position: absolute; top: 100%; right: 0; min-width: 190px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 0; box-shadow: var(--shadow); z-index: 70;
+}
+.sn-drop:hover .sn-menu { display: block; }
+.sn-menu a {
+  display: block; padding: 7px 16px; color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap;
+}
+.sn-menu a:hover { color: var(--accent); background: var(--panel-2); }
+.sn-menu a.active { color: var(--accent); font-weight: 700; }
+.sn-toggle { display: none; background: none; border: 0; color: var(--accent); font-size: 20px; margin-left: auto; }
+@media (max-width: 760px) {
+  .sn-toggle { display: block; }
+  .sn-links {
+    display: none; position: absolute; top: 56px; left: 0; width: 100%;
+    flex-direction: column; align-items: flex-start; gap: 10px;
+    background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 16px;
+  }
+  .sn-links.open { display: flex; }
+  .sn-menu { position: static; display: block; border: 0; box-shadow: none; background: transparent; padding: 4px 0 0 12px; }
+}
+
+/* 应用自身的顶栏贴在站点导航下面 */
+.topbar { top: 56px; }

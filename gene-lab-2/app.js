@@ -272,9 +272,7 @@ function renderTopbar() {
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
   $("#planBadge").textContent = state.plan === "pro" ? t.planPro : t.planFree;
   $("#langBtn").textContent = state.lang === "zh" ? "EN" : "中文";
-  $("#themeBtn").textContent = state.theme === "dark" ? "☀" : "☾";
   $("#upgradeBtn").textContent = state.plan === "pro" ? t.proHint : t.upgrade;
-  document.documentElement.setAttribute("data-theme", state.theme);
   document.documentElement.lang = state.lang === "zh" ? "zh" : "en";
 }
 
@@ -839,7 +837,6 @@ function bind() {
   $("#modalMask").addEventListener("click", (e) => { if (e.target.id === "modalMask") closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
   $("#langBtn").onclick = () => { state.lang = state.lang === "zh" ? "en" : "zh"; persist(); render(); };
-  $("#themeBtn").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; persist(); render(); };
   $("#upgradeBtn").onclick = () => {
     state.plan = state.plan === "pro" ? "free" : "pro";
     persist(); render();
