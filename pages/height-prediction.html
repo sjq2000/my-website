@@ -236,7 +236,7 @@
 
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -595,6 +595,48 @@
 
 
     @media (max-width: 720px) { .summary-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+
+    /* 免费靶身高 */
+    .free-block { position: relative; }
+    .free-tag {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 11px; font-weight: 800; letter-spacing: .5px;
+      color: #00ff88; border: 1px solid rgba(0,255,136,.4);
+      background: rgba(0,255,136,.08); border-radius: 999px; padding: 2px 9px;
+    }
+    .target-head { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .target-sub { color: #888; font-size: 13px; margin-bottom: 16px; line-height: 1.7; }
+    .target-grid { grid-template-columns: 1fr 1fr !important; }
+    .target-value-lg {
+      margin-top: 14px; font-size: 30px; font-weight: 900; color: #00ff88; text-align: center;
+    }
+    html[data-theme="light"] .target-head { color: #111; }
+    html[data-theme="light"] .target-sub { color: #444; }
+    html[data-theme="light"] .target-value-lg { color: #06713f; }
+    html[data-theme="light"] .free-tag { color: #06713f; border-color: rgba(6,113,63,.4); background: #eaf7ef; }
+
+    /* 付费锁 */
+    .pay-lock { position: relative; }
+    .pay-lock.locked .lockable { filter: blur(6px); pointer-events: none; user-select: none; }
+    .lock-overlay {
+      position: absolute; inset: 0; display: none; place-items: center;
+      background: rgba(8, 11, 16, .55); border-radius: 12px; z-index: 5;
+    }
+    html[data-theme="light"] .lock-overlay { background: rgba(255,255,255,.72); }
+    .pay-lock.locked .lock-overlay { display: grid; }
+    .lock-card {
+      text-align: center; max-width: 340px; padding: 18px 20px;
+      background: #0f141c; border: 1px solid rgba(0,255,136,.3); border-radius: 12px;
+    }
+    html[data-theme="light"] .lock-card { background: #fff; border-color: rgba(6,113,63,.3); }
+    .lock-card p { color: #b9c6d1; font-size: 13px; margin-bottom: 10px; }
+    html[data-theme="light"] .lock-card p { color: #3a3a3a; }
+    .lock-card a.buy {
+      display: inline-block; padding: 9px 18px; border-radius: 9px; text-decoration: none;
+      background: linear-gradient(135deg,#00bfff,#0080ff); color: #04121b; font-weight: 800; font-size: 13.5px;
+    }
+    .lock-card .bundle { display: block; margin-top: 8px; color: #00ff88; font-size: 12.5px; }
+    @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr !important; } }
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <script src="../assets/theme.js?v=16"></script>
@@ -631,6 +673,23 @@
       <p>输入出生时间、测量时间和当前身高，估算同龄位置与成年身高参考值。</p>
     </div>
 
+    <div class="panel free-block">
+      <div class="free-tag">免费</div>
+      <div class="target-head">靶身高（父母身高）</div>
+      <p class="target-sub">遗传靶身高：男生 (父 + 母 + 13) ÷ 2，女生 (父 + 母 − 13) ÷ 2。</p>
+      <div class="form-grid target-grid">
+        <div class="input-group">
+          <label>父亲身高（cm）</label>
+          <input type="number" id="fatherHeight" placeholder="例如：175" min="120" max="220" step="0.1">
+        </div>
+        <div class="input-group">
+          <label>母亲身高（cm）</label>
+          <input type="number" id="motherHeight" placeholder="例如：162" min="120" max="220" step="0.1">
+        </div>
+      </div>
+      <div class="target-value-lg" id="targetValue">--</div>
+    </div>
+
     <div class="panel">
       <div class="form-grid">
         <div class="input-group">
@@ -660,21 +719,18 @@
           <label>测量身高（cm）</label>
           <input type="number" id="currentHeight" placeholder="例如：170" min="80" max="230" step="0.1">
         </div>
-        <div class="input-group">
-          <label>父亲身高（cm）</label>
-          <input type="number" id="fatherHeight" placeholder="例如：175" min="120" max="220" step="0.1">
-        </div>
-        <div class="input-group">
-          <label>母亲身高（cm）</label>
-          <input type="number" id="motherHeight" placeholder="例如：162" min="120" max="220" step="0.1">
-        </div>
       </div>
 
       <button class="btn-primary" onclick="calculate()">计算身高预测</button>
       <p class="note">结果仅作发育趋势参考，实际成年身高还会受到遗传、营养、睡眠、运动和发育节奏影响。</p>
     </div>
 
-    <div class="results" id="results">
+    <div class="results pay-lock locked" id="results">
+      <div class="lock-overlay"><div class="lock-card">
+        <p>完整报告：同龄百分位、成年身高预测、发育曲线与解读</p>
+        <a class="buy" href="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b" target="_blank" rel="noopener">解锁 · $4.80</a>
+        <a class="bundle" href="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d" target="_blank" rel="noopener">两份一起买 $8.00（省 $1.60）</a>
+      </div></div>
       <div class="summary-grid">
         <div class="summary-card">
           <div class="summary-value" id="ageValue">--</div>
@@ -687,10 +743,6 @@
         <div class="summary-card">
           <div class="summary-value" id="adultValue">--</div>
           <div class="summary-label">预测成年身高</div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-value" id="targetValue">--</div>
-          <div class="summary-label">靶身高（父母）</div>
         </div>
       </div>
 
@@ -762,16 +814,17 @@
       <div class="paid-report-head">
         <div>
           <div class="paid-report-title">生成青少年生长状态评估</div>
-          <div class="paid-report-subtitle">身高预测免费。完整报告会结合维生素D、动物蛋白、钙摄入、睡眠和运动，评估生长状态与生长潜能。</div>
+          <div class="paid-report-subtitle">结合维生素D、动物蛋白、钙摄入、睡眠和运动，评估生长状态、身高亏损与补足后的参考身高。</div>
         </div>
-        <div class="paid-report-price">¥9.9</div>
+        <div class="paid-report-price">$4.80</div>
       </div>
       <div class="paid-report-list">
         <div class="paid-report-item">综合进度：营养、睡眠、运动加权评估</div>
         <div class="paid-report-item">潜在影响：估算可能亏损的成年身高</div>
         <div class="paid-report-item">补足参考：给出优化后的身高参考值</div>
       </div>
-      <a class="paid-report-action" href="paid-report.html">购买生长状态评估</a>
+      <a class="paid-report-action" data-buy="ga" href="https://buy.stripe.com/cNibJ3gD36ZbbJb2pR3ZK0c" target="_blank" rel="noopener">购买生长状态评估 · $4.80</a>
+      <a class="paid-report-action" data-buy="both" href="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d" target="_blank" rel="noopener" style="margin-top:8px;background:linear-gradient(135deg,#00ff88,#00bfff);color:#04121b">两份一起买 · $8.00（省 $1.60）</a>
     </div>
     <!-- paid-report-upsell:end -->
 
@@ -1287,6 +1340,24 @@
       if (el) el.addEventListener('input', updateTargetHeight);
       if (el) el.addEventListener('change', updateTargetHeight);
     });
+  </script>
+
+  <script>
+    (function () {
+      var KEY = 'sjq-height-unlock';
+      var q = new URLSearchParams(location.search);
+      var paid = q.get('paid');
+      var have = {};
+      try { have = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { have = {}; }
+      if (paid === 'hp' || paid === 'both') { have.hp = true; have.ga = true; }
+      if (paid === 'ga' || paid === 'both') { have.ga = true; }
+      if (paid) { try { localStorage.setItem(KEY, JSON.stringify(have)); } catch (e) {} history.replaceState({}, '', location.pathname); }
+      window.__heightPaid = have;
+      var res = document.getElementById('results');
+      if (res && have.hp) res.classList.remove('locked');
+      var ga = document.querySelector('[data-buy="ga"]');
+      if (ga && have.ga) { ga.textContent = '已解锁 · 去填评估数据'; ga.href = 'paid-report.html'; }
+    })();
   </script>
 </body>
 </html>
