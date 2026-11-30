@@ -637,6 +637,34 @@
     }
     .lock-card .bundle { display: block; margin-top: 8px; color: #00ff88; font-size: 12.5px; }
     @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr !important; } }
+
+    /* 区块标题 */
+    .sec-head { margin: 30px 0 12px; }
+    .sec-title { font-size: 20px; font-weight: 800; color: #fff; }
+    .sec-sub { color: #888; font-size: 13px; margin-top: 4px; }
+    html[data-theme="light"] .sec-title { color: #111; }
+    html[data-theme="light"] .sec-sub { color: #444; }
+
+    /* 开发者入口 */
+    .dev-row { margin-top: 10px; text-align: center; }
+    .dev-link {
+      background: none; border: 0; padding: 0; cursor: pointer;
+      color: #4a4a4a; font-size: 12px; text-decoration: underline dotted;
+    }
+    .dev-link:hover { color: #888; }
+    .dev-box { display: inline-flex; gap: 6px; align-items: center; margin-left: 8px; }
+    .dev-box input {
+      width: 92px; padding: 4px 8px; font-size: 12.5px; border-radius: 7px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); color: #e0e0e0;
+    }
+    html[data-theme="light"] .dev-box input { background: #fff; border-color: rgba(0,0,0,.18); color: #111; }
+    .dev-ok {
+      padding: 4px 10px; font-size: 12.5px; border-radius: 7px; cursor: pointer;
+      background: rgba(0,191,255,.14); border: 1px solid rgba(0,191,255,.3); color: #e0e0e0;
+    }
+    html[data-theme="light"] .dev-ok { background: rgba(0,104,176,.08); border-color: rgba(0,104,176,.28); color: #111; }
+    .dev-msg { font-size: 12px; color: #ff8f8f; margin-left: 4px; }
+    .dev-msg.ok { color: #00ff88; }
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <script src="../assets/theme.js?v=16"></script>
@@ -695,6 +723,11 @@
       </div>
       <button class="btn-primary" onclick="updateTargetHeight()">计算靶身高</button>
       <div class="target-value-lg" id="targetValue" hidden>--</div>
+    </div>
+
+    <div class="sec-head">
+      <div class="sec-title">精确身高预测</div>
+      <div class="sec-sub">按出生时间、测量时间和当前身高，估算同龄百分位与成年身高。</div>
     </div>
 
     <div class="panel">
@@ -1361,6 +1394,90 @@
       if (res && have.hp) res.classList.remove('locked');
       var ga = document.querySelector('[data-buy="ga"]');
       if (ga && have.ga) { ga.textContent = '已解锁 · 去填评估数据'; ga.href = 'paid-report.html'; }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var HASH = "78e370b587b145920213731b7c7c725e512b3b6577c51c800218a7c764c532ae"; // sha256('1985')
+      var KEY = 'sjq-height-unlock';
+
+      function sha256Hex(text) {
+        var buf = new TextEncoder().encode(text);
+        return crypto.subtle.digest('SHA-256', buf).then(function (d) {
+          var out = '';
+          new Uint8Array(d).forEach(function (b) { out += b.toString(16).padStart(2, '0'); });
+          return out;
+        });
+      }
+
+      function flags() {
+        try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function applyUnlock() {
+        var f = flags();
+        var res = document.getElementById('results');
+        if (res && f.hp) res.classList.remove('locked');
+        var ga = document.querySelector('[data-buy="ga"]');
+        if (ga && f.ga) { ga.textContent = '已解锁 · 去填评估数据'; ga.href = 'paid-report.html'; }
+      }
+
+      function unlock(kind) {
+        var f = flags();
+        f.hp = true; f.ga = true;
+        try { localStorage.setItem(KEY, JSON.stringify(f)); } catch (e) {}
+        applyUnlock();
+      }
+
+      function buildDevRow(kind) {
+        var row = document.createElement('div');
+        row.className = 'dev-row';
+        var link = document.createElement('button');
+        link.className = 'dev-link';
+        link.type = 'button';
+        link.textContent = '开发者';
+        var box = document.createElement('span');
+        box.className = 'dev-box';
+        box.hidden = true;
+        var inp = document.createElement('input');
+        inp.type = 'password';
+        inp.placeholder = '口令';
+        inp.maxLength = 10;
+        var ok = document.createElement('button');
+        ok.className = 'dev-ok';
+        ok.type = 'button';
+        ok.textContent = '确定';
+        var msg = document.createElement('span');
+        msg.className = 'dev-msg';
+
+        link.onclick = function () { box.hidden = !box.hidden; if (!box.hidden) inp.focus(); };
+        ok.onclick = function () {
+          var v = (inp.value || '').trim();
+          if (!v) { msg.textContent = '请输入口令'; return; }
+          sha256Hex(v).then(function (h) {
+            if (h !== HASH) { msg.className = 'dev-msg'; msg.textContent = '口令不对'; return; }
+            msg.className = 'dev-msg ok';
+            msg.textContent = '已解锁';
+            unlock(kind);
+            box.hidden = true;
+          });
+        };
+        inp.onkeydown = function (e) { if (e.key === 'Enter') ok.click(); };
+
+        box.append(inp, ok, msg);
+        row.append(link, box);
+        return row;
+      }
+
+      // 放在每个付费按钮旁边
+      var lockCard = document.querySelector('.lock-card');
+      if (lockCard) lockCard.appendChild(buildDevRow('hp'));
+
+      var upsell = document.querySelector('.paid-report-upsell');
+      if (upsell) upsell.appendChild(buildDevRow('ga'));
+
+      applyUnlock();
     })();
   </script>
 </body>
