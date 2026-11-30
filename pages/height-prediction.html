@@ -1221,8 +1221,8 @@
       var f = parseFloat((document.getElementById('fatherHeight') || {}).value);
       var m = parseFloat((document.getElementById('motherHeight') || {}).value);
       var ok = function (v) { return isFinite(v) && v > 100 && v < 230; };
+      if (!ok(f) || !ok(m)) { card.hidden = true; card.textContent = ''; return null; }
       card.hidden = false;
-      if (!ok(f) || !ok(m)) { card.textContent = '请填写 100–230 之间的父母身高'; return null; }
       var diff = (sexEl && sexEl.value === 'female') ? -13 : 13;
       var val = (f + m + diff) / 2;
       card.textContent = val.toFixed(1) + ' ± 8 cm';
@@ -1309,7 +1309,12 @@
       function placeOverlay() {
         var res = document.getElementById('results');
         var ov = document.querySelector('#results .lock-overlay');
-        if (res && ov) res.appendChild(ov);   // 放到结果区最下面，不盖住数字
+        var chart = document.querySelector('#results .growth-chart-card');
+        if (ov && chart && chart.parentNode) {
+          chart.parentNode.insertBefore(ov, chart);   // 放在模糊图表上方
+        } else if (res && ov) {
+          res.appendChild(ov);
+        }
         var lbl = document.querySelector('#results .summary-card:nth-child(3) .summary-label');
         if (lbl) lbl.textContent = '预测成年身高（解锁可见）';
       }
