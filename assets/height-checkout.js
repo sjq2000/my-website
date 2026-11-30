@@ -5,7 +5,7 @@
   const results = field('results');
   const report = field('heightPredictionReport');
   const assessment = field('heightAssessment');
-  const assessmentForm = field('heightAssessmentForm');
+  const assessmentGenerate = field('heightAssessmentGenerate');
   const assessmentReport = field('heightAssessmentReport');
   const notice = field('heightCheckoutNotice');
   const retry = field('heightCheckoutRetry');
@@ -75,7 +75,7 @@
     report.inert = !hasPrediction;
     document.querySelector('[data-height-buy="both"]').hidden = hasAssessment;
     document.querySelector('[data-height-buy="ga"]').hidden = hasAssessment;
-    assessmentForm.hidden = !hasAssessment;
+    assessmentGenerate.hidden = !hasAssessment;
     renderAssessment();
     window.dispatchEvent(new Event('sjq-height-report-updated'));
   }
@@ -146,6 +146,7 @@
       }
       const product = link.dataset.heightBuy;
       if (products[product].every(owns)) return;
+      if (products[product].includes('ga') && assessmentIds.some(id => !field(id).reportValidity())) return;
       const draft = {
         reference: crypto.randomUUID(),
         product,
@@ -173,7 +174,7 @@
     });
     field(id).addEventListener('change', update);
   }
-  field('heightAssessmentGenerate').addEventListener('click', () => {
+  assessmentGenerate.addEventListener('click', () => {
     if (assessmentIds.some(id => !field(id).reportValidity())) return;
     if (!window.heightPredictionData) {
       field('heightPredictionForm').scrollIntoView({ block: 'start' });
