@@ -1302,11 +1302,9 @@
       };
 
       function placeOverlay() {
+        var res = document.getElementById('results');
         var ov = document.querySelector('#results .lock-overlay');
-        var grid = document.querySelector('#results .summary-grid');
-        if (ov && grid && ov.parentNode === grid.parentNode) {
-          grid.parentNode.insertBefore(ov, grid.nextSibling);
-        }
+        if (res && ov) res.appendChild(ov);   // 放到结果区最下面，不盖住数字
         var lbl = document.querySelector('#results .summary-card:nth-child(3) .summary-label');
         if (lbl) lbl.textContent = '预测成年身高（解锁可见）';
       }
