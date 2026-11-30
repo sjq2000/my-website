@@ -578,6 +578,16 @@
     html[data-theme="light"] .sec-title { color: #111; }
     html[data-theme="light"] .sec-sub { color: #444; }
 
+
+    /* 生长状态评估：不再折叠，直接展开 */
+    .height-assessment-open { margin-top: 8px; }
+    .height-assessment-open > .height-assessment-summary {
+      font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; cursor: default;
+    }
+    .height-assessment-open > .height-assessment-summary::marker { content: none; }
+    .height-assessment-open > p { color: #888; font-size: 13px; margin-bottom: 14px; }
+    html[data-theme="light"] .height-assessment-open > .height-assessment-summary { color: #111; }
+    html[data-theme="light"] .height-assessment-open > p { color: #444; }
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <script src="../assets/theme.js?v=16"></script>
@@ -729,8 +739,8 @@
     </div>
 
     <section class="panel growth-assessment" id="heightAssessment">
-      <details id="heightAssessmentDetails">
-        <summary class="height-assessment-summary">青少年生长状态评估</summary>
+      <section id="heightAssessmentDetails" class="height-assessment-open">
+        <div class="height-assessment-summary">青少年生长状态评估</div>
         <p>结合营养、睡眠和运动，查看生长支持度与身高参考解读。</p>
         <div id="heightAssessmentForm">
           <p>可补填以下项目。留空的项目会使用模型默认值。</p>
@@ -767,7 +777,7 @@
         </div>
         <button type="button" class="height-checkout" data-height-buy="ga" data-checkout-url="https://buy.stripe.com/cNibJ3gD36ZbbJb2pR3ZK0c">单买生长评估 · US$4.80</button>
         <div id="heightAssessmentReport" hidden></div>
-      </details>
+      </section>
     </section>
   </div>
 
