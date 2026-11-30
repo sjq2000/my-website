@@ -668,12 +668,13 @@
 
     /* 开发者：页脚小点 + 悬浮输入框 */
     .dev-dot {
-      display: inline-block; margin-left: 6px; font-size: 14px; line-height: 1;
-      color: rgba(255, 255, 255, 0.10); cursor: default; user-select: none;
+      display: inline-block; margin-left: 10px; font-size: 11px; line-height: 1.4;
+      color: rgba(255, 255, 255, 0.30); cursor: pointer; user-select: none;
+      text-decoration: underline dotted;
     }
-    .dev-dot:hover { color: rgba(255, 255, 255, 0.22); }
-    html[data-theme="light"] .dev-dot { color: rgba(0, 0, 0, 0.12); }
-    html[data-theme="light"] .dev-dot:hover { color: rgba(0, 0, 0, 0.28); }
+    .dev-dot:hover { color: rgba(255, 255, 255, 0.55); }
+    html[data-theme="light"] .dev-dot { color: rgba(0, 0, 0, 0.32); }
+    html[data-theme="light"] .dev-dot:hover { color: rgba(0, 0, 0, 0.6); }
     .dev-panel {
       position: fixed; left: 16px; bottom: 16px; z-index: 999;
       display: flex; align-items: center; gap: 6px;
@@ -1529,14 +1530,8 @@
 
       var dot = document.createElement('span');
       dot.className = 'dev-dot';
-      dot.textContent = '·';
-      var hits = 0, timer = null;
-      dot.onclick = function () {
-        hits++;
-        clearTimeout(timer);
-        timer = setTimeout(function () { hits = 0; }, 1500);
-        if (hits >= 3) { hits = 0; showBox(); }
-      };
+      dot.textContent = '开发者';
+      dot.onclick = function () { showBox(); };
       var footer = document.querySelector('footer');
       (footer || document.body).appendChild(dot);
 
