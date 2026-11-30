@@ -606,7 +606,7 @@
     }
     .target-head { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; }
     .target-sub { color: #888; font-size: 13px; margin-bottom: 16px; line-height: 1.7; }
-    .target-grid { grid-template-columns: 1fr 1fr !important; }
+    .target-grid { grid-template-columns: 1fr 1fr 1fr !important; }
     .target-value-lg {
       margin-top: 14px; font-size: 30px; font-weight: 900; color: #00ff88; text-align: center;
     }
@@ -675,9 +675,15 @@
 
     <div class="panel free-block">
       <div class="free-tag">免费</div>
-      <div class="target-head">靶身高（父母身高）</div>
-      <p class="target-sub">遗传靶身高：男生 (父 + 母 + 13) ÷ 2，女生 (父 + 母 − 13) ÷ 2。</p>
+      <div class="target-head">遗传靶身高</div>
       <div class="form-grid target-grid">
+        <div class="input-group">
+          <label>性别</label>
+          <select id="targetSex">
+            <option value="male">男生</option>
+            <option value="female">女生</option>
+          </select>
+        </div>
         <div class="input-group">
           <label>父亲身高（cm）</label>
           <input type="number" id="fatherHeight" placeholder="例如：175" min="120" max="220" step="0.1">
@@ -1325,17 +1331,17 @@
     function updateTargetHeight() {
       var card = document.getElementById('targetValue');
       if (!card) return;
-      var sexEl = document.getElementById('sex');
+      var sexEl = document.getElementById('targetSex');
       var f = parseFloat((document.getElementById('fatherHeight') || {}).value);
       var m = parseFloat((document.getElementById('motherHeight') || {}).value);
       var ok = function (v) { return isFinite(v) && v > 100 && v < 230; };
       if (!ok(f) || !ok(m)) { card.textContent = '--'; return null; }
       var diff = (sexEl && sexEl.value === 'female') ? -13 : 13;
       var val = (f + m + diff) / 2;
-      card.textContent = val.toFixed(1) + ' cm';
+      card.textContent = val.toFixed(1) + ' ± 8 cm';
       return val;
     }
-    ['fatherHeight', 'motherHeight', 'sex'].forEach(function (id) {
+    ['fatherHeight', 'motherHeight', 'targetSex'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener('input', updateTargetHeight);
       if (el) el.addEventListener('change', updateTargetHeight);
