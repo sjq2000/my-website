@@ -171,8 +171,8 @@ table.rows .num { text-align: right; font-variant-numeric: tabular-nums; }
 .tier.t3 { color: var(--muted); border: 1px solid var(--line); }
 .tier.t4 { color: var(--dim); border: 1px solid var(--line); }
 
-.locked-row td { filter: blur(4px); opacity: .55; user-select: none; }
-.locked-row .unlock-cell { filter: none; opacity: 1; }
+.locked-row td,
+.locked-component { filter: blur(4px); opacity: .55; user-select: none; }
 
 .paywall {
   margin-top: 14px; padding: 18px; border-radius: var(--radius);

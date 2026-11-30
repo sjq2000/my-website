@@ -15,16 +15,13 @@ const I18N = {
     lab: "基因分析实验室", labName: "基因", labAccent: "分析实验室",
     tools: "分析工具", advanced: "高级工作台",
     fitSample: "用当前样本拟合", distanceSample: "用当前样本比距离",
-    addSample: "添加样本", coordinateConversion: "G25 成分换算与购买",
-    pgs: "多基因评分", sampleStorageError: "浏览器无法保存当前样本，请在高级工作台粘贴坐标。",
+    addSample: "添加样本", sampleStorageError: "浏览器无法保存当前样本，请在高级工作台粘贴坐标。",
     matchesTitle: "最接近的人群", matchesSub: "内置参考群体 · 原始 G25 欧氏距离",
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
     unlockAll: "解锁完整排名", unlockMatches: "免费版只展示前 5 个匹配。",
-    unlockBreakdown: "免费版只展示前 4 个成分。",
-    unlockHeatmap: "热力图需要解锁。",
     breakdownTitle: "祖源成分拆解", breakdownSub: "用成分模型做非负最小二乘拟合",
     heatmapTitle: "遗传热力图", heatmapSub: "按距离给全球人群上色",
-    comingSoon: "施工中",
+    comingSoon: "热力图暂未开放",
     totalPop: "库内人群", sampleDim: "坐标维度", bestMatch: "最佳匹配",
     search: "搜索人群名…", pickSample: "选择样本", close: "关闭",
     tabLibrary: "内置人群", tabComposition: "成分换算", tabPaste: "粘贴坐标",
@@ -34,8 +31,7 @@ const I18N = {
     load: "载入", clear: "清空", save: "保存", delete: "删除",
     savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
     proHint: "退出预览",
-    unlock: "解锁报告",
-    fit: "拟合度", residual: "残差", other: "其他",
+    fit: "拟合度", residual: "残差",
     srcOwn: "上传自己的 G25 坐标", srcOwnHint: "已有 25 维坐标？直接粘贴或选文件",
     srcEst: "祖源估算", srcEstHint: "没有坐标？按祖先来源人群估算",
     accuracy: "精确度", pickPop: "选人群", empty2: "未选择",
@@ -52,16 +48,13 @@ const I18N = {
     lab: "Genetic Analysis Lab", labName: "Genetic ", labAccent: "Analysis Lab",
     tools: "Analysis tools", advanced: "Advanced workbench",
     fitSample: "Fit current sample", distanceSample: "Compare current sample",
-    addSample: "Add a sample", coordinateConversion: "G25 conversion and checkout",
-    pgs: "Polygenic scores", sampleStorageError: "The browser could not save this sample. Paste its coordinates in the advanced workbench.",
+    addSample: "Add a sample", sampleStorageError: "The browser could not save this sample. Paste its coordinates in the advanced workbench.",
     matchesTitle: "Closest matches", matchesSub: "Built-in references · G25 Euclidean distance",
     closest: "Closest", distance: "Distance", tier: "Proximity", rank: "#",
     unlockAll: "Unlock full ranking", unlockMatches: "Free plan shows the top 5 matches.",
-    unlockBreakdown: "Free plan shows the top 4 components.",
-    unlockHeatmap: "Heatmap needs an unlock.",
     breakdownTitle: "Ancestral breakdown", breakdownSub: "Non-negative least squares over the component model",
     heatmapTitle: "Genetic heatmap", heatmapSub: "Populations coloured by distance",
-    comingSoon: "Work in progress",
+    comingSoon: "Heatmap coming soon",
     totalPop: "Populations", sampleDim: "Dimensions", bestMatch: "Best match",
     search: "Search population…", pickSample: "Pick a sample", close: "Close",
     tabLibrary: "Library", tabComposition: "From composition", tabPaste: "Paste row",
@@ -71,8 +64,7 @@ const I18N = {
     load: "Load", clear: "Clear", save: "Save", delete: "Delete",
     savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
     proHint: "Exit preview",
-    unlock: "Unlock report",
-    fit: "Fit", residual: "Residual", other: "Other",
+    fit: "Fit", residual: "Residual",
     srcOwn: "Upload your own G25 coordinates", srcOwnHint: "Already have 25 values? Paste or pick a file",
     srcEst: "Ancestry estimate", srcEstHint: "No coordinates? Estimate from ancestral populations",
     accuracy: "Accuracy", pickPop: "Pick", empty2: "none",
@@ -336,11 +328,7 @@ function renderSidebar() {
   }
   nav.appendChild(el("div", "nav-sep"));
   nav.appendChild(el("div", "nav-cap", t.tools));
-  nav.append(
-    workbenchLink(t.advanced, state.sample && !workbenchFrame ? "fit-active" : "fit", "nav-item"),
-    workbenchLink(t.coordinateConversion, "convert", "nav-item"),
-    workbenchLink(t.pgs, "pgs", "nav-item")
-  );
+  nav.appendChild(workbenchLink(t.advanced, state.sample && !workbenchFrame ? "fit-active" : "fit", "nav-item"));
 }
 
 function workbenchLink(label, section, className) {
@@ -418,10 +406,18 @@ function matchesTable(limit, freeLimit) {
   state.results.slice(0, limit).forEach((r, i) => {
     const locked = state.plan !== "pro" && i >= freeLimit;
     const tr = el("tr", locked ? "locked-row" : "");
-    const tier = tierOf(r.d);
-    tr.innerHTML = '<td class="rank">' + (i + 1) + "</td><td>" + r.name +
-      '</td><td class="num">' + r.d.toFixed(3) + '</td><td><span class="tier ' + tier.cls + '">' +
-      (state.lang === "zh" ? tier.zh : tier.en) + "</span></td>";
+    tr.appendChild(el("td", "rank", String(i + 1)));
+    if (locked) {
+      tr.setAttribute("aria-hidden", "true");
+      tr.append(el("td", "", "████████████"), el("td", "num", "—"), el("td", "", "████"));
+    } else {
+      const name = el("td");
+      name.textContent = r.name;
+      const proximity = el("td");
+      const tier = tierOf(r.d);
+      proximity.appendChild(el("span", "tier " + tier.cls, tier[state.lang]));
+      tr.append(name, el("td", "num", r.d.toFixed(3)), proximity);
+    }
     tb.appendChild(tr);
   });
   table.appendChild(tb);
@@ -455,23 +451,21 @@ function breakdownCard(preview) {
   }
 
   const list = el("div", "bars");
-  const seen = preview && state.plan !== "pro" ? 4 : state.breakdown.parts.length;
-  state.breakdown.parts.slice(0, seen).forEach((p) => {
+  const previewLimit = preview ? 4 : state.breakdown.parts.length;
+  state.breakdown.parts.forEach((p, index) => {
+    if (state.plan !== "pro" && index >= previewLimit) {
+      const placeholder = el("div", "bar-row locked-component");
+      placeholder.setAttribute("aria-hidden", "true");
+      placeholder.innerHTML = '<span class="bl">████████</span><span class="bt"></span><span class="bv">—%</span>';
+      list.appendChild(placeholder);
+      return;
+    }
     const row = el("div", "bar-row");
     row.innerHTML = '<span class="bl">' + p.label + '</span>' +
       '<span class="bt"><i style="width:' + (p.value * 100).toFixed(1) + '%"></i></span>' +
       '<span class="bv">' + (p.value * 100).toFixed(1) + "%</span>";
     list.appendChild(row);
   });
-  if (preview && state.plan !== "pro" && state.breakdown.parts.length > 4) {
-    const rest = state.breakdown.parts.slice(4).reduce((a, b) => a + b.value, 0);
-    const row = el("div", "bar-row");
-    row.innerHTML = '<span class="bl">' + t.other + ' (' + (state.breakdown.parts.length - 4) + ')</span>' +
-      '<span class="bt"><i style="width:' + (rest * 100).toFixed(1) + '%"></i></span>' +
-      '<span class="bv">' + (rest * 100).toFixed(1) + "%</span>";
-    row.style.opacity = ".55";
-    list.appendChild(row);
-  }
   card.appendChild(list);
 
   if (state.breakdown.fallback) {
@@ -489,18 +483,13 @@ function breakdownCard(preview) {
   return card;
 }
 
-function heatmapCard(preview) {
+function heatmapCard() {
   const t = T();
   const card = el("div", "card");
   const head = el("div", "card-head");
   head.innerHTML = '<h2>' + t.heatmapTitle + "</h2><span class=\"sub\">" + t.heatmapSub + "</span>";
   card.appendChild(head);
-  const ph = el("div", "todo");
-  ph.innerHTML = t.comingSoon + "：" + (state.lang === "zh"
-    ? "补一张国家中心点表 → Canvas 画世界地图 → 按距离着色 → 图例 0–20 / 导出 PNG → 之后做 3D 球"
-    : "country centroids → canvas world map → colour by distance → legend 0–20 / export PNG → 3D globe");
-  card.appendChild(ph);
-  if (preview && state.plan !== "pro") card.appendChild(paywallLine(t.unlockHeatmap, t.unlock));
+  card.appendChild(el("div", "todo", t.comingSoon));
   return card;
 }
 
@@ -541,16 +530,7 @@ function viewDashboard() {
     return wrap;
   }
 
-  // 1) 匹配
-  wrap.appendChild(cardsRow(5, true, 5));
-  if (state.plan !== "pro") wrap.appendChild(paywallLine(t.unlockMatches, t.unlockAll));
-
-  // 2) 成分拆解
-  wrap.appendChild(breakdownCard(true));
-  if (state.plan !== "pro") wrap.appendChild(paywallLine(t.unlockBreakdown, t.unlock));
-
-  // 3) 热力图
-  wrap.appendChild(heatmapCard(true));
+  wrap.append(cardsRow(8, true, 5), breakdownCard(true), heatmapCard());
 
   return wrap;
 }
@@ -583,7 +563,7 @@ function viewHeatmap() {
   const head = el("div", "page-head");
   head.innerHTML = "<h1>" + t.heatmapTitle + "</h1>";
   wrap.appendChild(head);
-  wrap.appendChild(heatmapCard(false));
+  wrap.appendChild(heatmapCard());
   return wrap;
 }
 
