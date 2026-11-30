@@ -693,7 +693,8 @@
           <input type="number" id="motherHeight" placeholder="例如：162" min="120" max="220" step="0.1">
         </div>
       </div>
-      <div class="target-value-lg" id="targetValue">--</div>
+      <button class="btn-primary" onclick="updateTargetHeight()">计算靶身高</button>
+      <div class="target-value-lg" id="targetValue" hidden>--</div>
     </div>
 
     <div class="panel">
@@ -1335,17 +1336,14 @@
       var f = parseFloat((document.getElementById('fatherHeight') || {}).value);
       var m = parseFloat((document.getElementById('motherHeight') || {}).value);
       var ok = function (v) { return isFinite(v) && v > 100 && v < 230; };
-      if (!ok(f) || !ok(m)) { card.textContent = '--'; return null; }
+      card.hidden = false;
+      if (!ok(f) || !ok(m)) { card.textContent = '请填写 100–230 之间的父母身高'; return null; }
       var diff = (sexEl && sexEl.value === 'female') ? -13 : 13;
       var val = (f + m + diff) / 2;
       card.textContent = val.toFixed(1) + ' ± 8 cm';
       return val;
     }
-    ['fatherHeight', 'motherHeight', 'targetSex'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.addEventListener('input', updateTargetHeight);
-      if (el) el.addEventListener('change', updateTargetHeight);
-    });
+
   </script>
 
   <script>
