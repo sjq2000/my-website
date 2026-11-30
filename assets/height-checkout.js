@@ -5,6 +5,9 @@
   const results = field('results');
   const report = field('heightPredictionReport');
   const assessment = field('heightAssessment');
+  const assessmentDetails = field('heightAssessmentDetails');
+  const developerButton = field('heightDeveloperOpen');
+  const developerStatus = field('heightDeveloperStatus');
   const assessmentGenerate = field('heightAssessmentGenerate');
   const assessmentReport = field('heightAssessmentReport');
   const notice = field('heightCheckoutNotice');
@@ -15,6 +18,15 @@
   const products = { hp: ['hp'], ga: ['ga'], both: ['hp', 'ga'] };
   const storageKey = 'sjq-height-checkout-v2';
   const verifyUrl = notice.dataset.verifyUrl || '';
+  const developerStorageKey = 'sjq-height-developer-ticket';
+  const developerPublicKey = {
+    kty: 'EC',
+    crv: 'P-256',
+    x: 'hpsmBgfWNgIAX8B1NpitQCwDlvXjValnhBjZ6NBABsI',
+    y: 'UGASq_jjI8ONmy8Pde7vAYlmPEpQg4z8yz3tjucIB7M'
+  };
+  let developerUntil = 0;
+  let developerActive = false;
 
   function read(storage, key) {
     try { return JSON.parse(window[storage].getItem(key)) || {}; }
@@ -50,7 +62,7 @@
   }
 
   function owns(product) {
-    return previous[product] === true || state.receipts.some(receipt =>
+    return (developerActive && Date.now() < developerUntil) || previous[product] === true || state.receipts.some(receipt =>
       receipt.measurement === measurementKey() && products[receipt.product]?.includes(product));
   }
 
@@ -75,6 +87,7 @@
     report.inert = !hasPrediction;
     document.querySelector('[data-height-buy="both"]').hidden = hasAssessment;
     document.querySelector('[data-height-buy="ga"]').hidden = hasAssessment;
+    if (hasAssessment && assessmentGenerate.hidden) assessmentDetails.open = true;
     assessmentGenerate.hidden = !hasAssessment;
     renderAssessment();
     window.dispatchEvent(new Event('sjq-height-report-updated'));
@@ -189,6 +202,62 @@
   });
   retry.addEventListener('click', verifyReturn);
 
+  function decodeBase64Url(text) {
+    return Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+  }
+
+  function setDeveloper(active, message) {
+    developerActive = active;
+    developerButton.setAttribute('aria-pressed', String(active));
+    const language = document.documentElement.lang.startsWith('en') ? 1 : 0;
+    developerStatus.textContent = message[language];
+    developerStatus.hidden = false;
+    update();
+  }
+
+  function enableDeveloper() {
+    setDeveloper(true, ['开发者模式已开启。用页面里的表单计算即可查看完整报告。', 'Developer mode is on. Use the calculator to view the full reports.']);
+  }
+
+  async function authorizeDeveloper() {
+    try {
+      const supplied = heightDeveloperTicket;
+      const ticket = supplied || sessionStorage.getItem(developerStorageKey);
+      if (!ticket || !/^[A-Za-z0-9_-]{30,240}\.[A-Za-z0-9_-]{86}$/.test(ticket)) return;
+      const [payload, signature] = ticket.split('.').map(decodeBase64Url);
+      const [purpose, origin, expiry] = new TextDecoder().decode(payload).split('|');
+      const expiresAt = Number(expiry) * 1000;
+      const remaining = expiresAt - Date.now();
+      if (purpose !== 'height-report-developer' || origin !== location.origin ||
+          !Number.isSafeInteger(expiresAt) || remaining <= 0 || remaining > 8 * 60 * 60 * 1000) return;
+      const key = await crypto.subtle.importKey('jwk', developerPublicKey, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, signature, payload)) return;
+      developerUntil = expiresAt;
+      sessionStorage.setItem(developerStorageKey, ticket);
+      enableDeveloper();
+      setTimeout(() => {
+        developerUntil = 0;
+        sessionStorage.removeItem(developerStorageKey);
+        setDeveloper(false, ['开发者会话已到期，请从电脑重新打开开发者模式。', 'Your developer session has expired. Reopen developer mode from your computer.']);
+      }, remaining);
+    } catch (_) {
+      developerUntil = 0;
+    }
+  }
+
+  developerButton.addEventListener('click', () => {
+    if (Date.now() >= developerUntil) {
+      setDeveloper(false, ['请从已授权的电脑打开「身高报告开发者」启动器。', 'Open the Height Report Developer launcher on your authorized computer.']);
+      return;
+    }
+    if (developerActive) {
+      setDeveloper(false, ['已切回访客视图。', 'Visitor view is on.']);
+    } else {
+      enableDeveloper();
+    }
+  });
+
+
   const returnUrl = new URL(location.href);
   const sessionId = returnUrl.searchParams.get('session_id');
   const legacyProduct = returnUrl.searchParams.get('paid');
@@ -216,4 +285,5 @@
     restore(draft);
   }
   update();
+  authorizeDeveloper();
 })();

@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh">
 <head>
+  <script>
+    const heightDeveloperTicket = location.hash.startsWith('#developer=') ? location.hash.slice(11) : '';
+    if (heightDeveloperTicket) history.replaceState(history.state, '', location.pathname + location.search);
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="身高预测计算器，按出生年月和测量时间计算年龄，对比同龄平均身高并估算成年身高。">
@@ -556,16 +560,14 @@
       border: 0; background: none; padding: 4px; margin-top: 4px;
       color: #9ca3af; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline;
     }
-    .height-developer-preview {
-      box-sizing: border-box; width: min(680px, calc(100vw - 24px)); max-height: 85vh;
-      margin: auto; padding: 20px; overflow: auto; border-radius: 12px;
-      background: #101721; color: #e0e6ee; border: 1px solid #3c5367;
-    }
-    .height-developer-preview::backdrop { background: #05080cb8; }
-    .height-developer-preview h2 { margin: 0 0 8px; }
-    .height-developer-preview form { margin: 0 0 12px; text-align: right; }
     html[data-theme="light"] .height-developer { color: #536476; }
-    html[data-theme="light"] .height-developer-preview { background: #fff; color: #233746; }
+    .height-assessment-summary {
+      color: #e6f3fb; font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    html[data-theme="light"] .height-assessment-summary { color: #233746; }
+    #heightAssessmentDetails[open] .height-assessment-summary { margin-bottom: 14px; }
+    #heightDeveloperStatus { color: #9ca3af; font-size: 13px; margin-top: 6px; }
+    html[data-theme="light"] #heightDeveloperStatus { color: #536476; }
     [hidden] { display: none !important; }
     @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr !important; } }
 
@@ -727,43 +729,45 @@
     </div>
 
     <section class="panel growth-assessment" id="heightAssessment">
-      <h2>青少年生长状态评估</h2>
-      <p>结合营养、睡眠和运动，查看生长支持度与身高参考解读。</p>
-      <div id="heightAssessmentForm">
-        <p>可补填以下项目。留空的项目会使用模型默认值。</p>
-        <div class="form-grid">
-          <div class="input-group">
-            <label for="vitaminD">血清25羟基维生素D（ng/mL）</label>
-            <input type="number" id="vitaminD" placeholder="未填按22计算" min="0" max="100" step="0.1">
+      <details id="heightAssessmentDetails">
+        <summary class="height-assessment-summary">青少年生长状态评估</summary>
+        <p>结合营养、睡眠和运动，查看生长支持度与身高参考解读。</p>
+        <div id="heightAssessmentForm">
+          <p>可补填以下项目。留空的项目会使用模型默认值。</p>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="vitaminD">血清25羟基维生素D（ng/mL）</label>
+              <input type="number" id="vitaminD" placeholder="未填按22计算" min="0" max="100" step="0.1">
+            </div>
+            <div class="input-group">
+              <label for="animalProtein">动物蛋白质摄入量（g/天）</label>
+              <input type="number" id="animalProtein" placeholder="未填按40计算" min="0" max="200" step="1">
+            </div>
+            <div class="input-group">
+              <label for="calciumIntake">Ca摄入量（mg/天）</label>
+              <input type="number" id="calciumIntake" placeholder="未填按500计算" min="0" max="2500" step="10">
+            </div>
+            <div class="input-group">
+              <label for="sleepHours">睡眠时长（小时/天）</label>
+              <input type="number" id="sleepHours" placeholder="未填按7计算" min="0" max="14" step="0.1">
+            </div>
+            <div class="input-group">
+              <label for="exerciseLevel">运动情况</label>
+              <select id="exerciseLevel">
+                <option value="">未填按偶尔运动计算</option>
+                <option value="0">完全不运动</option>
+                <option value="25">很少运动</option>
+                <option value="50">偶尔运动</option>
+                <option value="75">规律运动</option>
+                <option value="100">经常运动</option>
+              </select>
+            </div>
           </div>
-          <div class="input-group">
-            <label for="animalProtein">动物蛋白质摄入量（g/天）</label>
-            <input type="number" id="animalProtein" placeholder="未填按40计算" min="0" max="200" step="1">
-          </div>
-          <div class="input-group">
-            <label for="calciumIntake">Ca摄入量（mg/天）</label>
-            <input type="number" id="calciumIntake" placeholder="未填按500计算" min="0" max="2500" step="10">
-          </div>
-          <div class="input-group">
-            <label for="sleepHours">睡眠时长（小时/天）</label>
-            <input type="number" id="sleepHours" placeholder="未填按7计算" min="0" max="14" step="0.1">
-          </div>
-          <div class="input-group">
-            <label for="exerciseLevel">运动情况</label>
-            <select id="exerciseLevel">
-              <option value="">未填按偶尔运动计算</option>
-              <option value="0">完全不运动</option>
-              <option value="25">很少运动</option>
-              <option value="50">偶尔运动</option>
-              <option value="75">规律运动</option>
-              <option value="100">经常运动</option>
-            </select>
-          </div>
+          <button type="button" id="heightAssessmentGenerate" class="btn-primary" hidden>更新生长评估</button>
         </div>
-        <button type="button" id="heightAssessmentGenerate" class="btn-primary" hidden>更新生长评估</button>
-      </div>
-      <button type="button" class="height-checkout" data-height-buy="ga" data-checkout-url="https://buy.stripe.com/cNibJ3gD36ZbbJb2pR3ZK0c">单买生长评估 · US$4.80</button>
-      <div id="heightAssessmentReport" hidden></div>
+        <button type="button" class="height-checkout" data-height-buy="ga" data-checkout-url="https://buy.stripe.com/cNibJ3gD36ZbbJb2pR3ZK0c">单买生长评估 · US$4.80</button>
+        <div id="heightAssessmentReport" hidden></div>
+      </details>
     </section>
   </div>
 
@@ -772,22 +776,9 @@
     <p class="visit-counter">
       访问量 <span id="busuanzi_value_site_pv">--</span> &middot; 本页 <span id="busuanzi_value_page_pv">--</span>
     </p>
-    <button type="button" class="height-developer" id="heightDeveloperOpen">开发者</button>
+    <button type="button" class="height-developer" id="heightDeveloperOpen" aria-pressed="false">开发者</button>
+    <p id="heightDeveloperStatus" role="status" data-no-translate="true" hidden></p>
   </footer>
-
-  <dialog class="height-developer-preview growth-assessment" id="heightDeveloperPreview" aria-labelledby="heightDeveloperTitle">
-    <form method="dialog"><button type="submit" class="height-developer" autofocus>关闭</button></form>
-    <h2 id="heightDeveloperTitle">开发者报告预览</h2>
-    <p>以下为固定示例数据，用于查看报告版式。</p>
-    <h3>成年身高预测报告示例</h3>
-    <div class="metric-pills">
-      <div class="metric-pill"><span>当前年龄</span><strong>16.0</strong></div>
-      <div class="metric-pill"><span>同龄百分位</span><strong>67.0%</strong></div>
-      <div class="metric-pill"><span>预测成年身高</span><strong>173.4 cm</strong></div>
-    </div>
-    <h3>生长状态评估报告示例</h3>
-    <div id="heightDeveloperAssessment"></div>
-  </dialog>
 
   <script>
     var heightProfiles = {
@@ -1201,15 +1192,6 @@
   </script>
 
   <script src="../assets/height-growth-report.js"></script>
-  <script src="../assets/height-checkout.js?v=2" defer></script>
-  <script>
-    document.getElementById('heightDeveloperOpen').addEventListener('click', function () {
-      var preview = document.getElementById('heightDeveloperPreview');
-      document.getElementById('heightDeveloperAssessment').innerHTML = window.renderHeightGrowthReport({
-        predictedAdult: 173.4, vitaminD: 28, animalProtein: 53, calciumIntake: 720, sleepHours: 8, exerciseLevel: 75
-      });
-      preview.showModal();
-    });
-  </script>
+  <script src="../assets/height-checkout.js?v=3" defer></script>
 </body>
 </html>
