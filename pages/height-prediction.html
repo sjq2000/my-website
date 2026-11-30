@@ -617,10 +617,10 @@
 
     /* 付费锁 */
     .pay-lock { position: relative; }
-    .pay-lock.locked .lockable { filter: blur(6px); pointer-events: none; user-select: none; }
+    #results.locked > *:not(.lock-overlay) { filter: blur(7px); pointer-events: none; user-select: none; }
     .lock-overlay {
       position: absolute; inset: 0; display: none; place-items: center;
-      background: rgba(8, 11, 16, .55); border-radius: 12px; z-index: 5;
+      background: rgba(8, 11, 16, .78); border-radius: 12px; z-index: 5;
     }
     html[data-theme="light"] .lock-overlay { background: rgba(255,255,255,.72); }
     .pay-lock.locked .lock-overlay { display: grid; }
