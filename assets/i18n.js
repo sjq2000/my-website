@@ -15,6 +15,7 @@
     "个人": "Personal ",
     "记录": "Log",
     "私人分析服务": "Private Analysis",
+    "支持宋珏清": "Support Jueqing Song",
     "私人": "Private ",
     "分析服务": "Analysis Service",
     "体测计算器": "Fitness Calculator",
