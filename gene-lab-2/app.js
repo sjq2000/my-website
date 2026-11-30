@@ -83,6 +83,15 @@ const I18N = {
 
 const T = () => I18N[state.lang];
 
+const workbenchSections = new Set(["fit", "fit-active", "distance-active", "convert", "pgs"]);
+function sectionFromHash() {
+  const section = location.hash.match(/^#workbench-(.+)$/)?.[1];
+  return workbenchSections.has(section) ? section : "";
+}
+
+let workbenchSection = sectionFromHash();
+let workbenchFrame;
+
 const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
@@ -297,9 +306,9 @@ function renderSidebar() {
   ];
   nav.appendChild(el("div", "nav-cap", t.sample));
   for (const [id, ico, label] of items) {
-    const b = el("button", "nav-item" + (state.view === id ? " active" : ""));
+    const b = el("button", "nav-item" + (!workbenchSection && state.view === id ? " active" : ""));
     b.innerHTML = '<span class="ico">' + ico + "</span><span>" + label + "</span>";
-    b.onclick = () => { state.view = id; persist(); render(); };
+    b.onclick = () => showReport(id);
     nav.appendChild(b);
   }
   nav.appendChild(el("div", "nav-sep"));
@@ -309,32 +318,73 @@ function renderSidebar() {
   nav.appendChild(demoBtn);
 
   for (const [id, ico, label] of [["upload", "↑", t.upload], ["saved", "★", t.saved]]) {
-    const b = el("button", "nav-item" + (state.view === id ? " active" : ""));
+    const b = el("button", "nav-item" + (!workbenchSection && state.view === id ? " active" : ""));
     b.innerHTML = '<span class="ico">' + ico + "</span><span>" + label + "</span>";
-    b.onclick = () => { state.view = id; persist(); render(); };
+    b.onclick = () => showReport(id);
     nav.appendChild(b);
   }
   nav.appendChild(el("div", "nav-sep"));
   nav.appendChild(el("div", "nav-cap", t.tools));
   nav.append(
-    workbenchLink(t.advanced, state.sample ? "#fit-active" : "#fit", "nav-item"),
-    workbenchLink(t.coordinateConversion, "#convert", "nav-item"),
-    workbenchLink(t.pgs, "#pgs", "nav-item")
+    workbenchLink(t.advanced, state.sample && !workbenchFrame ? "fit-active" : "fit", "nav-item"),
+    workbenchLink(t.coordinateConversion, "convert", "nav-item"),
+    workbenchLink(t.pgs, "pgs", "nav-item")
   );
 }
 
 function workbenchLink(label, section, className) {
   const link = el("a", className + " workbench-link");
   link.textContent = label;
-  link.href = "../pages/gene-lab.html" + section;
-  if (section.endsWith("-active")) {
-    link.addEventListener("click", event => {
-      if (SJQGeneSample.write(state.sample)) return;
-      event.preventDefault();
-      toast(T().sampleStorageError);
-    });
+  link.href = "#workbench-" + section;
+  const advanced = section.startsWith("fit") && ["fit", "fit-active", "distance-active"].includes(workbenchSection);
+  if (className === "nav-item" && (advanced || section === workbenchSection)) {
+    link.classList.add("active");
+    link.setAttribute("aria-current", "page");
   }
+  link.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (section.endsWith("-active") && !SJQGeneSample.write(state.sample)) {
+      toast(T().sampleStorageError);
+      return;
+    }
+    if (workbenchSection !== section) history.pushState(null, "", link.hash);
+    workbenchSection = section;
+    render();
+    syncWorkbench(true);
+    window.scrollTo(0, 0);
+  });
   return link;
+}
+
+function showReport(view) {
+  if (workbenchSection) {
+    history.pushState(null, "", "#overview");
+    window.scrollTo(0, 0);
+  }
+  workbenchSection = "";
+  state.view = view;
+  persist();
+  render();
+}
+
+function syncWorkbench(openSection = false) {
+  const api = workbenchFrame?.contentWindow?.SJQWorkbench;
+  if (!api) return;
+  api.setAppearance(document.documentElement.dataset.theme, state.lang);
+  if (openSection && workbenchSection) api.open("#" + workbenchSection);
+}
+
+function renderWorkbench() {
+  $("#workbenchTitle").textContent = T().advanced;
+  if (!workbenchFrame) {
+    workbenchFrame = el("iframe", "workbench-frame");
+    workbenchFrame.src = "../pages/gene-lab.html?embedded=1";
+    workbenchFrame.addEventListener("load", () => syncWorkbench(true));
+    $("#workbenchFrameHost").appendChild(workbenchFrame);
+  }
+  workbenchFrame.title = T().advanced;
+  syncWorkbench();
 }
 
 /* ---------------- cards ---------------- */
@@ -459,8 +509,8 @@ function viewDashboard() {
   actions.appendChild(addSample);
   if (state.sample) {
     actions.append(
-      workbenchLink(t.fitSample, "#fit-active", "btn"),
-      workbenchLink(t.distanceSample, "#distance-active", "btn")
+      workbenchLink(t.fitSample, "fit-active", "btn"),
+      workbenchLink(t.distanceSample, "distance-active", "btn")
     );
   }
   head.append(title, sampleName, actions);
@@ -841,9 +891,7 @@ function loadSample(s) {
   state.breakdown = breakdown(s);
   SJQGeneSample.write(s);
   closeModal();
-  state.view = "dashboard";
-  persist();
-  render();
+  showReport("dashboard");
   toast(T().sampleLoaded + ": " + s.name);
 }
 
@@ -869,6 +917,12 @@ function render() {
   renderTopbar();
   renderSidebar();
   const v = $("#view");
+  v.hidden = Boolean(workbenchSection);
+  $("#workbenchView").hidden = !workbenchSection;
+  if (workbenchSection) {
+    renderWorkbench();
+    return;
+  }
   v.innerHTML = "";
   let node;
   switch (state.view) {
@@ -894,6 +948,19 @@ function bind() {
     persist(); render();
     toast(state.plan === "pro" ? T().planPro : T().planFree);
   };
+  window.addEventListener("hashchange", () => {
+    workbenchSection = sectionFromHash();
+    if (!workbenchSection) state.view = "dashboard";
+    render();
+    syncWorkbench(true);
+  });
+  window.addEventListener("sjq-workbench-report", () => {
+    const sample = SJQGeneSample.read();
+    if (sample) loadSample(sample);
+  });
+  document.addEventListener("click", event => {
+    if (event.target.closest("#themeToggle")) syncWorkbench();
+  });
 }
 
 /* ---------------- boot ---------------- */
@@ -904,7 +971,7 @@ function bind() {
     await Promise.all([loadLibrary(), loadModels()]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
-    if (!state.sample && !LS.get("gl2-seeded", false)) {
+    if (!workbenchSection && !state.sample && !LS.get("gl2-seeded", false)) {
       LS.set("gl2-seeded", true);
       loadDemo();
     }

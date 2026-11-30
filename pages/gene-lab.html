@@ -539,6 +539,15 @@
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <link rel="stylesheet" href="../assets/theme-genelab.css?v=16">
+  <link rel="stylesheet" href="../gene-lab-2/workbench.css?v=1">
+  <script>
+    try {
+      if (parent !== window && parent.location.origin === location.origin &&
+          new URLSearchParams(location.search).get("embedded") === "1") {
+        document.documentElement.classList.add("embedded-workbench");
+      }
+    } catch (_) {}
+  </script>
   <script src="../assets/theme.js?v=16"></script>
 </head>
 <body>
@@ -1637,7 +1646,11 @@
           managerMessage("target", "浏览器无法保存当前样本，请复制整行坐标到报告总览。");
           return;
         }
-        location.href = "../gene-lab-2/index.html#overview";
+        if (document.documentElement.classList.contains("embedded-workbench")) {
+          parent.dispatchEvent(new Event("sjq-workbench-report"));
+        } else {
+          location.href = "../gene-lab-2/index.html#overview";
+        }
       }));
     }
     ["source","target"].forEach(kind => {
@@ -2782,10 +2795,10 @@ var EST_COUNTRY = {
 <script>
   (function () {
     const tabs = { "#fit": "single", "#fit-active": "single", "#distance-active": "analyze", "#convert": "convert", "#pgs": "pgs" };
-    function openSection() {
-      const tab = tabs[location.hash];
+    function openSection(section) {
+      const tab = tabs[section];
       if (!tab) return;
-      if (location.hash.endsWith("-active")) {
+      if (section.endsWith("-active")) {
         const line = SJQGeneSample.toRow(SJQGeneSample.read());
         if (line) {
           const sample = parseCoordinates(line).rows[0];
@@ -2804,10 +2817,30 @@ var EST_COUNTRY = {
       }
       document.querySelector(`[data-tab="${tab}"]`)?.click();
     }
-    openSection();
-    window.addEventListener("hashchange", openSection);
+    openSection(location.hash);
+    window.addEventListener("hashchange", () => openSection(location.hash));
+    if (document.documentElement.classList.contains("embedded-workbench")) {
+      window.SJQWorkbench = Object.freeze({
+        open(section) { openSection(section); window.scrollTo(0, 0); },
+        setAppearance(theme, language) {
+          const root = document.documentElement;
+          if (theme === "light") root.dataset.theme = "light";
+          else root.removeAttribute("data-theme");
+          if (root.dataset.workbenchLanguage === language) return;
+          root.dataset.workbenchLanguage = language;
+          window.dispatchEvent(new CustomEvent("sjq-workbench-language", { detail: language }));
+        }
+      });
+      document.addEventListener("click", event => {
+        const privacyLink = event.target.closest(".sjq-analytics-choice a");
+        if (privacyLink) {
+          privacyLink.target = "_blank";
+          privacyLink.rel = "noopener";
+        }
+      });
+    }
   })();
 </script>
-<script src="../assets/i18n.js"></script>
+<script src="../assets/i18n.js?v=workbench1"></script>
 </body>
 </html>

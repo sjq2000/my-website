@@ -590,7 +590,7 @@
     updateMetadata();
     updateSubtree(document.body);
     updateSwitcher();
-    if (observer) observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    if (observer && document.body) observer.observe(document.body, { childList: true, characterData: true, subtree: true });
     window.dispatchEvent(new CustomEvent("sjq-language-change", { detail: { language: currentLanguage } }));
   }
 
@@ -635,17 +635,22 @@
   function init() {
     addStyles();
     buildSwitcher();
+    const body = document.body;
     observer = new MutationObserver((mutations) => {
       observer.disconnect();
       for (const mutation of mutations) {
         if (mutation.type === "characterData") updateTextNode(mutation.target);
         mutation.addedNodes.forEach(updateSubtree);
       }
-      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+      if (body.isConnected) observer.observe(body, { childList: true, characterData: true, subtree: true });
     });
     const stored = localStorage.getItem(STORAGE_KEY);
     const preferred = stored || (navigator.language && !navigator.language.toLowerCase().startsWith("zh") ? "en" : "zh");
-    setLanguage(preferred, false);
+    const embeddedWorkbench = document.documentElement.classList.contains("embedded-workbench");
+    if (embeddedWorkbench) {
+      window.addEventListener("sjq-workbench-language", (event) => setLanguage(event.detail, false));
+    }
+    setLanguage((embeddedWorkbench && document.documentElement.dataset.workbenchLanguage) || preferred, false);
     const analyticsScript = document.createElement('script');
     analyticsScript.src = analyticsUrl;
     document.head.appendChild(analyticsScript);

@@ -304,10 +304,23 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .report-actions .btn { display: inline-flex; align-items: center; }
 .report-actions .btn:focus-visible, .workbench-link:focus-visible { outline: 2px solid var(--accent); }
+.workbench-view .page-head { margin-bottom: 12px; }
+.view:has(.workbench-view:not([hidden])) { padding-bottom: 16px; }
+.workbench-frame {
+  display: block;
+  width: 100%;
+  height: max(420px, calc(100dvh - 200px));
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.site-nav + .topbar { top: 56px; }
+.site-nav + .topbar + .shell { min-height: calc(100dvh - 114px); }
+.site-nav + .topbar + .shell .sidebar { top: 114px; min-height: calc(100dvh - 114px); }
 
 @media (max-width: 760px) {
   .shell { display: block; }
-  .sidebar { position: static; display: flex; flex-wrap: wrap; gap: 4px; width: auto; padding: 8px; }
+  .site-nav + .topbar + .shell .sidebar { position: static; display: flex; flex-wrap: wrap; gap: 4px; width: auto; min-height: 0; padding: 8px; }
   .sidebar .nav-cap, .sidebar .nav-sep { display: none; }
   .sidebar .nav-item { width: auto; padding: 5px 8px; }
   .view { padding: 16px 12px; }
@@ -316,5 +329,6 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
   .sample-chip { min-width: 0; }
   .icon-btn, .cta-btn, .plan-badge { flex-shrink: 0; }
   .row-actions { flex-wrap: wrap; }
+  .workbench-frame { height: max(380px, calc(100dvh - 250px)); }
   .bar-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; }
 }
