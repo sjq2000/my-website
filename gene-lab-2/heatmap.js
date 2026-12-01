@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  let datasets;
+  let geographyRequest;
+  let referenceRequest;
   let releaseGlobe;
   const selectedRegions = new WeakMap();
   const width = 1200;
@@ -22,20 +23,24 @@
     return element;
   }
 
-  function load() {
-    if (!datasets) {
-      datasets = Promise.all([
-        fetch('assets/data/heatmap-geography.json?v=4'),
-        fetch('assets/data/heatmap-country-references.json?v=3')
-      ]).then(responses => {
-        if (responses.some(response => !response.ok)) throw new Error('Map data unavailable');
-        return Promise.all(responses.map(response => response.json()));
-      }).catch(error => {
-        datasets = null;
-        throw error;
-      });
-    }
-    return datasets;
+  async function loadJson(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error('Map data unavailable');
+    return response.json();
+  }
+
+  function load(locked) {
+    geographyRequest ??= loadJson('assets/data/heatmap-geography.json?v=4').catch(error => {
+      geographyRequest = null;
+      throw error;
+    });
+    if (locked) return Promise.all([geographyRequest]);
+
+    referenceRequest ??= loadJson('assets/data/heatmap-country-references.json?v=3').catch(error => {
+      referenceRequest = null;
+      throw error;
+    });
+    return Promise.all([geographyRequest, referenceRequest]);
   }
 
   function scoreRegions(ranked, regionOf) {
@@ -427,7 +432,7 @@
     return more;
   }
 
-  function mountGlobe(host, geography, scores, ranked, language, names, labels, drilldown, openFull, fallback) {
+  function mountGlobe(host, geography, scores, ranked, language, names, labels, drilldown, settings, fallback) {
     if (!window.SJQHeatmapGlobe) return false;
     const preview = !drilldown;
     const stage = make('div', preview ? 'heatmap-globe-stage heatmap-globe-preview' : 'heatmap-globe-stage');
@@ -468,7 +473,8 @@
     }
 
     if (preview) {
-      attach(mapLegend(defaultLimit, labels, labels.heatmapNoCountryReference), fullMapLink(labels, openFull));
+      if (settings.locked) attach();
+      else attach(mapLegend(defaultLimit, labels, labels.heatmapNoCountryReference), fullMapLink(labels, settings.openFull));
       globe.draw(options);
       return true;
     }
@@ -546,9 +552,10 @@
     return true;
   }
 
-  function mount(host, geography, scores, ranked, language, labels, preview, openFull, tryGlobe = true) {
+  function mount(host, geography, scores, ranked, language, labels, settings, tryGlobe = true) {
+    const { locked, preview, openFull } = settings;
     host.replaceChildren();
-    if (!scores.size) {
+    if (!locked && !scores.size) {
       host.appendChild(make('p', 'empty', labels.heatmapNoRegions));
       return;
     }
@@ -556,9 +563,14 @@
     const names = new Intl.DisplayNames([language === 'zh' ? 'zh-CN' : 'en'], { type: 'region' });
     const world = make('div', 'heatmap-world');
     host.appendChild(world);
-    const drilldown = preview ? null : provinceDrilldown(host, world, geography, ranked, names, language, labels);
-    if (tryGlobe && mountGlobe(world, geography, scores, ranked, language, names, labels, drilldown, openFull,
-      () => mount(host, geography, scores, ranked, language, labels, preview, openFull, false))) return;
+    if (locked) {
+      host.classList.add('heatmap-locked');
+      world.setAttribute('aria-hidden', 'true');
+      host.appendChild(make('p', 'heatmap-lock-label', labels.heatmapLocked));
+    }
+    const drilldown = preview || locked ? null : provinceDrilldown(host, world, geography, ranked, names, language, labels);
+    if (tryGlobe && mountGlobe(world, geography, scores, ranked, language, names, labels, drilldown, settings,
+      () => mount(host, geography, scores, ranked, language, labels, settings, false))) return;
     const things = regionPaths(geography.features);
     const canvas = make('canvas', 'heatmap-canvas');
     canvas.width = width;
@@ -566,7 +578,7 @@
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', labels.heatmapMapLabel);
     const ctx = canvas.getContext('2d');
-    let selected = preview ? null : (selectedRegions.get(ranked) ?? scores.keys().next().value);
+    let selected = !drilldown ? null : (selectedRegions.get(ranked) ?? scores.keys().next().value);
 
     function draw() {
       ctx.fillStyle = '#0c1928';
@@ -588,8 +600,10 @@
       paintAreas(ctx, things, scores, selected);
     }
 
-    world.append(canvas, mapLegend(defaultLimit, labels, labels.heatmapNoCountryReference));
+    world.appendChild(canvas);
     draw();
+    if (locked) return;
+    world.appendChild(mapLegend(defaultLimit, labels, labels.heatmapNoCountryReference));
 
     if (preview) {
       world.appendChild(fullMapLink(labels, openFull));
@@ -614,12 +628,12 @@
     world.appendChild(attribution(labels.heatmapMethod));
   }
 
-  function render(host, ranked, sample, library, language, labels, preview, openFull) {
+  function render(host, ranked, sample, library, language, labels, settings) {
     host.appendChild(make('p', 'empty', labels.heatmapLoading));
-    load().then(([geography, data]) => {
+    load(settings.locked).then(([geography, data]) => {
       if (!host.isConnected) return;
-      const scores = scoreCountries(sample, library, data);
-      mount(host, geography, scores, ranked, language, labels, preview, openFull);
+      const scores = settings.locked ? new Map() : scoreCountries(sample, library, data);
+      mount(host, geography, scores, ranked, language, labels, settings);
     }).catch(() => {
       if (host.isConnected) host.replaceChildren(make('p', 'empty', labels.heatmapError));
     });

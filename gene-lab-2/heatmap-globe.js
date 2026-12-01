@@ -175,7 +175,6 @@
       const [lon, lat] = geography.anchors[code];
       return { code, lon, lat, location: vector(lon, lat), distance: score.distance };
     });
-    if (!points.length) return null;
     const gl = canvas.getContext('webgl', { alpha: false, preserveDrawingBuffer: true, antialias: false });
     if (!gl) return null;
     const shader = program(gl);
@@ -214,10 +213,10 @@
       return nextPaths;
     }
 
-    paths = uploadMap(geography.features, Math.min(2048, textureLimit), baseTexture, heatTexture);
+    paths = uploadMap(geography.features, Math.min(points.length ? 2048 : 1024, textureLimit), baseTexture, heatTexture);
 
-    let lon = points[0].lon;
-    let lat = points[0].lat;
+    let lon = points[0]?.lon ?? 105;
+    let lat = points[0]?.lat ?? 32;
     let magnification = 1;
     let basis;
     let radius;
@@ -346,6 +345,7 @@
     }
 
     function fit() {
+      if (!points.length) return;
       const close = points.slice(0, 8);
       const center = close.reduce((sum, point) => sum.map((value, i) => value + point.location[i]), [0, 0, 0]);
       const magnitude = Math.hypot(...center);

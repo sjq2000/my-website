@@ -28,7 +28,7 @@ const I18N = {
     referenceKinds: { ancient: "古代参考", modern: "现代代理", simulated: "模拟代理" },
     noModelFit: "当前坐标无法用此模型进行拟合。",
 
-    heatmapTitle: "遗传热力图", heatmapSub: "按国家比较 G25 距离，查看有参考数据的省级地区",
+    heatmapTitle: "遗传热力图", heatmapLocked: "解锁完整报告后查看", heatmapSub: "按国家比较 G25 距离，查看有参考数据的省级地区",
     heatmapUnits: "G25 距离 × 100",
     heatmapMapLabel: "世界地图，颜色表示各国固定参考与当前样本的 G25 距离",
     heatmapNoData: "暂无可定位参考", heatmapNoRegions: "当前参考库没有可用于地图的距离。",
@@ -83,7 +83,7 @@ const I18N = {
     referenceKinds: { ancient: "Ancient reference", modern: "Modern proxy", simulated: "Simulated proxy" },
     noModelFit: "This model could not fit the current coordinates.",
 
-    heatmapTitle: "Genetic heatmap", heatmapSub: "Compare G25 distances by country and explore provinces with reference data",
+    heatmapTitle: "Genetic heatmap", heatmapLocked: "Available with the full report", heatmapSub: "Compare G25 distances by country and explore provinces with reference data",
     heatmapUnits: "G25 distance × 100",
     heatmapMapLabel: "World map coloured by G25 distance to each country’s fixed reference",
     heatmapNoData: "No located reference", heatmapNoRegions: "No reference distances are available for the map.",
@@ -614,7 +614,9 @@ function heatmapCard(preview = false) {
   const host = el("div", "heatmap-host");
   card.appendChild(host);
   if (window.SJQGeneHeatmap) {
-    window.SJQGeneHeatmap.render(host, state.results, state.sample, state.lib, state.lang, t, preview, () => showReport("heatmap"));
+    window.SJQGeneHeatmap.render(host, state.results, state.sample, state.lib, state.lang, t, {
+      preview, locked: state.plan !== "pro", openFull: () => showReport("heatmap")
+    });
   } else {
     host.appendChild(el("p", "empty", t.heatmapError));
   }
@@ -692,6 +694,7 @@ function viewHeatmap() {
   head.append(el("h1", "", t.heatmapTitle), el("p", "", t.heatmapSub));
   wrap.appendChild(head);
   wrap.appendChild(heatmapCard());
+  if (state.sample && state.plan !== "pro") wrap.appendChild(reportAccessNote());
   return wrap;
 }
 
