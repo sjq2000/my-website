@@ -2,10 +2,22 @@
   'use strict';
 
   const radians = Math.PI / 180;
-  const worldWidth = 1440;
-  const worldHeight = 720;
-  const basemaps = new WeakMap();
-  const fields = new WeakMap();
+  const projectedPaths = new WeakMap();
+  const hitContext = document.createElement('canvas').getContext('2d');
+  let detailedGeography;
+
+  function loadDetail() {
+    if (!detailedGeography) {
+      detailedGeography = fetch('assets/data/heatmap-geography-detail.json?v=1').then(response => {
+        if (!response.ok) throw new Error('Detailed map unavailable');
+        return response.json();
+      }).catch(error => {
+        detailedGeography = null;
+        throw error;
+      });
+    }
+    return detailedGeography;
+  }
 
   const vertex = `
     attribute vec2 position;
@@ -83,43 +95,42 @@
     return x * a + y * b + z * c;
   }
 
-  function basemap(geography) {
-    if (basemaps.has(geography)) return basemaps.get(geography);
-    const canvas = makeCanvas(worldWidth, worldHeight);
-    const context = canvas.getContext('2d');
-    const regionPaths = [];
-    context.fillStyle = '#000';
-    context.fillRect(0, 0, worldWidth, worldHeight);
-    for (const [code, polygons] of geography.features) {
+  function pathsFor(features) {
+    if (projectedPaths.has(features)) return projectedPaths.get(features);
+    const paths = features.map(([code, polygons]) => {
       const path = new Path2D();
       for (const polygon of polygons) {
         for (const ring of polygon) {
           for (let index = 0; index < ring.length; index += 2) {
-            const x = (ring[index] + 180) / 360 * worldWidth;
-            const y = (90 - ring[index + 1]) / 180 * worldHeight;
+            const x = ring[index] + 180;
+            const y = 90 - ring[index + 1];
             if (index === 0) path.moveTo(x, y);
             else path.lineTo(x, y);
           }
           path.closePath();
         }
       }
-      if (code) regionPaths.push({ code, path });
-      context.fillStyle = '#f00';
-      context.fill(path, 'evenodd');
-    }
-    context.strokeStyle = '#ff0';
-    context.lineWidth = 0.85;
-    for (const { path } of regionPaths) context.stroke(path);
-    const result = { canvas, context, regionPaths };
-    basemaps.set(geography, result);
-    return result;
+      return { code, path };
+    });
+    projectedPaths.set(features, paths);
+    return paths;
   }
 
-  function makeField(ranked, base, scores) {
-    if (fields.has(ranked)) return fields.get(ranked);
-    const canvas = makeCanvas(worldWidth, worldHeight);
-    const context = canvas.getContext('2d');
-    for (const { code, path } of base.regionPaths) {
+  function drawLand(context, paths, borderWidth) {
+    context.fillStyle = '#000';
+    context.fillRect(0, 0, 360, 180);
+    context.fillStyle = '#f00';
+    for (const { path } of paths) context.fill(path, 'evenodd');
+    context.strokeStyle = '#ff0';
+    context.lineWidth = borderWidth;
+    for (const { code, path } of paths) {
+      if (code) context.stroke(path);
+    }
+  }
+
+  function drawDistances(context, paths, scores) {
+    context.clearRect(0, 0, 360, 180);
+    for (const { code, path } of paths) {
       const score = scores.get(code);
       if (!score) continue;
       const value = Math.min(100, score.distance) / 100 * 255;
@@ -128,8 +139,6 @@
       context.fillStyle = 'rgb(' + coarse + ',' + fine + ',0)';
       context.fill(path, 'evenodd');
     }
-    fields.set(ranked, canvas);
-    return canvas;
   }
 
   function program(gl) {
@@ -150,19 +159,18 @@
     return result;
   }
 
-  function texture(gl, index, input, filter = gl.LINEAR) {
-    const result = gl.createTexture();
+  function uploadTexture(gl, index, target, canvas, filter, mipmap = false) {
     gl.activeTexture(gl.TEXTURE0 + index);
-    gl.bindTexture(gl.TEXTURE_2D, result);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.bindTexture(gl.TEXTURE_2D, target);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mipmap ? gl.LINEAR_MIPMAP_LINEAR : filter);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, input);
-    return result;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
   }
 
-  function create(canvas, overlay, geography, scores, ranked, displayNames) {
+  function create(canvas, overlay, geography, scores, displayNames) {
     const points = [...scores].filter(([code]) => geography.anchors?.[code]).map(([code, score]) => {
       const [lon, lat] = geography.anchors[code];
       return { code, lon, lat, location: vector(lon, lat), distance: score.distance };
@@ -175,7 +183,6 @@
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       return null;
     }
-    const base = basemap(geography);
     const marks = overlay.getContext('2d');
     const byCode = new Map(points.map(point => [point.code, point]));
     const vertexBuffer = gl.createBuffer();
@@ -186,10 +193,28 @@
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
     const uniforms = Object.fromEntries(['basemap', 'field', 'orientation', 'scale', 'limit', 'grid']
       .map(name => [name, gl.getUniformLocation(shader, name)]));
-    const baseTexture = texture(gl, 0, base.canvas);
-    const heatTexture = texture(gl, 1, makeField(ranked, base, scores), gl.NEAREST);
+    let baseTexture = gl.createTexture();
+    let heatTexture = gl.createTexture();
     gl.uniform1i(uniforms.basemap, 0);
     gl.uniform1i(uniforms.field, 1);
+
+    const textureLimit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    let paths;
+
+    function uploadMap(features, width, landTexture, distanceTexture) {
+      const nextPaths = pathsFor(features);
+      const atlas = makeCanvas(width, width / 2);
+      const context = atlas.getContext('2d');
+      context.scale(width / 360, width / 360);
+      drawLand(context, nextPaths, 0.17);
+      uploadTexture(gl, 0, landTexture, atlas, gl.LINEAR, true);
+      drawDistances(context, nextPaths, scores);
+      uploadTexture(gl, 1, distanceTexture, atlas, gl.NEAREST);
+      atlas.width = atlas.height = 1;
+      return nextPaths;
+    }
+
+    paths = uploadMap(geography.features, Math.min(2048, textureLimit), baseTexture, heatTexture);
 
     let lon = points[0].lon;
     let lat = points[0].lat;
@@ -198,8 +223,48 @@
     let radius;
     let frame = 0;
     let drawnMarkers = [];
+    let detailRequested = false;
+    let disposed = false;
 
-    function draw({ limit, labels, grid, selected }) {
+    function requestDetail(options) {
+      if (detailRequested) return;
+      detailRequested = true;
+      loadDetail().then(detail => {
+        if (disposed || gl.isContextLost()) return;
+        // Keep the overview textures until both detailed textures have uploaded.
+        const land = gl.createTexture();
+        const distances = gl.createTexture();
+        try {
+          const detailedPaths = uploadMap(detail.features, Math.min(4096, textureLimit), land, distances);
+          if (gl.getError() !== gl.NO_ERROR) throw new Error('Detailed textures could not be uploaded');
+          gl.deleteTexture(baseTexture);
+          gl.deleteTexture(heatTexture);
+          baseTexture = land;
+          heatTexture = distances;
+          paths = detailedPaths;
+          requestDraw(options);
+        } catch {
+          gl.deleteTexture(land);
+          gl.deleteTexture(distances);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, baseTexture);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, heatTexture);
+        }
+      }).catch(() => {});
+    }
+
+    function requestDraw(options) {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        draw(options);
+      });
+    }
+
+    function draw(options) {
+      const { limit, labels, grid, selected } = options;
+      if (magnification >= 1.6) requestDetail(options);
       const rect = canvas.getBoundingClientRect();
       const resolution = Math.min(2, window.devicePixelRatio || 1);
       const width = Math.max(1, Math.round(rect.width * resolution));
@@ -307,19 +372,14 @@
       if (depth <= 0) return null;
       const pz = Math.sqrt(depth);
       const surface = basis[0].map((value, i) => value * px + basis[1][i] * py + basis[2][i] * pz);
-      const mapX = (Math.atan2(surface[0], surface[2]) / (2 * Math.PI) + 0.5) * worldWidth;
-      const mapY = (0.5 - Math.asin(Math.max(-1, Math.min(1, surface[1]))) / Math.PI) * worldHeight;
-      return base.regionPaths.find(({ path }) => base.context.isPointInPath(path, mapX, mapY, 'evenodd'))?.code;
+      const mapX = 180 + Math.atan2(surface[0], surface[2]) / radians;
+      const mapY = 90 - Math.asin(Math.max(-1, Math.min(1, surface[1]))) / radians;
+      return paths.find(({ code, path }) => code && hitContext.isPointInPath(path, mapX, mapY, 'evenodd'))?.code;
     }
 
     return {
       move, zoom, focus, fit, pick,
-      draw(options) {
-        if (!frame) frame = requestAnimationFrame(() => {
-          frame = 0;
-          draw(options);
-        });
-      },
+      draw: requestDraw,
       snapshot(options) {
         draw(options);
         const output = makeCanvas(canvas.width, canvas.height);
@@ -329,6 +389,7 @@
         return output;
       },
       dispose() {
+        disposed = true;
         cancelAnimationFrame(frame);
         gl.deleteTexture(baseTexture);
         gl.deleteTexture(heatTexture);

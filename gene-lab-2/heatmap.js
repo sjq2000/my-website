@@ -12,6 +12,7 @@
   const globeColours = palette.map(rgb => 'rgb(' + rgb.join(',') + ')');
   const provinceFiles = new Map();
   const countrySource = 'https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-details/';
+  const detailedCountrySource = 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-details/';
   const provinceSource = 'https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/';
 
   function make(tag, className, text) {
@@ -154,24 +155,27 @@
 
   function exportMap(map, limit, labels) {
     const output = document.createElement('canvas');
+    const scale = Math.max(1, map.width / 900);
+    const width = map.width / scale;
     output.width = map.width;
-    output.height = map.height + 62;
+    output.height = map.height + Math.round(62 * scale);
     const context = output.getContext('2d');
-    const y = map.height;
     context.drawImage(map, 0, 0);
+    context.translate(0, map.height);
+    context.scale(scale, scale);
     context.fillStyle = '#101e2c';
-    context.fillRect(0, y, output.width, 62);
-    const gradient = context.createLinearGradient(14, 0, output.width - 14, 0);
+    context.fillRect(0, 0, width, 62);
+    const gradient = context.createLinearGradient(14, 0, width - 14, 0);
     globeColours.forEach((colour, index) => gradient.addColorStop(index / 2, colour));
     context.fillStyle = gradient;
-    context.fillRect(14, y + 10, output.width - 28, 6);
+    context.fillRect(14, 10, width - 28, 6);
     context.font = '13px system-ui, sans-serif';
     context.fillStyle = '#e8f1f7';
-    context.fillText(labels.heatmapNearLabel + ' · 0', 14, y + 34);
+    context.fillText(labels.heatmapNearLabel + ' · 0', 14, 34);
     context.textAlign = 'right';
-    context.fillText(limit + '+ · ' + labels.heatmapFarLabel, output.width - 14, y + 34);
+    context.fillText(limit + '+ · ' + labels.heatmapFarLabel, width - 14, 34);
     context.textAlign = 'left';
-    context.fillText(labels.heatmapUnits + ' · SJQ Lab · Natural Earth', 14, y + 51, output.width - 28);
+    context.fillText(labels.heatmapUnits + ' · SJQ Lab · Natural Earth', 14, 51, width - 28);
     output.toBlob(blob => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -219,19 +223,19 @@
     return paths.find(({ code, path }) => code && context.isPointInPath(path, x, y, 'evenodd'))?.code;
   }
 
-  function paintAreas(context, paths, scores, selected, limit) {
+  function paintAreas(context, paths, scores, selected, limit, resolution = 1) {
     for (const { code, path } of paths) {
       const score = scores.get(code);
       context.fillStyle = score ? colour(score.distance, limit) : '#2c3b4e';
       context.strokeStyle = '#122336';
-      context.lineWidth = 1.2;
+      context.lineWidth = 1.2 * resolution;
       context.fill(path, 'evenodd');
       context.stroke(path);
     }
     const outline = selected && paths.find(({ code }) => code === selected)?.path;
     if (outline) {
       context.strokeStyle = '#f5fbff';
-      context.lineWidth = 2.3;
+      context.lineWidth = 2.3 * resolution;
       context.stroke(outline);
     }
   }
@@ -255,15 +259,17 @@
       }
     }
     const canvas = make('canvas', 'heatmap-province-canvas heatmap-canvas');
-    canvas.width = 900;
-    canvas.height = 590;
+    const resolution = 2;
+    canvas.width = 900 * resolution;
+    canvas.height = 590 * resolution;
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', labels.heatmapProvinceMethod);
     const context = canvas.getContext('2d');
     const [west, south, east, north] = bounds;
     const latitudeFactor = Math.cos((north + south) * Math.PI / 360);
-    const unit = Math.min((canvas.width - 44) / Math.max(0.01, (east - west) * latitudeFactor),
-      (canvas.height - 44) / Math.max(0.01, north - south));
+    const margin = 44 * resolution;
+    const unit = Math.min((canvas.width - margin) / Math.max(0.01, (east - west) * latitudeFactor),
+      (canvas.height - margin) / Math.max(0.01, north - south));
     const paths = regionPaths(areas.map(area => [area.code, area.polygons]), (lon, lat) => [
       canvas.width / 2 + (lon - (west + east) / 2) * latitudeFactor * unit,
       canvas.height / 2 + ((south + north) / 2 - lat) * unit
@@ -288,7 +294,7 @@
       showRegion(detail, titleByCode.get(code), scores.get(code), labels);
       context.fillStyle = '#0c1928';
       context.fillRect(0, 0, canvas.width, canvas.height);
-      paintAreas(context, paths, scores, code, limit);
+      paintAreas(context, paths, scores, code, limit, resolution);
     }
 
     select.onchange = () => inspect(select.value);
@@ -424,7 +430,7 @@
     const overlay = make('canvas', 'heatmap-globe-labels');
     overlay.setAttribute('aria-hidden', 'true');
     stage.append(canvas, overlay);
-    const globe = window.SJQHeatmapGlobe.create(canvas, overlay, geography, scores, ranked, names);
+    const globe = window.SJQHeatmapGlobe.create(canvas, overlay, geography, scores, names);
     if (!globe) return false;
 
     const options = { limit: defaultLimit, labels: true, grid: false, selected: selectedRegions.get(ranked) ?? scores.keys().next().value };
@@ -495,7 +501,7 @@
     range.append(caption, slider);
     legend.append(gradient, scale, range);
     legend.appendChild(make('span', 'heatmap-no-data', labels.heatmapNoCountryReference));
-    host.append(stage, tools, legend, regions.element, drilldown.element, attribution(labels.heatmapMethod));
+    host.append(stage, tools, legend, regions.element, drilldown.element, attribution(labels.heatmapMethod, detailedCountrySource));
     bindGlobe(canvas, globe, update, choose);
     choose(options.selected, true);
     const observer = new ResizeObserver(() => globe.draw(options));
