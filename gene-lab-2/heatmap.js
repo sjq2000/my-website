@@ -25,7 +25,7 @@
     if (!datasets) {
       datasets = Promise.all([
         fetch('assets/data/heatmap-geography.json?v=4'),
-        fetch('assets/data/heatmap-country-references.json?v=2')
+        fetch('assets/data/heatmap-country-references.json?v=3')
       ]).then(responses => {
         if (responses.some(response => !response.ok)) throw new Error('Map data unavailable');
         return Promise.all(responses.map(response => response.json()));
