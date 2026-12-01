@@ -11,14 +11,14 @@ const I18N = {
     dashboard: "总览", matches: "匹配", breakdown: "成分拆解", heatmap: "热力图",
     upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本",
     sample: "样本", noSample: "未载入样本", loadDemo: "载入示例样本", demoLoaded: "已载入示例样本",
-    upgrade: "预览完整版", planFree: "FREE", planPro: "预览",
+    upgrade: "查看完整版", planFree: "免费预览", planPro: "开发预览",
     lab: "基因分析实验室", labName: "基因", labAccent: "分析实验室",
     tools: "分析工具", advanced: "高级工作台",
     fitSample: "用当前样本拟合", distanceSample: "用当前样本比距离",
     addSample: "添加样本", sampleStorageError: "浏览器无法保存当前样本，请在高级工作台粘贴坐标。",
     matchesTitle: "最接近的人群", matchesSub: "内置参考群体 · 原始 G25 欧氏距离",
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
-    unlockAll: "解锁完整排名", unlockMatches: "免费版只展示前 5 个匹配。",
+    reportUnavailable: "基因报告暂未开放购买。",
     breakdownTitle: "祖源成分拆解", breakdownSub: "选一套参考模型，比较当前样本的 G25 拟合比例。",
     autoModel: "自动选择区域模型", modelResolved: "本次模型", showComponents: "显示全部成分",
     modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "时期模型",
@@ -66,14 +66,14 @@ const I18N = {
     dashboard: "Dashboard", matches: "Matches", breakdown: "Breakdown", heatmap: "Heatmap",
     upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample",
     sample: "Sample", noSample: "No sample loaded", loadDemo: "Load demo sample", demoLoaded: "Demo sample loaded",
-    upgrade: "Preview full report", planFree: "FREE", planPro: "PREVIEW",
+    upgrade: "View full report", planFree: "FREE PREVIEW", planPro: "DEV PREVIEW",
     lab: "Genetic Analysis Lab", labName: "Genetic ", labAccent: "Analysis Lab",
     tools: "Analysis tools", advanced: "Advanced workbench",
     fitSample: "Fit current sample", distanceSample: "Compare current sample",
     addSample: "Add a sample", sampleStorageError: "The browser could not save this sample. Paste its coordinates in the advanced workbench.",
     matchesTitle: "Closest matches", matchesSub: "Built-in references · G25 Euclidean distance",
     closest: "Closest", distance: "Distance", tier: "Proximity", rank: "#",
-    unlockAll: "Unlock full ranking", unlockMatches: "Free plan shows the top 5 matches.",
+    reportUnavailable: "The genetic report is not yet available for purchase.",
     breakdownTitle: "Ancestral breakdown", breakdownSub: "Choose a reference model to fit the current sample’s G25 coordinates.",
     autoModel: "Automatic regional model", modelResolved: "Selected model", showComponents: "Show all components",
     modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Period models",
@@ -137,10 +137,14 @@ function reportViewFromHash() {
 let workbenchSection = sectionFromHash();
 let workbenchFrame;
 
+const localDevelopment = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const freeMatchLimit = 5;
+const freeComponentLimit = 2;
+
 const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
-  plan: LS.get("gl2-plan", "free"),
+  plan: "free",
   view: reportViewFromHash() || LS.get("gl2-view", "dashboard"),
   sample: SJQGeneSample.read(),
   saved: LS.get("gl2-saved", []),
@@ -285,7 +289,6 @@ function breakdown(sample) {
 function persist() {
   LS.set("gl2-lang", state.lang);
   LS.set("gl2-theme", state.theme);
-  LS.set("gl2-plan", state.plan);
   LS.set("gl2-view", state.view);
   LS.set("gl2-saved", state.saved);
   LS.set("gl2-est-size", state.estSize);
@@ -329,7 +332,9 @@ function renderHeader() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  $("#upgradeBtn").textContent = state.plan === "pro" ? t.proHint : t.upgrade;
+  const upgrade = $("#upgradeBtn");
+  upgrade.hidden = !localDevelopment;
+  upgrade.textContent = state.plan === "pro" ? t.proHint : t.upgrade;
   document.documentElement.lang = state.lang === "zh" ? "zh" : "en";
 }
 
@@ -428,16 +433,13 @@ function renderWorkbench() {
 }
 
 /* ---------------- cards ---------------- */
-function paywallLine(text, btnLabel) {
-  const pw = el("div", "paywall");
-  pw.innerHTML = "<p>" + text + "</p>";
-  const b = el("button", "btn primary", btnLabel);
-  b.onclick = () => { toast(state.lang === "zh" ? "Stripe 结账待接入" : "Stripe checkout not wired yet"); };
-  pw.appendChild(b);
-  return pw;
+function reportAccessNote() {
+  const notice = el("div", "paywall");
+  notice.appendChild(el("p", "", T().reportUnavailable));
+  return notice;
 }
 
-function matchesTable(limit, freeLimit) {
+function matchesTable(limit) {
   const t = T();
   const wrap = el("div", "table-wrap");
   const table = el("table", "rows");
@@ -445,7 +447,7 @@ function matchesTable(limit, freeLimit) {
     '</th><th class="num">' + t.distance + "</th><th>" + t.tier + "</th></tr></thead>";
   const tb = el("tbody");
   state.results.slice(0, limit).forEach((r, i) => {
-    const locked = state.plan !== "pro" && i >= freeLimit;
+    const locked = state.plan !== "pro" && i >= freeMatchLimit;
     const tr = el("tr", locked ? "locked-row" : "");
     tr.appendChild(el("td", "rank", String(i + 1)));
     if (locked) {
@@ -466,14 +468,14 @@ function matchesTable(limit, freeLimit) {
   return wrap;
 }
 
-function cardsRow(limit, preview, freeLimit) {
+function cardsRow(limit) {
   const t = T();
   const card = el("div", "card");
   const head = el("div", "card-head");
   head.innerHTML = '<h2>' + t.matchesTitle + "</h2><span class=\"sub\">" + t.matchesSub + "</span>";
   card.appendChild(head);
   if (!state.sample) { card.appendChild(el("div", "empty", t.noSample)); return card; }
-  card.appendChild(matchesTable(limit, preview ? freeLimit : limit));
+  card.appendChild(matchesTable(limit));
   return card;
 }
 
@@ -505,6 +507,9 @@ function breakdownControls(t) {
   };
   label.append(title, select);
 
+  controls.appendChild(label);
+  if (state.plan !== "pro") return controls;
+
   const showAll = el("label", "breakdown-toggle");
   const checkbox = el("input");
   checkbox.type = "checkbox";
@@ -517,7 +522,7 @@ function breakdownControls(t) {
     $("#breakdownShowAll").focus({ preventScroll: true });
   };
   showAll.append(checkbox, document.createTextNode(t.showComponents));
-  controls.append(label, showAll);
+  controls.appendChild(showAll);
   return controls;
 }
 
@@ -529,8 +534,8 @@ function breakdownCard(preview) {
   heading.textContent = t.breakdownTitle;
   const fit = el("span", "sub");
   const result = state.breakdown;
-  fit.textContent = result ? t.fit + " " + (result.residual * 100).toFixed(3) : t.breakdownSub;
-  fit.title = t.residualUnits;
+  fit.textContent = result && state.plan === "pro" ? t.fit + " " + (result.residual * 100).toFixed(3) : t.breakdownSub;
+  if (result && state.plan === "pro") fit.title = t.residualUnits;
   head.append(heading, fit);
   card.appendChild(head);
   if (!preview && state.ancestryModels.length) card.appendChild(breakdownControls(t));
@@ -541,9 +546,9 @@ function breakdownCard(preview) {
   }
 
   const list = el("div", "bars");
-  const parts = !preview && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
+  const parts = !preview && state.plan === "pro" && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
   parts.forEach((part, index) => {
-    if (preview && state.plan !== "pro" && index >= 4) {
+    if (state.plan !== "pro" && index >= freeComponentLimit) {
       const placeholder = el("div", "bar-row locked-component");
       placeholder.setAttribute("aria-hidden", "true");
       placeholder.innerHTML = '<span class="bl">████████</span><span class="bt"></span><span class="bv">—%</span>';
@@ -567,9 +572,9 @@ function breakdownCard(preview) {
   card.appendChild(list);
 
   const meta = el("p", "note-line");
-  meta.textContent = t.modelResolved + " · " + result.model[state.lang] + " · " + t.residualUnits;
+  meta.textContent = t.modelResolved + " · " + result.model[state.lang];
   card.appendChild(meta);
-  if (!preview) {
+  if (!preview && state.plan === "pro") {
     const note = el("p", "note-line");
     note.textContent = state.breakdownModel === "auto" ? t.autoModelMeaning + " " + t.breakdownMeaning : t.breakdownMeaning;
     card.appendChild(note);
@@ -653,7 +658,7 @@ function viewDashboard() {
     return wrap;
   }
 
-  wrap.append(cardsRow(8, true, 5), breakdownCard(true), heatmapCard(true));
+  wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
   return wrap;
 }
@@ -664,9 +669,8 @@ function viewMatches() {
   const head = el("div", "page-head");
   head.innerHTML = "<h1>" + t.matches + "</h1><p>" + t.matchesSub + "</p>";
   wrap.appendChild(head);
-  const c = cardsRow(state.plan === "pro" ? 50 : 12, state.plan !== "pro", 5);
-  wrap.appendChild(c);
-  if (state.plan !== "pro") wrap.appendChild(paywallLine(t.unlockMatches, t.unlockAll));
+  wrap.appendChild(cardsRow(state.plan === "pro" ? 50 : 12));
+  if (state.sample && state.plan !== "pro") wrap.appendChild(reportAccessNote());
   return wrap;
 }
 
@@ -677,6 +681,7 @@ function viewBreakdown() {
   head.innerHTML = "<h1>" + t.breakdownTitle + "</h1><p>" + t.breakdownSub + "</p>";
   wrap.appendChild(head);
   wrap.appendChild(breakdownCard(false));
+  if (state.sample && state.plan !== "pro") wrap.appendChild(reportAccessNote());
   return wrap;
 }
 
@@ -1073,11 +1078,13 @@ function bind() {
       render();
     });
   });
-  $("#upgradeBtn").onclick = () => {
-    state.plan = state.plan === "pro" ? "free" : "pro";
-    persist(); render();
-    toast(state.plan === "pro" ? T().planPro : T().planFree);
-  };
+  if (localDevelopment) {
+    $("#upgradeBtn").onclick = () => {
+      state.plan = state.plan === "pro" ? "free" : "pro";
+      render();
+      toast(state.plan === "pro" ? T().planPro : T().planFree);
+    };
+  }
   window.addEventListener("hashchange", () => {
     workbenchSection = sectionFromHash();
     if (!workbenchSection) state.view = reportViewFromHash() || "dashboard";

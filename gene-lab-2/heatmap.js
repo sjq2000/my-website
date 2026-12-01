@@ -420,20 +420,59 @@
     });
   }
 
-  function mountGlobe(host, geography, scores, ranked, language, names, labels, drilldown, fallback) {
+  function fullMapLink(labels, openFull) {
+    const more = make('button', 'btn ghost heatmap-open', labels.heatmapOpen);
+    more.type = 'button';
+    more.onclick = openFull;
+    return more;
+  }
+
+  function mountGlobe(host, geography, scores, ranked, language, names, labels, drilldown, openFull, fallback) {
     if (!window.SJQHeatmapGlobe) return false;
-    const stage = make('div', 'heatmap-globe-stage');
+    const preview = !drilldown;
+    const stage = make('div', preview ? 'heatmap-globe-stage heatmap-globe-preview' : 'heatmap-globe-stage');
     const canvas = make('canvas', 'heatmap-globe');
-    canvas.tabIndex = 0;
+    if (!preview) canvas.tabIndex = 0;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', labels.heatmapGlobeLabel);
+    canvas.setAttribute('aria-label', preview ? labels.heatmapMapLabel : labels.heatmapGlobeLabel);
     const overlay = make('canvas', 'heatmap-globe-labels');
     overlay.setAttribute('aria-hidden', 'true');
     stage.append(canvas, overlay);
     const globe = window.SJQHeatmapGlobe.create(canvas, overlay, geography, scores, names);
     if (!globe) return false;
 
-    const options = { limit: defaultLimit, labels: true, grid: false, selected: selectedRegions.get(ranked) ?? scores.keys().next().value };
+    const options = {
+      limit: defaultLimit,
+      labels: !preview,
+      grid: false,
+      selected: preview ? null : (selectedRegions.get(ranked) ?? scores.keys().next().value)
+    };
+
+    function attach(...content) {
+      host.append(stage, ...content);
+      const observer = new ResizeObserver(() => globe.draw(options));
+      observer.observe(stage);
+      function contextLost(event) {
+        event.preventDefault();
+        dispose();
+        releaseGlobe = null;
+        fallback();
+      }
+      function dispose() {
+        canvas.removeEventListener('webglcontextlost', contextLost);
+        observer.disconnect();
+        globe.dispose();
+      }
+      canvas.addEventListener('webglcontextlost', contextLost);
+      releaseGlobe = dispose;
+    }
+
+    if (preview) {
+      attach(mapLegend(defaultLimit, labels, labels.heatmapNoCountryReference), fullMapLink(labels, openFull));
+      globe.draw(options);
+      return true;
+    }
+
     function update(action) {
       action();
       globe.draw(options);
@@ -501,24 +540,9 @@
     range.append(caption, slider);
     legend.append(gradient, scale, range);
     legend.appendChild(make('span', 'heatmap-no-data', labels.heatmapNoCountryReference));
-    host.append(stage, tools, legend, regions.element, drilldown.element, attribution(labels.heatmapMethod, detailedCountrySource));
+    attach(tools, legend, regions.element, drilldown.element, attribution(labels.heatmapMethod, detailedCountrySource));
     bindGlobe(canvas, globe, update, choose);
     choose(options.selected, true);
-    const observer = new ResizeObserver(() => globe.draw(options));
-    observer.observe(stage);
-    function contextLost(event) {
-      event.preventDefault();
-      dispose();
-      releaseGlobe = null;
-      fallback();
-    }
-    function dispose() {
-      canvas.removeEventListener('webglcontextlost', contextLost);
-      observer.disconnect();
-      globe.dispose();
-    }
-    canvas.addEventListener('webglcontextlost', contextLost);
-    releaseGlobe = dispose;
     return true;
   }
 
@@ -533,7 +557,7 @@
     const world = make('div', 'heatmap-world');
     host.appendChild(world);
     const drilldown = preview ? null : provinceDrilldown(host, world, geography, ranked, names, language, labels);
-    if (!preview && tryGlobe && mountGlobe(world, geography, scores, ranked, language, names, labels, drilldown,
+    if (tryGlobe && mountGlobe(world, geography, scores, ranked, language, names, labels, drilldown, openFull,
       () => mount(host, geography, scores, ranked, language, labels, preview, openFull, false))) return;
     const things = regionPaths(geography.features);
     const canvas = make('canvas', 'heatmap-canvas');
@@ -568,10 +592,7 @@
     draw();
 
     if (preview) {
-      const more = make('button', 'btn ghost heatmap-open', labels.heatmapOpen);
-      more.type = 'button';
-      more.onclick = openFull;
-      world.appendChild(more);
+      world.appendChild(fullMapLink(labels, openFull));
       return;
     }
 

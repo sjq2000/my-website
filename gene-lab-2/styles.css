@@ -363,3 +363,8 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .heatmap-province-canvas { cursor: pointer; max-width: 808px; margin-inline: auto; }
 .heatmap-reference-list summary { cursor: pointer; color: var(--accent); }
 .heatmap-reference-list ul { margin: 5px 0 0; padding-inline-start: 18px; }
+.heatmap-globe-stage.heatmap-globe-preview { height: clamp(225px, 43vw, 345px); }
+.heatmap-globe-preview .heatmap-globe { cursor: default; touch-action: auto; }
+@media (max-width: 550px) {
+  .heatmap-card .card-head, .breakdown-card .card-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+}
