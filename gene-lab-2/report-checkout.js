@@ -6,6 +6,10 @@
   const sessionPattern = /^cs_(live|test)_[A-Za-z0-9]{10,250}$/;
   const encoder = new TextEncoder();
   const prices = { zh: { amount: 2900, currency: 'cny' }, en: { amount: 900, currency: 'usd' } };
+  const frontEndOffers = {
+    zh: { ...prices.zh, checkout: 'https://buy.stripe.com/4gM8wRdqR6ZbfZr8Of3ZK0f' },
+    en: { ...prices.en, checkout: 'https://buy.stripe.com/28E5kF5Yp0AN8wZ6G73ZK0e' }
+  };
 
   async function digest(value) {
     const buffer = await crypto.subtle.digest('SHA-256', encoder.encode(value));
@@ -48,9 +52,9 @@
 
   function create(api, onChange) {
     const endpoint = api && new URL(api);
-    let offers;
+    let offers = endpoint ? null : frontEndOffers;
     let optionsRequest;
-    let checkoutStatus = { ready: false, unlocked: false, status: '' };
+    let checkoutStatus = { ready: Boolean(offers), unlocked: false, status: '' };
     let generation = 0;
     let returned = receiptFromReturn();
 
@@ -105,6 +109,9 @@
           const reference = 'gene_' + await digest(receipt.salt + ':' + JSON.stringify(sample.v));
           if (reference !== receipt.reference || !sessionPattern.test(receipt.sessionId)) {
             status = 'order';
+          } else if (!endpoint) {
+            // This mode restores access from the checkout return in the purchasing browser.
+            status = receipt.sessionId.startsWith('cs_live_') ? 'returned' : 'order';
           } else {
             const response = await fetch(new URL('/verify-gene-order', endpoint), {
               method: 'POST',
@@ -121,7 +128,7 @@
           status = 'unavailable';
         }
       }
-      if (request === generation) publish({ unlocked: status === 'paid', status });
+      if (request === generation) publish({ unlocked: status === 'paid' || status === 'returned', status });
     }
 
     async function start(sample, language) {

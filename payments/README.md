@@ -9,7 +9,9 @@ The height page keeps using the three existing Stripe Payment Links. GitHub Page
 
 ## Genetic report payments
 
-The genetic lab offers a one-time unlock for the current sample. It sends Stripe an opaque order reference. G25 coordinates and the order reference salt stay in the browser. The lab verifies saved receipts when it loads the purchased sample again.
+The genetic lab offers a one-time unlock for the current sample. It sends Stripe an opaque order reference. G25 coordinates and the order reference salt stay in the browser. With an empty `gene-payment-api` meta tag, the lab uses its two Stripe Payment Links and restores access from the Checkout return in the purchasing browser. This mode does not independently verify payment status.
+
+To switch to server verification, configure the Worker and set the `gene-payment-api` meta tag. The lab then verifies new and previously saved receipts through the Worker before granting access.
 
 - Deploy `verify-gene-order.mjs` with `npx wrangler deploy --config payments/wrangler.gene.jsonc` from the repository root. Configure the Worker secret `STRIPE_RESTRICTED_KEY` with read access to Checkout Sessions, Payment Intents and Charges. Configure `GENE_ZH_CHECKOUT_URL` and `GENE_EN_CHECKOUT_URL` on that Worker using the two dedicated Stripe Payment Links.
 - The live link IDs in `wrangler.gene.jsonc` identify the ¥29 CNY and US$9 USD one-time products. Both links return to `https://sjqlab.top/gene-lab-2/index.html?session_id={CHECKOUT_SESSION_ID}`.
