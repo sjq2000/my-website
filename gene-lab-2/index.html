@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="gene-payment-api" content="">
 <title>基因分析实验室 · 报告总览</title>
 <link rel="stylesheet" href="nav.css?v=20">
-<link rel="stylesheet" href="styles.css?v=29">
+<link rel="stylesheet" href="styles.css?v=30">
 <link rel="stylesheet" href="../assets/theme-light.css?v=17">
 <script src="../assets/theme.js?v=17"></script>
 </head>
@@ -50,9 +51,11 @@
       </button>
       <div class="lab-toolbar-actions">
         <span class="plan-badge" id="planBadge">免费预览</span>
+        <button class="btn primary" id="payReport" type="button" hidden disabled>解锁完整报告 · ¥29</button>
         <button class="btn" id="upgradeBtn" type="button" hidden>查看完整版</button>
       </div>
     </div>
+    <p class="note-line report-payment-status" id="reportPaymentStatus" role="status" hidden></p>
     <div id="view"></div>
     <section id="workbenchView" class="workbench-view" aria-labelledby="workbenchTitle" hidden>
       <div class="page-head">
@@ -79,6 +82,7 @@
 <script src="../assets/g25-fit.js?v=1"></script>
 <script src="heatmap-globe.js?v=5"></script>
 <script src="heatmap.js?v=10"></script>
-<script src="app.js?v=30"></script>
+<script src="report-checkout.js?v=1"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

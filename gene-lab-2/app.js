@@ -18,7 +18,17 @@ const I18N = {
     addSample: "添加样本", sampleStorageError: "浏览器无法保存当前样本，请在高级工作台粘贴坐标。",
     matchesTitle: "最接近的人群", matchesSub: "内置参考群体 · 原始 G25 欧氏距离",
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
-    reportUnavailable: "基因报告暂未开放购买。",
+    reportUnavailable: "基因报告支付通道准备中。",
+    reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
+    reportBuy: "解锁完整报告 · ¥29", reportPaid: "已解锁", reportRetry: "重新验证付款",
+    reportPayStatus: {
+      opening: "正在打开 Stripe…", checking: "正在验证付款…", paid: "已解锁当前样本的完整报告。",
+      pending: "Stripe 仍在确认付款。请稍后重新验证。",
+      order: "无法验证该订单。若已扣款，请保留 Stripe 收据。",
+      unavailable: "付款验证暂时不可用，请重新验证。",
+      sample: "请切回购买时的样本，以验证该笔付款。",
+      storage: "浏览器无法保存付款信息。若已扣款，请保留 Stripe 收据。"
+    },
     breakdownTitle: "祖源成分拆解", breakdownSub: "选一套参考模型，比较当前样本的 G25 拟合比例。",
     autoModel: "自动选择区域模型", modelResolved: "本次模型", showComponents: "显示全部成分",
     modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "时期模型",
@@ -73,7 +83,17 @@ const I18N = {
     addSample: "Add a sample", sampleStorageError: "The browser could not save this sample. Paste its coordinates in the advanced workbench.",
     matchesTitle: "Closest matches", matchesSub: "Built-in references · G25 Euclidean distance",
     closest: "Closest", distance: "Distance", tier: "Proximity", rank: "#",
-    reportUnavailable: "The genetic report is not yet available for purchase.",
+    reportUnavailable: "Checkout for the genetic report is being set up.",
+    reportOffer: "Pay once to unlock the full matches, ancestry breakdown and heatmap for this sample.",
+    reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again",
+    reportPayStatus: {
+      opening: "Opening Stripe…", checking: "Verifying payment…", paid: "The full report for this sample is unlocked.",
+      pending: "Stripe is still confirming your payment. Check again shortly.",
+      order: "This order could not be verified. Keep your Stripe receipt if you were charged.",
+      unavailable: "Payment verification is temporarily unavailable. Please try again.",
+      sample: "Switch back to the sample you selected when you paid.",
+      storage: "The browser could not save your payment information. Keep your Stripe receipt if you were charged."
+    },
     breakdownTitle: "Ancestral breakdown", breakdownSub: "Choose a reference model to fit the current sample’s G25 coordinates.",
     autoModel: "Automatic regional model", modelResolved: "Selected model", showComponents: "Show all components",
     modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Period models",
@@ -160,6 +180,8 @@ const state = {
 };
 
 const $ = (s) => document.querySelector(s);
+const reportCheckout = window.SJQGeneCheckout.create($('meta[name="gene-payment-api"]')?.content, () => render());
+const hasFullReport = () => state.plan === "pro" || reportCheckout.status.unlocked;
 const el = (tag, cls, html) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -326,7 +348,16 @@ function renderHeader() {
   $("#siteMenuToggle").setAttribute("aria-label", english ? "Toggle navigation" : "切换导航");
   $("#sampleChip").title = t.pickSample;
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
-  $("#planBadge").textContent = state.plan === "pro" ? t.planPro : t.planFree;
+  const checkout = reportCheckout.status;
+  $("#planBadge").textContent = state.plan === "pro" ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
+  const orderStatus = checkout.status;
+  const payButton = $("#payReport");
+  const payStatus = $("#reportPaymentStatus");
+  payButton.hidden = !state.sample || hasFullReport();
+  payButton.disabled = !checkout.ready || orderStatus === "checking" || orderStatus === "opening";
+  payButton.textContent = orderStatus === "pending" || orderStatus === "unavailable" ? t.reportRetry : t.reportBuy;
+  payStatus.textContent = state.sample && !hasFullReport() ? t.reportPayStatus[orderStatus] || (!checkout.ready ? t.reportUnavailable : "") : "";
+  payStatus.hidden = !payStatus.textContent;
   document.querySelectorAll("[data-lab-lang]").forEach(button => {
     const active = button.dataset.labLang === state.lang;
     button.classList.toggle("active", active);
@@ -435,7 +466,8 @@ function renderWorkbench() {
 /* ---------------- cards ---------------- */
 function reportAccessNote() {
   const notice = el("div", "paywall");
-  notice.appendChild(el("p", "", T().reportUnavailable));
+  const t = T();
+  notice.appendChild(el("p", "", t.reportOffer));
   return notice;
 }
 
@@ -447,7 +479,7 @@ function matchesTable(limit) {
     '</th><th class="num">' + t.distance + "</th><th>" + t.tier + "</th></tr></thead>";
   const tb = el("tbody");
   state.results.slice(0, limit).forEach((r, i) => {
-    const locked = state.plan !== "pro" && i >= freeMatchLimit;
+    const locked = !hasFullReport() && i >= freeMatchLimit;
     const tr = el("tr", locked ? "locked-row" : "");
     tr.appendChild(el("td", "rank", String(i + 1)));
     if (locked) {
@@ -508,7 +540,7 @@ function breakdownControls(t) {
   label.append(title, select);
 
   controls.appendChild(label);
-  if (state.plan !== "pro") return controls;
+  if (!hasFullReport()) return controls;
 
   const showAll = el("label", "breakdown-toggle");
   const checkbox = el("input");
@@ -534,8 +566,8 @@ function breakdownCard(preview) {
   heading.textContent = t.breakdownTitle;
   const fit = el("span", "sub");
   const result = state.breakdown;
-  fit.textContent = result && state.plan === "pro" ? t.fit + " " + (result.residual * 100).toFixed(3) : t.breakdownSub;
-  if (result && state.plan === "pro") fit.title = t.residualUnits;
+  fit.textContent = result && hasFullReport() ? t.fit + " " + (result.residual * 100).toFixed(3) : t.breakdownSub;
+  if (result && hasFullReport()) fit.title = t.residualUnits;
   head.append(heading, fit);
   card.appendChild(head);
   if (!preview && state.ancestryModels.length) card.appendChild(breakdownControls(t));
@@ -546,9 +578,9 @@ function breakdownCard(preview) {
   }
 
   const list = el("div", "bars");
-  const parts = !preview && state.plan === "pro" && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
+  const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
   parts.forEach((part, index) => {
-    if (state.plan !== "pro" && index >= freeComponentLimit) {
+    if (!hasFullReport() && index >= freeComponentLimit) {
       const placeholder = el("div", "bar-row locked-component");
       placeholder.setAttribute("aria-hidden", "true");
       placeholder.innerHTML = '<span class="bl">████████</span><span class="bt"></span><span class="bv">—%</span>';
@@ -574,7 +606,7 @@ function breakdownCard(preview) {
   const meta = el("p", "note-line");
   meta.textContent = t.modelResolved + " · " + result.model[state.lang];
   card.appendChild(meta);
-  if (!preview && state.plan === "pro") {
+  if (!preview && hasFullReport()) {
     const note = el("p", "note-line");
     note.textContent = state.breakdownModel === "auto" ? t.autoModelMeaning + " " + t.breakdownMeaning : t.breakdownMeaning;
     card.appendChild(note);
@@ -615,7 +647,7 @@ function heatmapCard(preview = false) {
   card.appendChild(host);
   if (window.SJQGeneHeatmap) {
     window.SJQGeneHeatmap.render(host, state.results, state.sample, state.lib, state.lang, t, {
-      preview, locked: state.plan !== "pro", openFull: () => showReport("heatmap")
+      preview, locked: !hasFullReport(), openFull: () => showReport("heatmap")
     });
   } else {
     host.appendChild(el("p", "empty", t.heatmapError));
@@ -671,8 +703,8 @@ function viewMatches() {
   const head = el("div", "page-head");
   head.innerHTML = "<h1>" + t.matches + "</h1><p>" + t.matchesSub + "</p>";
   wrap.appendChild(head);
-  wrap.appendChild(cardsRow(state.plan === "pro" ? 50 : 12));
-  if (state.sample && state.plan !== "pro") wrap.appendChild(reportAccessNote());
+  wrap.appendChild(cardsRow(hasFullReport() ? 50 : 12));
+  if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
 }
 
@@ -683,7 +715,7 @@ function viewBreakdown() {
   head.innerHTML = "<h1>" + t.breakdownTitle + "</h1><p>" + t.breakdownSub + "</p>";
   wrap.appendChild(head);
   wrap.appendChild(breakdownCard(false));
-  if (state.sample && state.plan !== "pro") wrap.appendChild(reportAccessNote());
+  if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
 }
 
@@ -694,7 +726,7 @@ function viewHeatmap() {
   head.append(el("h1", "", t.heatmapTitle), el("p", "", t.heatmapSub));
   wrap.appendChild(head);
   wrap.appendChild(heatmapCard());
-  if (state.sample && state.plan !== "pro") wrap.appendChild(reportAccessNote());
+  if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
 }
 
@@ -1015,6 +1047,7 @@ function loadSample(s) {
   rank();
   state.breakdown = breakdown(s);
   SJQGeneSample.write(s);
+  reportCheckout.sync(state.sample);
   closeModal();
   showReport(view);
   toast(T().sampleLoaded + ": " + s.name);
@@ -1064,6 +1097,10 @@ function render() {
 
 /* ---------------- events ---------------- */
 function bind() {
+  $("#payReport").onclick = () => reportCheckout.start(state.sample, state.lang);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) reportCheckout.sync(state.sample);
+  });
   $("#sampleChip").onclick = openPicker;
   $("#modalClose").onclick = closeModal;
   $("#modalMask").addEventListener("click", (e) => { if (e.target.id === "modalMask") closeModal(); });
@@ -1107,6 +1144,7 @@ function bind() {
 (async function boot() {
   bind();
   render();
+  reportCheckout.sync(state.sample);
   try {
     await Promise.all([loadLibrary().then(loadAncestryModels), loadModels()]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
