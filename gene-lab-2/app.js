@@ -11,7 +11,9 @@ const I18N = {
     dashboard: "总览", matches: "匹配", breakdown: "成分拆解", heatmap: "热力图",
     upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本",
     sample: "样本", noSample: "未载入样本", loadDemo: "载入示例样本", demoLoaded: "已载入示例样本",
-    upgrade: "查看完整版", planFree: "免费预览", planPro: "开发预览",
+    planFree: "免费预览", planPro: "开发者模式",
+    developer: "开发者", developerExit: "退出开发者模式", developerCode: "开发者口令", developerUnlock: "解锁",
+    developerInvalid: "口令错误，请重试。", developerUnavailable: "当前浏览器无法校验口令。",
     lab: "基因分析实验室", labName: "基因", labAccent: "分析实验室",
     tools: "分析工具", advanced: "高级工作台",
     fitSample: "用当前样本拟合", distanceSample: "用当前样本比距离",
@@ -62,7 +64,6 @@ const I18N = {
     estNameMofang: "23魔方估算", estNameWegene: "微基因估算",
     load: "载入", clear: "清空", save: "保存", delete: "删除",
     savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
-    proHint: "退出预览",
     fit: "拟合距离", residual: "残差",
     srcOwn: "上传自己的 G25 坐标", srcOwnHint: "已有 25 维坐标？直接粘贴或选文件",
     srcEst: "祖源估算", srcEstHint: "没有坐标？按祖先来源人群估算",
@@ -76,7 +77,9 @@ const I18N = {
     dashboard: "Dashboard", matches: "Matches", breakdown: "Breakdown", heatmap: "Heatmap",
     upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample",
     sample: "Sample", noSample: "No sample loaded", loadDemo: "Load demo sample", demoLoaded: "Demo sample loaded",
-    upgrade: "View full report", planFree: "FREE PREVIEW", planPro: "DEV PREVIEW",
+    planFree: "FREE PREVIEW", planPro: "DEVELOPER MODE",
+    developer: "Developer", developerExit: "Exit developer mode", developerCode: "Developer passcode", developerUnlock: "Unlock",
+    developerInvalid: "Incorrect passcode. Try again.", developerUnavailable: "This browser could not check the passcode.",
     lab: "Genetic Analysis Lab", labName: "Genetic ", labAccent: "Analysis Lab",
     tools: "Analysis tools", advanced: "Advanced workbench",
     fitSample: "Fit current sample", distanceSample: "Compare current sample",
@@ -127,7 +130,6 @@ const I18N = {
     estNameMofang: "23Mofang estimate", estNameWegene: "WeGene estimate",
     load: "Load", clear: "Clear", save: "Save", delete: "Delete",
     savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
-    proHint: "Exit preview",
     fit: "Fit distance", residual: "Residual",
     srcOwn: "Upload your own G25 coordinates", srcOwnHint: "Already have 25 values? Paste or pick a file",
     srcEst: "Ancestry estimate", srcEstHint: "No coordinates? Estimate from ancestral populations",
@@ -157,14 +159,20 @@ function reportViewFromHash() {
 let workbenchSection = sectionFromHash();
 let workbenchFrame;
 
-const localDevelopment = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const developerSessionKey = "gl2-developer-mode";
+const developerCodeHash = "78e370b587b145920213731b7c7c725e512b3b6577c51c800218a7c764c532ae";
 const freeMatchLimit = 5;
 const freeComponentLimit = 2;
+
+function developerModeFromSession() {
+  try { return sessionStorage.getItem(developerSessionKey) === "1"; }
+  catch { return false; }
+}
 
 const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
-  plan: "free",
+  developerMode: developerModeFromSession(),
   view: reportViewFromHash() || LS.get("gl2-view", "dashboard"),
   sample: SJQGeneSample.read(),
   saved: LS.get("gl2-saved", []),
@@ -181,7 +189,7 @@ const state = {
 
 const $ = (s) => document.querySelector(s);
 const reportCheckout = window.SJQGeneCheckout.create($('meta[name="gene-payment-api"]')?.content, () => render());
-const hasFullReport = () => state.plan === "pro" || reportCheckout.status.unlocked;
+const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked;
 const el = (tag, cls, html) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -335,7 +343,73 @@ function openModal(title, bodyNode) {
   body.appendChild(bodyNode);
   $("#modalMask").hidden = false;
 }
-function closeModal() { $("#modalMask").hidden = true; }
+function closeModal() {
+  const mask = $("#modalMask");
+  if (mask.hidden) return;
+  mask.hidden = true;
+  if ($("#developerCode")) {
+    $("#modalBody").replaceChildren();
+    $("#developerBtn").focus();
+  }
+}
+
+function setDeveloperMode(enabled) {
+  state.developerMode = enabled;
+  try { sessionStorage.setItem(developerSessionKey, enabled ? "1" : "0"); }
+  catch {}
+  render();
+}
+
+function openDeveloperUnlock() {
+  const t = T();
+  const form = el("form");
+  const field = el("div", "field");
+  const label = el("label", null, t.developerCode);
+  label.htmlFor = "developerCode";
+  const input = el("input");
+  input.id = "developerCode";
+  input.type = "password";
+  input.inputMode = "numeric";
+  input.autocomplete = "off";
+  input.required = true;
+  input.setAttribute("aria-describedby", "developerStatus");
+  const submit = el("button", "btn primary", t.developerUnlock);
+  submit.type = "submit";
+  const message = el("p", "note-line");
+  message.id = "developerStatus";
+  message.setAttribute("role", "status");
+  field.append(label, input);
+  form.append(field, submit, message);
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    submit.disabled = true;
+    let digest;
+    try {
+      const bytes = new TextEncoder().encode(input.value.trim());
+      const buffer = await crypto.subtle.digest("SHA-256", bytes);
+      digest = Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, "0")).join("");
+    } catch {
+      message.textContent = t.developerUnavailable;
+      return;
+    } finally {
+      submit.disabled = false;
+    }
+    if (!form.isConnected) return;
+    if (digest !== developerCodeHash) {
+      input.setAttribute("aria-invalid", "true");
+      message.textContent = t.developerInvalid;
+      input.focus();
+      input.select();
+      return;
+    }
+    setDeveloperMode(true);
+    closeModal();
+  };
+
+  openModal(t.developer, form);
+  input.focus();
+}
 
 /* ---------------- top bar / sidebar ---------------- */
 function renderHeader() {
@@ -349,7 +423,7 @@ function renderHeader() {
   $("#sampleChip").title = t.pickSample;
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
   const checkout = reportCheckout.status;
-  $("#planBadge").textContent = state.plan === "pro" ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
+  $("#planBadge").textContent = state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
   const orderStatus = checkout.status;
   const payButton = $("#payReport");
   const payStatus = $("#reportPaymentStatus");
@@ -363,9 +437,7 @@ function renderHeader() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  const upgrade = $("#upgradeBtn");
-  upgrade.hidden = !localDevelopment;
-  upgrade.textContent = state.plan === "pro" ? t.proHint : t.upgrade;
+  $("#developerBtn").textContent = state.developerMode ? t.developerExit : t.developer;
   document.documentElement.lang = state.lang === "zh" ? "zh" : "en";
 }
 
@@ -1099,7 +1171,13 @@ function render() {
 function bind() {
   $("#payReport").onclick = () => reportCheckout.start(state.sample, state.lang);
   window.addEventListener("pageshow", event => {
-    if (event.persisted) reportCheckout.sync(state.sample);
+    if (!event.persisted) return;
+    const developerMode = developerModeFromSession();
+    if (state.developerMode !== developerMode) {
+      state.developerMode = developerMode;
+      render();
+    }
+    reportCheckout.sync(state.sample);
   });
   $("#sampleChip").onclick = openPicker;
   $("#modalClose").onclick = closeModal;
@@ -1118,13 +1196,10 @@ function bind() {
       render();
     });
   });
-  if (localDevelopment) {
-    $("#upgradeBtn").onclick = () => {
-      state.plan = state.plan === "pro" ? "free" : "pro";
-      render();
-      toast(state.plan === "pro" ? T().planPro : T().planFree);
-    };
-  }
+  $("#developerBtn").onclick = () => {
+    if (state.developerMode) setDeveloperMode(false);
+    else openDeveloperUnlock();
+  };
   window.addEventListener("hashchange", () => {
     workbenchSection = sectionFromHash();
     if (!workbenchSection) state.view = reportViewFromHash() || "dashboard";

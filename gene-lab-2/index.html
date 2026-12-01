@@ -6,7 +6,7 @@
 <meta name="gene-payment-api" content="">
 <title>基因分析实验室 · 报告总览</title>
 <link rel="stylesheet" href="nav.css?v=20">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="styles.css?v=31">
 <link rel="stylesheet" href="../assets/theme-light.css?v=17">
 <script src="../assets/theme.js?v=17"></script>
 </head>
@@ -52,7 +52,7 @@
       <div class="lab-toolbar-actions">
         <span class="plan-badge" id="planBadge">免费预览</span>
         <button class="btn primary" id="payReport" type="button" hidden disabled>解锁完整报告 · ¥29</button>
-        <button class="btn" id="upgradeBtn" type="button" hidden>查看完整版</button>
+        <button class="btn ghost" id="developerBtn" type="button">开发者</button>
       </div>
     </div>
     <p class="note-line report-payment-status" id="reportPaymentStatus" role="status" hidden></p>
@@ -67,7 +67,7 @@
 </div>
 
 <div class="modal-mask" id="modalMask" hidden>
-  <div class="modal" role="dialog" aria-modal="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-head">
       <h3 id="modalTitle">选择样本</h3>
       <button class="icon-btn" id="modalClose">✕</button>
@@ -83,6 +83,6 @@
 <script src="heatmap-globe.js?v=5"></script>
 <script src="heatmap.js?v=10"></script>
 <script src="report-checkout.js?v=2"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
