@@ -1210,7 +1210,7 @@ const libraryReady = loadLibrary();
     await Promise.all([libraryReady.then(loadAncestryModels), loadModels()]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
-    if (!workbenchSection && !state.sample && !LS.get("gl2-seeded", false)) {
+    if (!workbenchSection && state.view !== "upload" && !state.sample && !LS.get("gl2-seeded", false)) {
       LS.set("gl2-seeded", true);
       loadDemo();
     }
