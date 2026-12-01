@@ -59,9 +59,9 @@ const I18N = {
     totalPop: "库内人群", sampleDim: "坐标维度", bestMatch: "最佳匹配",
     pickSample: "选择样本", close: "关闭", browseLibrary: "从人群库选择",
     populationPicker: {
-      continent: "大洲", country: "国家 / 地区", group: "民族 / 人群",
-      allContinents: "全部大洲", allCountries: "全部国家 / 地区", allGroups: "全部民族 / 人群",
-      search: "搜索人群、民族或地名", more: "显示更多", count: n => `匹配 ${n} 条参考群体`,
+      continent: "大洲", country: "国家 / 地区",
+      allContinents: "全部大洲", allCountries: "全部国家 / 地区",
+      search: "搜索人群或地名", more: "显示更多", count: n => `匹配 ${n} 条参考群体`,
       empty: "没有匹配的参考群体。", loading: "正在载入参考群体…", error: "参考群体加载失败，请刷新页面重试。"
     },
     tabLibrary: "内置人群", tabComposition: "成分换算", tabPaste: "粘贴坐标",
@@ -72,11 +72,11 @@ const I18N = {
     savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
     fit: "拟合距离", residual: "残差",
     srcOwn: "上传自己的 G25 坐标", srcOwnHint: "已有 25 维坐标？直接粘贴或选文件",
-    srcEst: "祖源估算", srcEstHint: "没有坐标？按祖先来源人群估算",
+    srcEst: "祖源估算", srcEstHint: "为每位祖先选择一个来源人群",
     accuracy: "精确度", pickPop: "选人群", empty2: "未选择",
     parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
     estimate: "生成估算坐标", clearAll: "全部清空",
-    needSlot: "至少选一个人群", fileLoad: "选择文件",
+    ancestorProgress: (filled, total) => `已选 ${filled} / ${total} 位祖先`, fileLoad: "选择文件",
     estName: "祖源估算"
   },
   en: {
@@ -131,9 +131,9 @@ const I18N = {
     totalPop: "Populations", sampleDim: "Dimensions", bestMatch: "Best match",
     pickSample: "Pick a sample", close: "Close", browseLibrary: "Choose from the population library",
     populationPicker: {
-      continent: "Continent", country: "Country or region", group: "Ethnic group or population",
-      allContinents: "All continents", allCountries: "All countries and regions", allGroups: "All groups and populations",
-      search: "Search populations, ethnic groups or places", more: "Show more", count: n => `${n} matching references`,
+      continent: "Continent", country: "Country or region",
+      allContinents: "All continents", allCountries: "All countries and regions",
+      search: "Search populations or places", more: "Show more", count: n => `${n} matching references`,
       empty: "No matching references.", loading: "Loading references…", error: "Could not load references. Refresh the page to try again."
     },
     tabLibrary: "Library", tabComposition: "From composition", tabPaste: "Paste row",
@@ -144,11 +144,11 @@ const I18N = {
     savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
     fit: "Fit distance", residual: "Residual",
     srcOwn: "Upload your own G25 coordinates", srcOwnHint: "Already have 25 values? Paste or pick a file",
-    srcEst: "Ancestry estimate", srcEstHint: "No coordinates? Estimate from ancestral populations",
+    srcEst: "Ancestry estimate", srcEstHint: "Choose one reference population for each ancestor",
     accuracy: "Accuracy", pickPop: "Pick", empty2: "none",
     parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
     estimate: "Generate estimate", clearAll: "Clear all",
-    needSlot: "pick at least one population", fileLoad: "Choose file",
+    ancestorProgress: (filled, total) => `${filled} of ${total} ancestors selected`, fileLoad: "Choose file",
     estName: "Ancestry estimate"
   }
 };
@@ -889,21 +889,30 @@ function viewUpload() {
   const slots = el("div", "slots");
   state.estSlots.forEach((slot, i) => {
     const row = el("div", "slot-row");
-    const label = el("span", "sl", slotLabel(i, state.estSize));
+    const ancestor = slotLabel(i, state.estSize);
+    const label = el("span", "sl", ancestor);
     const val = el("span", "sv", slot ? slot.name : t.empty2);
     if (!slot) val.classList.add("empty2");
     const bPick = el("button", "btn ghost small", t.pickPop);
+    bPick.setAttribute("aria-label", ancestor + " · " + t.pickPop);
     bPick.onclick = () => pickForSlot(i);
     row.append(label, val, bPick);
     slots.appendChild(row);
   });
   c2.appendChild(slots);
 
+  const chosenCount = state.estSlots.filter(Boolean).length;
+  const progress = el("p", "note-line", t.ancestorProgress(chosenCount, state.estSize));
+  progress.id = "ancestorProgress";
+  c2.appendChild(progress);
   const bar2 = el("div", "row-actions");
   const bEst = el("button", "btn primary", t.estimate);
+  bEst.id = "generateAncestryEstimate";
+  bEst.disabled = chosenCount !== state.estSize;
+  bEst.setAttribute("aria-describedby", progress.id);
   bEst.onclick = () => {
-    const chosen = state.estSlots.filter(Boolean);
-    if (!chosen.length) { toast(t.needSlot); return; }
+    const chosen = state.estSlots;
+    if (!chosen.every(Boolean)) return;
     const v = new Array(25).fill(0);
     for (const s of chosen) for (let d = 0; d < 25; d++) v[d] += s.v[d] / chosen.length;
     loadSample({ name: t.estName + " (" + chosen.length + ")", v, src: "estimate" });
@@ -1074,12 +1083,24 @@ function openPicker() {
 /* 给祖源估算的某一栏选人群 */
 function pickForSlot(index) {
   const t = T();
+  let activeSlot = index;
+  const title = $("#modalTitle");
+  const slotTitle = () => slotLabel(activeSlot, state.estSize) + " · " + t.pickPop;
   const picker = populationPicker(sample => {
-    state.estSlots[index] = { name: sample.name, v: sample.v.slice() };
-    persist(); closeModal(); render();
+    state.estSlots[activeSlot] = { name: sample.name, v: sample.v.slice() };
+    render();
+    const next = state.estSlots.findIndex(slot => !slot);
+    if (next === -1) {
+      closeModal();
+      $("#generateAncestryEstimate")?.focus();
+      return;
+    }
+    activeSlot = next;
+    title.textContent = slotTitle();
+    title.focus();
   });
-  openModal(slotLabel(index, state.estSize) + " · " + t.pickPop, picker);
-  $("#modalTitle").focus();
+  openModal(slotTitle(), picker);
+  title.focus();
 }
 
 const DEMO_PREFIX = "Han_Beijing_(Northern_China_Profile)";

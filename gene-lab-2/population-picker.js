@@ -62,10 +62,9 @@
       const englishCountry = englishCountries.get(country);
       const chineseGroup = Object.hasOwn(groupNames, group) ? groupNames[group] : "";
       return {
-        sample, continent, country, group,
+        sample, continent, country,
         continentName: english ? continents[continent] || continent : continent,
         countryName: english ? englishCountry : country,
-        groupName: english ? group.replaceAll("-", " ") : chineseGroup || group,
         searchText: normalize([sample.name, continent, continents[continent], country, englishCountry, chineseGroup].join(" "))
       };
     });
@@ -103,8 +102,7 @@
     const filters = element("div", "population-filters");
     const continent = selectField("continent", text.continent);
     const country = selectField("country", text.country);
-    const group = selectField("group", text.group);
-    filters.append(continent.field, country.field, group.field);
+    filters.append(continent.field, country.field);
 
     const search = element("input");
     search.type = "search";
@@ -125,7 +123,6 @@
     const locale = language === "zh" ? "zh-CN" : "en";
     const number = new Intl.NumberFormat(locale);
     const fromContinent = () => rows.filter(row => !continent.select.value || row.continent === continent.select.value);
-    const fromCountry = () => fromContinent().filter(row => !country.select.value || row.country === country.select.value);
 
     function showNextPage() {
       for (const row of matching.slice(shown, shown + pageSize)) {
@@ -133,7 +130,7 @@
         button.type = "button";
         button.title = row.sample.srcLabel;
         button.append(element("span", "nm", row.sample.name), element("span", "src", row.countryName));
-        button.onclick = () => onPick(row.sample);
+        button.onclick = event => { if (event.detail <= 1) onPick(row.sample); };
         list.append(button);
         shown++;
       }
@@ -143,8 +140,8 @@
 
     function showMatches() {
       const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
-      matching = fromCountry().filter(row =>
-        (!group.select.value || row.group === group.select.value) && terms.every(term => row.searchText.includes(term))
+      matching = fromContinent().filter(row =>
+        (!country.select.value || row.country === country.select.value) && terms.every(term => row.searchText.includes(term))
       );
       shown = 0;
       list.replaceChildren();
@@ -154,25 +151,18 @@
 
     function updateCountries() {
       setOptions(country.select, text.allCountries, fromContinent(), "country", locale);
-      updateGroups();
-    }
-
-    function updateGroups() {
-      setOptions(group.select, text.allGroups, fromCountry(), "group", locale);
       showMatches();
     }
 
     setOptions(continent.select, text.allContinents, [], "continent", locale);
     setOptions(country.select, text.allCountries, [], "country", locale);
-    setOptions(group.select, text.allGroups, [], "group", locale);
     dataReady.then(({ samples, facets }) => {
       if (!box.isConnected) return;
       rows = prepareRows(samples, facets, language);
       setOptions(continent.select, text.allContinents, rows, "continent", locale);
       updateCountries();
       continent.select.onchange = updateCountries;
-      country.select.onchange = updateGroups;
-      group.select.onchange = showMatches;
+      country.select.onchange = showMatches;
       search.oninput = showMatches;
       more.onclick = () => {
         const firstNew = shown;
