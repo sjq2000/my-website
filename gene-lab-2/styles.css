@@ -227,6 +227,17 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .pick-item:hover { background: var(--panel-2); border-color: var(--line); }
 .pick-item .nm { font-size: 13px; }
 .pick-item .src { font-size: 11px; color: var(--dim); }
+.population-filters {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px;
+}
+.population-filter { display: grid; gap: 5px; min-width: 0; color: var(--muted); font-size: 12.5px; }
+.population-results { max-height: min(43vh, 400px); margin: 6px 0; overflow-y: auto; }
+.population-results .nm { min-width: 0; overflow-wrap: anywhere; }
+.population-results .src { flex-shrink: 0; max-width: 28%; text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .population-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .population-filter:last-child { grid-column: 1 / -1; }
+}
 
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);

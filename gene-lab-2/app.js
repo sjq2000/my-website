@@ -57,7 +57,13 @@ const I18N = {
     heatmapProvinceLoading: "正在加载省州地图…", heatmapNoProvinces: "该国暂无可定位到省州的参考。",
     heatmapProvinceMethod: "各省州按本地最接近的现代参考上色。只有能明确定位到省州的参考参与计算。",
     totalPop: "库内人群", sampleDim: "坐标维度", bestMatch: "最佳匹配",
-    search: "搜索人群名…", pickSample: "选择样本", close: "关闭",
+    pickSample: "选择样本", close: "关闭", browseLibrary: "从人群库选择",
+    populationPicker: {
+      continent: "大洲", country: "国家 / 地区", group: "民族 / 人群",
+      allContinents: "全部大洲", allCountries: "全部国家 / 地区", allGroups: "全部民族 / 人群",
+      search: "搜索人群、民族或地名", more: "显示更多", count: n => `匹配 ${n} 条参考群体`,
+      empty: "没有匹配的参考群体。", loading: "正在载入参考群体…", error: "参考群体加载失败，请刷新页面重试。"
+    },
     tabLibrary: "内置人群", tabComposition: "成分换算", tabPaste: "粘贴坐标",
     model: "成分模型", sampleName: "样本名称", sampleNamePh: "留空则自动命名",
     generate: "生成坐标", needPercent: "至少填一项百分比",
@@ -123,7 +129,13 @@ const I18N = {
     heatmapProvinceLoading: "Loading provinces and states…", heatmapNoProvinces: "No references could be located to a province or state.",
     heatmapProvinceMethod: "Each province or state is coloured by its closest local modern reference. Only references with a known province or state are included.",
     totalPop: "Populations", sampleDim: "Dimensions", bestMatch: "Best match",
-    search: "Search population…", pickSample: "Pick a sample", close: "Close",
+    pickSample: "Pick a sample", close: "Close", browseLibrary: "Choose from the population library",
+    populationPicker: {
+      continent: "Continent", country: "Country or region", group: "Ethnic group or population",
+      allContinents: "All continents", allCountries: "All countries and regions", allGroups: "All groups and populations",
+      search: "Search populations, ethnic groups or places", more: "Show more", count: n => `${n} matching references`,
+      empty: "No matching references.", loading: "Loading references…", error: "Could not load references. Refresh the page to try again."
+    },
     tabLibrary: "Library", tabComposition: "From composition", tabPaste: "Paste row",
     model: "Component model", sampleName: "Sample name", sampleNamePh: "Leave blank to auto-name",
     generate: "Generate", needPercent: "Fill at least one percentage",
@@ -144,16 +156,16 @@ const I18N = {
 const T = () => I18N[state.lang];
 
 const workbenchSections = new Set(["fit", "fit-active", "distance-active", "convert", "pgs"]);
+const reportHashViews = new Set(["breakdown", "heatmap", "upload"]);
 function sectionFromHash() {
   const section = location.hash.match(/^#workbench-(.+)$/)?.[1];
   return workbenchSections.has(section) ? section : "";
 }
 
 function reportViewFromHash() {
-  const hash = location.hash;
-  if (hash === "#overview") return "dashboard";
-  if (hash === "#breakdown" || hash === "#heatmap") return hash.slice(1);
-  return null;
+  const view = location.hash.slice(1);
+  if (view === "overview") return "dashboard";
+  return reportHashViews.has(view) ? view : null;
 }
 
 let workbenchSection = sectionFromHash();
@@ -506,9 +518,9 @@ function showReport(view) {
     window.scrollTo(0, 0);
   }
   workbenchSection = "";
-  if ((view === "breakdown" || view === "heatmap") && location.hash !== "#" + view) {
+  if (reportHashViews.has(view) && location.hash !== "#" + view) {
     history.replaceState(null, "", "#" + view);
-  } else if (view !== "breakdown" && view !== "heatmap" && /^#(breakdown|heatmap)$/.test(location.hash)) {
+  } else if (!reportHashViews.has(view) && reportHashViews.has(reportViewFromHash())) {
     history.replaceState(null, "", "#overview");
   }
   state.view = view;
@@ -845,7 +857,9 @@ function viewUpload() {
     state.saved = state.saved.slice(0, 30);
     persist(); toast("saved"); render();
   };
-  bar.append(bLoad, fileBtn, bSave, fileInput);
+  const browse = el("button", "btn ghost", t.browseLibrary);
+  browse.onclick = openPicker;
+  bar.append(bLoad, fileBtn, bSave, browse, fileInput);
   c1.appendChild(bar);
   wrap.appendChild(c1);
 
@@ -950,6 +964,17 @@ function viewSaved() {
 }
 
 /* ---------------- sample picker ---------------- */
+let populationFacetsRequest;
+
+function populationPicker(onPick) {
+  populationFacetsRequest ??= fetchJson(["../assets/data/g25-facets.json?v=2"]).catch(() => {
+    populationFacetsRequest = null;
+    return null;
+  });
+  const dataReady = Promise.all([libraryReady, populationFacetsRequest]).then(([, facets]) => ({ samples: state.lib, facets }));
+  return window.SJQPopulationPicker.create(dataReady, state.lang, T().populationPicker, onPick);
+}
+
 function openPicker() {
   const t = T();
   const box = el("div");
@@ -970,28 +995,8 @@ function openPicker() {
   mk("comp", t.tabComposition);
   mk("paste", t.tabPaste);
 
-  /* 内置 */
-  const search = el("input");
-  search.type = "search";
-  search.placeholder = t.search;
-  pLib.appendChild(search);
-  const list = el("div");
-  list.style.marginTop = "10px";
-  pLib.appendChild(list);
-  const drawLib = () => {
-    const q = search.value.trim().toLowerCase();
-    const pool = state.lib.filter((p) => !q || p.name.toLowerCase().includes(q)).slice(0, 200);
-    list.innerHTML = "";
-    if (!pool.length) { list.appendChild(el("div", "empty", "—")); return; }
-    for (const p of pool) {
-      const b = el("button", "pick-item");
-      b.innerHTML = '<span class="nm">' + p.name + '</span><span class="src">' + p.src + "</span>";
-      b.onclick = () => { loadSample({ name: p.name, v: p.v.slice(), src: p.src }); };
-      list.appendChild(b);
-    }
-  };
-  search.oninput = drawLib;
-  drawLib();
+  const picker = populationPicker(sample => loadSample({ name: sample.name, v: sample.v.slice(), src: sample.src }));
+  pLib.append(picker);
 
   /* 成分换算 */
   const models = state.models || {};
@@ -1063,38 +1068,18 @@ function openPicker() {
 
   box.append(tabs, pLib, pComp, pPaste);
   openModal(t.pickSample, box);
-  setTimeout(() => search.focus(), 40);
+  $("#modalTitle").focus();
 }
 
 /* 给祖源估算的某一栏选人群 */
 function pickForSlot(index) {
   const t = T();
-  const box = el("div");
-  const search = el("input");
-  search.type = "search";
-  search.placeholder = t.search;
-  box.appendChild(search);
-  const list = el("div");
-  list.style.marginTop = "10px";
-  box.appendChild(list);
-  const draw = () => {
-    const q = search.value.trim().toLowerCase();
-    const pool = state.lib.filter((p) => !q || p.name.toLowerCase().includes(q)).slice(0, 200);
-    list.innerHTML = "";
-    for (const p of pool) {
-      const b = el("button", "pick-item");
-      b.innerHTML = '<span class="nm">' + p.name + '</span><span class="src">' + p.src + "</span>";
-      b.onclick = () => {
-        state.estSlots[index] = { name: p.name, v: p.v.slice() };
-        persist(); closeModal(); render();
-      };
-      list.appendChild(b);
-    }
-  };
-  search.oninput = draw;
-  draw();
-  openModal(slotLabel(index, state.estSize) + " · " + t.pickPop, box);
-  setTimeout(() => search.focus(), 40);
+  const picker = populationPicker(sample => {
+    state.estSlots[index] = { name: sample.name, v: sample.v.slice() };
+    persist(); closeModal(); render();
+  });
+  openModal(slotLabel(index, state.estSize) + " · " + t.pickPop, picker);
+  $("#modalTitle").focus();
 }
 
 const DEMO_PREFIX = "Han_Beijing_(Northern_China_Profile)";
@@ -1216,12 +1201,13 @@ function bind() {
 }
 
 /* ---------------- boot ---------------- */
+const libraryReady = loadLibrary();
 (async function boot() {
   bind();
   render();
   reportCheckout.sync(state.sample);
   try {
-    await Promise.all([loadLibrary().then(loadAncestryModels), loadModels()]);
+    await Promise.all([libraryReady.then(loadAncestryModels), loadModels()]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
     if (!workbenchSection && !state.sample && !LS.get("gl2-seeded", false)) {
