@@ -126,8 +126,12 @@
     },
     {
       "id": "neolithic",
-      "zh": "新石器视角",
-      "en": "Neolithic perspective",
+      "zh": "新石器相关（跨时期）",
+      "en": "Neolithic-related (mixed periods)",
+      "context": {
+        "zh": "以新石器相关成分为主，同时使用其他时期的古样本、现代代理和模拟代理。",
+        "en": "This model focuses on Neolithic-related ancestry and also uses ancient samples from other periods, modern proxies, and simulated proxies."
+      },
       "references": [
         "west-africa",
         "east-african-related",
@@ -149,8 +153,12 @@
     },
     {
       "id": "paleolithic",
-      "zh": "旧石器视角",
-      "en": "Paleolithic perspective",
+      "zh": "深层祖源（跨时期）",
+      "en": "Deep ancestry (mixed periods)",
+      "context": {
+        "zh": "参考跨越多个时期，包括约 1.4 万年前的 Villabruna、约 2300 年前的瓦努阿图样本、现代 Yoruba 和 AASI 模拟代理。",
+        "en": "References span multiple periods and include the roughly 14,000-year-old Villabruna individual, a roughly 2,300-year-old Vanuatu sample, present-day Yoruba, and a simulated AASI proxy."
+      },
       "references": [
         "west-africa",
         "iberomaurusian",
@@ -294,11 +302,15 @@
       "sample": "Russia_Samara_EBA_Yamnaya_(n=29)"
     },
     "whg": {
-      "zh": "西欧狩猎采集者",
-      "en": "Western Hunter-Gatherer",
+      "zh": "西欧狩猎采集者（Villabruna）",
+      "en": "Western Hunter-Gatherer (Villabruna)",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Italy_Veneto_Mesolithic_Villabruna_(n=1)"
+      "sample": "Italy_Veneto_Mesolithic_Villabruna_(n=1)",
+      "context": {
+        "zh": "Villabruna 个体约距今 1.4 万年，属于旧石器时代晚期。样本编号保留坐标库的原始标签。",
+        "en": "The Villabruna individual dates to the Late Upper Paleolithic, about 14,000 years ago. The sample ID preserves the original library label."
+      }
     },
     "chg": {
       "zh": "高加索狩猎采集者",
@@ -336,11 +348,15 @@
       "sample": "Krasnoyarsk_EMBA_Samus_Tatarka_(n=4)"
     },
     "aasi": {
-      "zh": "古代南亚祖源代理（AASI）",
-      "en": "Ancient Ancestral South Indian proxy (AASI)",
+      "zh": "古代南亚祖源（AASI 模拟代理）",
+      "en": "Ancient Ancestral South Indian (simulated AASI proxy)",
       "kind": "simulated",
       "source": "ancient",
-      "sample": "AASI_South_Simulation_(n=1)"
+      "sample": "AASI_South_Simulation_(n=1)",
+      "context": {
+        "zh": "这组坐标模拟古代南亚祖源，没有实测古样本的测年。",
+        "en": "These coordinates simulate ancient South Asian ancestry and carry no measured archaeological date."
+      }
     },
     "bmac": {
       "zh": "巴克特里亚—马尔吉亚纳青铜时代",

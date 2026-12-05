@@ -346,6 +346,11 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .breakdown-toggle { display: flex; align-items: center; gap: 7px; min-height: 38px; color: var(--muted); font-size: 13px; }
 .breakdown-card .bar-row { grid-template-columns: minmax(0, 1.3fr) minmax(48px, 1fr) 58px; }
 .breakdown-card .bar-row .bl { white-space: normal; overflow-wrap: anywhere; }
+.breakdown-selected-model { margin: 6px 0 10px; color: var(--muted); }
+.breakdown-fit-comparison { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.breakdown-fit-comparison summary { cursor: pointer; }
+.breakdown-fit-comparison ul { margin: 6px 0 0; padding-inline-start: 18px; font-variant-numeric: tabular-nums; }
+.breakdown-fit-comparison strong { color: var(--text); }
 .breakdown-references { margin-top: 14px; font-size: 13px; color: var(--muted); }
 .breakdown-references summary { cursor: pointer; }
 .breakdown-references ul { margin: 10px 0 0; padding-left: 18px; }

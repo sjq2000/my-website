@@ -37,11 +37,12 @@ const I18N = {
       storage: "浏览器无法保存付款信息。若已扣款，请保留 Stripe 收据。"
     },
     breakdownTitle: "祖源成分拆解", breakdownSub: "选一套参考模型，比较当前样本的 G25 拟合比例。",
-    autoModel: "自动选择区域模型", modelResolved: "本次模型", showComponents: "显示全部成分",
-    modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "时期模型",
+    autoModel: "自动（区域模型中误差最小）", modelResolved: "本次模型", showComponents: "显示全部成分",
+    modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "跨时期模型",
     legacyModel: "23魔方原成分模型", residualUnits: "G25 距离 × 100",
-    autoModelMeaning: "自动模式先比较各模型的区域主参考，再用选中模型的完整成分拟合。",
-    breakdownMeaning: "比例取决于所选参考样本。拟合距离越小，表示参考混合越接近当前坐标。",
+    autoModelMeaning: "自动模式分别拟合四套区域模型的完整参考，选出误差最小的一套。",
+    compareRegionalFits: "查看四套区域模型的拟合距离", minimumRegionalFit: "区域模型中误差最小",
+    breakdownMeaning: "比例取决于所选参考样本。拟合距离越小，表示参考混合越接近当前坐标。模型名称只标记参考面板。",
     referenceKinds: { ancient: "古代参考", modern: "现代代理", simulated: "模拟代理" },
     noModelFit: "当前坐标无法用此模型进行拟合。",
 
@@ -114,11 +115,12 @@ const I18N = {
       storage: "The browser could not save your payment information. Keep your Stripe receipt if you were charged."
     },
     breakdownTitle: "Ancestral breakdown", breakdownSub: "Choose a reference model to fit the current sample’s G25 coordinates.",
-    autoModel: "Automatic regional model", modelResolved: "Selected model", showComponents: "Show all components",
-    modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Period models",
+    autoModel: "Auto (lowest regional fit distance)", modelResolved: "Selected model", showComponents: "Show all components",
+    modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Mixed-period models",
     legacyModel: "23Mofang legacy components", residualUnits: "G25 distance × 100",
-    autoModelMeaning: "Auto compares the primary regional references before fitting the complete selected model.",
-    breakdownMeaning: "Proportions depend on the selected references. A smaller fit distance means the reference mixture is closer to the target coordinates.",
+    autoModelMeaning: "Auto fits the complete reference panel for each of the four regional models and selects the lowest distance.",
+    compareRegionalFits: "View fit distances for all four regional models", minimumRegionalFit: "Lowest regional fit distance",
+    breakdownMeaning: "Proportions depend on the chosen references. A smaller fit distance means the mixture is closer to the target coordinates. Model names identify the reference panels.",
     referenceKinds: { ancient: "Ancient reference", modern: "Modern proxy", simulated: "Simulated proxy" },
     noModelFit: "This model could not fit the current coordinates.",
 
@@ -263,7 +265,7 @@ async function loadLibrary() {
 }
 
 async function loadAncestryModels() {
-  const data = await fetchJson(["assets/data/ancestry-models.json?v=2"]);
+  const data = await fetchJson(["assets/data/ancestry-models.json?v=3"]);
   const bySource = new Map(state.sources.map(source => [source.id, new Map(source.rows.map(row => [row[0], row]))]));
   const references = new Map(Object.entries(data.references).map(([id, ref]) => {
     const v = bySource.get(ref.source)?.get(ref.sample)?.slice(1, 26).map(Number);
@@ -278,6 +280,7 @@ async function loadAncestryModels() {
     id: model.id,
     zh: model.zh,
     en: model.en,
+    context: model.context,
     refs: model.references.map(resolve),
     anchors: model.anchors?.map(resolve)
   }));
@@ -332,19 +335,28 @@ function breakdown(sample) {
       refs: previous.items.map(([label, v]) => ({ zh: label, en: label, v }))
     };
   }
-  if (!model) {
-    let nearest = Infinity;
-    for (const regional of state.ancestryModels.filter(candidate => candidate.anchors)) {
-      const { residual } = fitBreakdown(sample, regional.anchors);
-      if (residual < nearest) {
-        nearest = residual;
-        model = regional;
+  let fit;
+  let regionalFits = [];
+  if (model) {
+    fit = { model, ...fitBreakdown(sample, model.refs) };
+  } else {
+    regionalFits = state.ancestryModels.filter(candidate => candidate.anchors)
+      .map(candidate => ({ model: candidate, ...fitBreakdown(sample, candidate.refs) }))
+      .filter(candidate => Number.isFinite(candidate.residual))
+      .sort((a, b) => a.residual - b.residual);
+    fit = regionalFits[0];
+    if (fit) {
+      // Shared references can give multiple panels the same residual to numerical precision.
+      const tied = regionalFits.filter(candidate => candidate.residual - fit.residual < 1e-9);
+      if (tied.length > 1) {
+        fit = tied.map(candidate => ({ candidate, anchorError: fitBreakdown(sample, candidate.model.anchors).residual }))
+          .sort((a, b) => a.anchorError - b.anchorError)[0].candidate;
       }
     }
   }
-  if (!model) return null;
-  const { weights, residual } = fitBreakdown(sample, model.refs);
-  if (!Number.isFinite(residual)) return null;
+  if (!fit || !Number.isFinite(fit.residual)) return null;
+  const { weights, residual } = fit;
+  model = fit.model;
   const components = new Map();
   model.refs.forEach((ref, index) => {
     const key = ref.component ?? index;
@@ -353,7 +365,7 @@ function breakdown(sample) {
     components.set(key, part);
   });
   const parts = [...components.values()].sort((a, b) => b.value - a.value);
-  return { model, parts, residual };
+  return { model, parts, residual, regionalFits: regionalFits.map(({ model, residual }) => ({ model, residual })) };
 }
 
 /* ---------------- persistence ---------------- */
@@ -704,6 +716,33 @@ function breakdownCard(preview) {
     return card;
   }
 
+  const meta = el("p", "note-line breakdown-selected-model");
+  meta.textContent = t.modelResolved + " · " + result.model[state.lang] +
+    (result.regionalFits.length ? " · " + t.minimumRegionalFit : "");
+  card.appendChild(meta);
+  if (!preview && result.model.context) {
+    const context = el("p", "note-line");
+    context.textContent = result.model.context[state.lang];
+    card.appendChild(context);
+  }
+  if (!preview && hasFullReport() && result.regionalFits.length) {
+    const comparison = el("details", "breakdown-fit-comparison");
+    const summary = el("summary", "", t.compareRegionalFits);
+    comparison.append(summary);
+    const scores = el("ul");
+    scores.setAttribute("aria-label", t.residualUnits);
+    for (const score of result.regionalFits) {
+      const row = el("li");
+      row.dataset.model = score.model.id;
+      const display = el(score.model.id === result.model.id ? "strong" : "span");
+      display.textContent = score.model[state.lang] + " · " + (score.residual * 100).toFixed(3);
+      row.append(display);
+      scores.append(row);
+    }
+    comparison.append(scores);
+    card.appendChild(comparison);
+  }
+
   const list = el("div", "bars");
   const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
   parts.forEach((part, index) => {
@@ -730,9 +769,6 @@ function breakdownCard(preview) {
   });
   card.appendChild(list);
 
-  const meta = el("p", "note-line");
-  meta.textContent = t.modelResolved + " · " + result.model[state.lang];
-  card.appendChild(meta);
   if (!preview && hasFullReport()) {
     const note = el("p", "note-line");
     note.textContent = state.breakdownModel === "auto" ? t.autoModelMeaning + " " + t.breakdownMeaning : t.breakdownMeaning;
@@ -749,6 +785,11 @@ function breakdownCard(preview) {
         const sampleName = el("span");
         sampleName.textContent = ref.sample;
         item.append(display, sampleName);
+        if (ref.context) {
+          const context = el("span");
+          context.textContent = ref.context[state.lang];
+          item.append(context);
+        }
         references.appendChild(item);
       }
       details.append(summary, references);
