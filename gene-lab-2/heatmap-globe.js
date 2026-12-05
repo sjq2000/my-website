@@ -170,7 +170,7 @@
     if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
   }
 
-  function create(canvas, overlay, geography, scores, displayNames) {
+  function create(canvas, overlay, geography, scores, displayNames, china) {
     const points = [...scores].filter(([code]) => geography.anchors?.[code]).map(([code, score]) => {
       const [lon, lat] = geography.anchors[code];
       return { code, lon, lat, location: vector(lon, lat), distance: score.distance };
@@ -184,6 +184,14 @@
     }
     const marks = overlay.getContext('2d');
     const byCode = new Map(points.map(point => [point.code, point]));
+    const provincePaths = china ? pathsFor(china.features) : [];
+    const mapScores = china ? new Map([...scores, ...china.scores]) : scores;
+    if (china) {
+      for (const [code, score] of china.scores) {
+        const [lon, lat] = china.anchors[code];
+        byCode.set(code, { code, lon, lat, location: vector(lon, lat), distance: score.distance });
+      }
+    }
     const vertexBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -205,9 +213,10 @@
       const atlas = makeCanvas(width, width / 2);
       const context = atlas.getContext('2d');
       context.scale(width / 360, width / 360);
-      drawLand(context, nextPaths, 0.17);
+      const atlasPaths = [...nextPaths, ...provincePaths];
+      drawLand(context, atlasPaths, 0.17);
       uploadTexture(gl, 0, landTexture, atlas, gl.LINEAR, true);
-      drawDistances(context, nextPaths, scores);
+      drawDistances(context, atlasPaths, mapScores);
       uploadTexture(gl, 1, distanceTexture, atlas, gl.NEAREST);
       atlas.width = atlas.height = 1;
       return nextPaths;
@@ -338,10 +347,11 @@
       magnification = Math.max(0.75, Math.min(5, magnification * factor));
     }
 
-    function focus(code) {
-      const location = geography.anchors[code];
+    function focus(code, minimumMagnification = 0) {
+      const location = china?.anchors[code] ?? geography.anchors[code];
       if (!location) return;
       [lon, lat] = location;
+      magnification = Math.max(magnification, minimumMagnification);
     }
 
     function fit() {
@@ -363,7 +373,6 @@
 
     function pick(x, y) {
       const marker = drawnMarkers.find(point => Math.hypot(point.x - x, point.y - y) < 9);
-      if (marker) return marker.code;
       if (!basis) return null;
       const rect = canvas.getBoundingClientRect();
       const px = (x / rect.width - 0.5) * canvas.width / radius;
@@ -374,7 +383,8 @@
       const surface = basis[0].map((value, i) => value * px + basis[1][i] * py + basis[2][i] * pz);
       const mapX = 180 + Math.atan2(surface[0], surface[2]) / radians;
       const mapY = 90 - Math.asin(Math.max(-1, Math.min(1, surface[1]))) / radians;
-      return paths.find(({ code, path }) => code && hitContext.isPointInPath(path, mapX, mapY, 'evenodd'))?.code;
+      const contains = ({ code, path }) => code && hitContext.isPointInPath(path, mapX, mapY, 'evenodd');
+      return provincePaths.find(contains)?.code ?? marker?.code ?? paths.find(contains)?.code;
     }
 
     return {
