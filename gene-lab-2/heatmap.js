@@ -3,6 +3,7 @@
 
   let geographyRequest;
   let referenceRequest;
+  let chinaProvinceRequest;
   let releaseGlobe;
   const selectedRegions = new WeakMap();
   const width = 1200;
@@ -73,6 +74,35 @@
     return new Map(scores.sort((a, b) => a[1].distance - b[1].distance));
   }
 
+  function loadChinaProvinceReferences() {
+    chinaProvinceRequest ??= loadJson('assets/data/heatmap-china-province-references.json?v=1').catch(error => {
+      chinaProvinceRequest = null;
+      throw error;
+    });
+    return chinaProvinceRequest;
+  }
+
+  function scoreChinaProvinces(sample, library, data) {
+    const populations = new Map(library.filter(row => row.src.startsWith('modern')).map(row => [row.name, row.v]));
+    const scores = [];
+    for (const [code, province] of Object.entries(data.provinces)) {
+      const representedPopulation = province.groups.reduce((sum, group) => sum + group.population, 0);
+      const groups = province.groups.map(group => {
+        const samples = group.samples.map(name => ({ vector: populations.get(name), size: Number(name.match(/\(n=(\d+)\)$/)?.[1]) }));
+        if (!samples.length || samples.some(ref => !ref.vector || !(ref.size > 0))) return null;
+        const size = samples.reduce((sum, ref) => sum + ref.size, 0);
+        const vector = sample.v.map((_, dimension) => samples.reduce((sum, ref) =>
+          sum + ref.vector[dimension] * ref.size, 0) / size);
+        return { ...group, vector, weight: group.population / representedPopulation, share: group.population / province.population };
+      });
+      if (!groups.length || groups.some(group => !group)) continue;
+      const vector = sample.v.map((_, dimension) => groups.reduce((sum, group) => sum + group.vector[dimension] * group.weight, 0));
+      const distance = Math.hypot(...vector.map((value, dimension) => value - sample.v[dimension])) * 100;
+      if (Number.isFinite(distance)) scores.push([code, { distance, groups }]);
+    }
+    return new Map(scores.sort((a, b) => a[1].distance - b[1].distance));
+  }
+
   function project(longitude, latitude) {
     const x = padding + (longitude + 180) / 360 * (width - padding * 2);
     const y = padding + (85 - latitude) / 143 * (height - padding * 2);
@@ -117,9 +147,33 @@
       for (const reference of score.references) list.appendChild(make('li', '', reference));
       references.appendChild(list);
       detail.appendChild(references);
-    } else if (score) {
+    } else if (score?.name) {
       detail.appendChild(make('span', '', labels.heatmapNearest + ' ' + score.name + ' · ' + labels.heatmapReferenceCount + ' ' + score.count));
     }
+  }
+
+  function showChinaProvince(detail, name, score, language, labels) {
+    showRegion(detail, name, score, labels);
+    if (!score) return;
+    const references = make('details', 'heatmap-reference-list');
+    const count = score.groups.reduce((sum, group) => sum + group.samples.length, 0);
+    references.appendChild(make('summary', '', labels.heatmapCountryReferences + ' (' + count + ')'));
+    const list = make('ul');
+    for (const group of score.groups) {
+      const label = group[language];
+      const weight = (group.weight * 100).toFixed(1);
+      const share = (group.share * 100).toFixed(1);
+      const source = group.scope === 'neighbor' ? labels.heatmapChinaExternalProvince
+        : group.scope === 'unlocated' ? labels.heatmapChinaUnlocated : '';
+      detail.appendChild(make('span', 'heatmap-province-weight', labels.heatmapChinaWeight(label, weight, share) + (source ? ' · ' + source : '')));
+      const row = make('li', '', label);
+      const samples = make('ul');
+      for (const name of group.samples) samples.appendChild(make('li', '', name));
+      row.append(samples);
+      list.append(row);
+    }
+    references.append(list);
+    detail.append(references);
   }
 
   function regionControls(ranked, scores, regions, names, language, labels, onSelect) {
@@ -148,9 +202,9 @@
     return { element, inspect };
   }
 
-  function attribution(text, url = countrySource) {
+  function attribution(text, url = countrySource, title = 'Natural Earth') {
     const note = make('p', 'note-line', text);
-    const source = make('a', 'heatmap-attribution', 'Natural Earth');
+    const source = make('a', 'heatmap-attribution', title);
     source.href = url;
     source.target = '_blank';
     source.rel = 'noopener';
@@ -217,7 +271,8 @@
       make('span', '', '0 · ' + labels.heatmapNearLabel),
       make('span', '', limit + '+ · ' + labels.heatmapFarLabel)
     );
-    legend.append(gradient, scale, make('span', 'heatmap-no-data', missing));
+    legend.append(gradient, scale);
+    if (missing) legend.appendChild(make('span', 'heatmap-no-data', missing));
     return legend;
   }
 
@@ -245,11 +300,11 @@
     }
   }
 
-  function mountProvinces(body, data, ranked, language, limit, labels) {
+  function mountProvinces(body, data, scores, language, limit, labels, chinaReferences) {
     const areas = data.features.map(([code, english, chinese, polygons]) => ({
       code, name: language === 'zh' ? chinese : english, polygons
     }));
-    const scores = scoreRegions(ranked, name => data.lookup[name]);
+    const method = chinaReferences ? labels.heatmapChinaMethod(chinaReferences.minSecondShare) : labels.heatmapProvinceMethod;
     const bounds = [Infinity, Infinity, -Infinity, -Infinity];
     for (const { polygons } of areas) {
       for (const polygon of polygons) {
@@ -268,7 +323,7 @@
     canvas.width = 900 * resolution;
     canvas.height = 590 * resolution;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', labels.heatmapProvinceMethod);
+    canvas.setAttribute('aria-label', method);
     const context = canvas.getContext('2d');
     const [west, south, east, north] = bounds;
     const latitudeFactor = Math.cos((north + south) * Math.PI / 360);
@@ -281,7 +336,7 @@
     ]);
     const titleByCode = new Map(areas.map(({ code, name }) => [code, name]));
     const selector = make('label', 'heatmap-region');
-    selector.appendChild(make('span', '', labels.heatmapProvincePick));
+    selector.appendChild(make('span', '', chinaReferences ? labels.heatmapChinaProvincePick : labels.heatmapProvincePick));
     const select = make('select');
     select.id = 'heatmapProvince';
     for (const { code, name } of areas.sort((a, b) => a.name.localeCompare(b.name, language))) {
@@ -296,7 +351,8 @@
     function inspect(code) {
       if (!code) return;
       select.value = code;
-      showRegion(detail, titleByCode.get(code), scores.get(code), labels);
+      if (chinaReferences) showChinaProvince(detail, titleByCode.get(code), scores.get(code), language, labels);
+      else showRegion(detail, titleByCode.get(code), scores.get(code), labels);
       context.fillStyle = '#0c1928';
       context.fillRect(0, 0, canvas.width, canvas.height);
       paintAreas(context, paths, scores, code, limit, resolution);
@@ -309,11 +365,14 @@
     exportButton.onclick = () => exportMap(canvas, limit, labels);
     const tools = make('div', 'heatmap-tools');
     tools.appendChild(exportButton);
-    body.replaceChildren(canvas, tools, mapLegend(limit, labels), controls, attribution(labels.heatmapProvinceMethod, provinceSource));
+    const note = chinaReferences ? attribution(method, chinaReferences.source, labels.heatmapChinaCensus) : attribution(method, provinceSource);
+    const missing = chinaReferences && scores.size === areas.length ? '' : labels.heatmapNoData;
+    body.replaceChildren(canvas, tools, mapLegend(limit, labels, missing), controls, note);
+    if (chinaReferences) body.appendChild(attribution(labels.heatmapChinaBoundarySource, provinceSource));
     inspect(scores.keys().next().value ?? areas[0]?.code);
   }
 
-  function provinceDrilldown(host, world, geography, ranked, names, language, labels) {
+  function provinceDrilldown(host, world, geography, ranked, names, language, labels, sampleData) {
     const panel = make('section', 'heatmap-province');
     panel.hidden = true;
     const heading = make('h3');
@@ -328,40 +387,53 @@
     const tools = make('div', 'heatmap-drilldown');
     const open = make('button', 'btn ghost', labels.heatmapOpenProvinces);
     open.type = 'button';
+    const china = make('button', 'btn ghost', labels.heatmapOpenChina);
+    china.type = 'button';
     const status = make('span');
-    tools.append(open, status);
+    tools.append(open, china, status);
 
     let requestId = 0;
+    let opener = open;
     back.onclick = () => {
       requestId++;
       panel.hidden = true;
       world.hidden = false;
-      open.focus({ preventScroll: true });
+      opener.focus({ preventScroll: true });
     };
+
+    async function openProvinceMap(country, limit, button) {
+      const request = ++requestId;
+      opener = button;
+      world.hidden = true;
+      panel.hidden = false;
+      heading.textContent = names.of(country);
+      body.replaceChildren(make('p', 'empty', labels.heatmapProvinceLoading));
+      back.focus({ preventScroll: true });
+      header.scrollIntoView({ block: 'nearest' });
+      try {
+        const [data, chinaReferences] = await Promise.all([
+          loadProvinces(country), country === 'CN' ? loadChinaProvinceReferences() : null
+        ]);
+        if (panel.isConnected && !panel.hidden && requestId === request) {
+          const scores = chinaReferences ? scoreChinaProvinces(sampleData.sample, sampleData.library, chinaReferences)
+            : scoreRegions(ranked, name => data.lookup[name]);
+          mountProvinces(body, data, scores, language, limit(), labels, chinaReferences);
+        }
+      } catch {
+        if (panel.isConnected && !panel.hidden && requestId === request) {
+          body.replaceChildren(make('p', 'empty', labels.heatmapError));
+        }
+      }
+    }
 
     function choose(country, limit) {
       const available = Boolean(geography.provinceCoverage?.[country]);
       open.hidden = !available;
+      open.textContent = country === 'CN' ? labels.heatmapOpenChina : labels.heatmapOpenProvinces;
+      china.hidden = country === 'CN' || !geography.provinceCoverage?.CN;
       status.textContent = country && !available ? labels.heatmapNoProvinces : '';
-      open.onclick = async () => {
-        const request = ++requestId;
-        world.hidden = true;
-        panel.hidden = false;
-        heading.textContent = names.of(country);
-        body.replaceChildren(make('p', 'empty', labels.heatmapProvinceLoading));
-        back.focus({ preventScroll: true });
-        header.scrollIntoView({ block: 'nearest' });
-        try {
-          const data = await loadProvinces(country);
-          if (panel.isConnected && !panel.hidden && requestId === request) {
-            mountProvinces(body, data, ranked, language, limit(), labels);
-          }
-        } catch {
-          if (panel.isConnected && !panel.hidden && requestId === request) {
-            body.replaceChildren(make('p', 'empty', labels.heatmapError));
-          }
-        }
-      };
+      open.onclick = () => openProvinceMap(country, limit, open);
+      china.onclick = () => openProvinceMap('CN', limit, china);
     }
 
     return { element: tools, choose };
@@ -552,7 +624,7 @@
     return true;
   }
 
-  function mount(host, geography, scores, ranked, language, labels, settings, tryGlobe = true) {
+  function mount(host, geography, scores, ranked, language, labels, settings, sampleData, tryGlobe = true) {
     const { locked, preview, openFull } = settings;
     host.replaceChildren();
     if (!locked && !scores.size) {
@@ -568,9 +640,9 @@
       world.setAttribute('aria-hidden', 'true');
       host.appendChild(make('p', 'heatmap-lock-label', labels.heatmapLocked));
     }
-    const drilldown = preview || locked ? null : provinceDrilldown(host, world, geography, ranked, names, language, labels);
+    const drilldown = preview || locked ? null : provinceDrilldown(host, world, geography, ranked, names, language, labels, sampleData);
     if (tryGlobe && mountGlobe(world, geography, scores, ranked, language, names, labels, drilldown, settings,
-      () => mount(host, geography, scores, ranked, language, labels, settings, false))) return;
+      () => mount(host, geography, scores, ranked, language, labels, settings, sampleData, false))) return;
     const things = regionPaths(geography.features);
     const canvas = make('canvas', 'heatmap-canvas');
     canvas.width = width;
@@ -633,7 +705,7 @@
     load(settings.locked).then(([geography, data]) => {
       if (!host.isConnected) return;
       const scores = settings.locked ? new Map() : scoreCountries(sample, library, data);
-      mount(host, geography, scores, ranked, language, labels, settings);
+      mount(host, geography, scores, ranked, language, labels, settings, { sample, library });
     }).catch(() => {
       if (host.isConnected) host.replaceChildren(make('p', 'empty', labels.heatmapError));
     });

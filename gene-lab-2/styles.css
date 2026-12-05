@@ -385,13 +385,14 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
   .heatmap-tool-group { gap: 5px; }
 }
 
-.heatmap-drilldown { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.heatmap-drilldown { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 13px; }
 .heatmap-drilldown span:empty { display: none; }
 .heatmap-province-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .heatmap-province-head h3 { line-height: 1.2; }
 .heatmap-province-canvas { cursor: pointer; max-width: 808px; margin-inline: auto; }
 .heatmap-reference-list summary { cursor: pointer; color: var(--accent); }
 .heatmap-reference-list ul { margin: 5px 0 0; padding-inline-start: 18px; }
+.heatmap-province-weight { color: var(--text); font-variant-numeric: tabular-nums; }
 .heatmap-globe-stage.heatmap-globe-preview { height: clamp(225px, 43vw, 345px); }
 .heatmap-globe-preview .heatmap-globe { cursor: default; touch-action: auto; }
 @media (max-width: 550px) {
