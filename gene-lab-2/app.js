@@ -3,7 +3,7 @@
 
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 
 const I18N = {
@@ -75,11 +75,12 @@ const I18N = {
     estNameMofang: "23魔方估算", estNameWegene: "微基因估算",
     load: "载入", clear: "清空", save: "保存", delete: "删除",
     savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
+    sampleSaved: "已保存到「已保存样本」", saveSampleError: "浏览器无法保存样本。", deleteSampleError: "浏览器无法删除已保存的样本。",
     fit: "拟合距离", residual: "残差",
     srcOwn: "上传自己的 G25 坐标", srcOwnHint: "已有 25 维坐标？直接粘贴或选文件",
     srcEst: "祖源估算", srcEstHint: "为每位祖先选择一个来源人群",
     accuracy: "精确度", pickPop: "选人群", empty2: "未选择",
-    parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
+    singleAncestor: "1 位祖先", ancestorOrigin: "祖先来源", parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
     estimate: "生成估算坐标", clearAll: "全部清空",
     ancestorProgress: (filled, total) => `已选 ${filled} / ${total} 位祖先`, fileLoad: "选择文件",
     estName: "祖源估算"
@@ -152,13 +153,14 @@ const I18N = {
     estNameMofang: "23Mofang estimate", estNameWegene: "WeGene estimate",
     load: "Load", clear: "Clear", save: "Save", delete: "Delete",
     savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
+    sampleSaved: "Added to saved coordinates", saveSampleError: "The browser could not save this sample.", deleteSampleError: "The browser could not delete the saved sample.",
     fit: "Fit distance", residual: "Residual",
     srcOwn: "Upload your own G25 coordinates", srcOwnHint: "Already have 25 values? Paste or pick a file",
     srcEst: "Ancestry estimate", srcEstHint: "Choose one reference population for each ancestor",
     accuracy: "Accuracy", pickPop: "Pick", empty2: "none",
-    parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
+    singleAncestor: "1 ancestor", ancestorOrigin: "Ancestor origin", parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
     estimate: "Generate estimate", clearAll: "Clear all",
-    ancestorProgress: (filled, total) => `${filled} of ${total} ancestors selected`, fileLoad: "Choose file",
+    ancestorProgress: (filled, total) => `${filled} of ${total} ${total === 1 ? "ancestor" : "ancestors"} selected`, fileLoad: "Choose file",
     estName: "Ancestry estimate"
   }
 };
@@ -166,7 +168,7 @@ const I18N = {
 const T = () => I18N[state.lang];
 
 const workbenchSections = new Set(["fit", "fit-active", "distance-active", "convert", "pgs"]);
-const reportHashViews = new Set(["breakdown", "heatmap", "upload"]);
+const reportHashViews = new Set(["breakdown", "heatmap", "upload", "saved"]);
 function sectionFromHash() {
   const section = location.hash.match(/^#workbench-(.+)$/)?.[1];
   return workbenchSections.has(section) ? section : "";
@@ -182,6 +184,7 @@ let workbenchSection = sectionFromHash();
 let workbenchFrame;
 
 const developerSessionKey = "gl2-developer-mode";
+const savedSamplesKey = "gl2-saved";
 const developerCodeHash = "78e370b587b145920213731b7c7c725e512b3b6577c51c800218a7c764c532ae";
 const demoPrefix = "Han_Beijing_(Northern_China_Profile)";
 const freeMatchLimit = 5;
@@ -207,8 +210,8 @@ const state = {
   view: reportViewFromHash() || LS.get("gl2-view", "dashboard"),
   sample: readActiveSample(),
   preparingPurchase: false,
-  saved: LS.get("gl2-saved", []),
   estSize: LS.get("gl2-est-size", 4),
+  estimateName: "",
   lib: [],
   sources: [],
   models: null,
@@ -355,10 +358,21 @@ function persist() {
   LS.set("gl2-lang", state.lang);
   LS.set("gl2-theme", state.theme);
   LS.set("gl2-view", state.view);
-  LS.set("gl2-saved", state.saved);
   LS.set("gl2-est-size", state.estSize);
   LS.set("gl2-breakdown-model", state.breakdownModel);
   LS.set("gl2-all-components", state.showAllComponents);
+}
+
+function savedSamples() {
+  const records = LS.get(savedSamplesKey, []);
+  return Array.isArray(records) ? records.filter(record =>
+    typeof record?.name === "string" && Array.isArray(record.v) && record.v.length === 25 && record.v.every(Number.isFinite)
+  ) : [];
+}
+
+function saveSample(sample) {
+  const records = [{ name: sample.name, v: sample.v, ts: Date.now() }, ...savedSamples()].slice(0, 30);
+  toast(LS.set(savedSamplesKey, records) ? T().sampleSaved : T().saveSampleError);
 }
 
 /* ---------------- ui helpers ---------------- */
@@ -870,6 +884,15 @@ function viewHeatmap() {
   return wrap;
 }
 
+function ancestryEstimate() {
+  const chosen = state.estSlots;
+  if (!chosen?.length || !chosen.every(Boolean)) return null;
+  const v = new Array(25).fill(0);
+  for (const sample of chosen) for (let d = 0; d < 25; d++) v[d] += sample.v[d] / chosen.length;
+  const name = state.estimateName.trim() || T().estName + " (" + chosen.length + ")";
+  return { name, v, src: "estimate" };
+}
+
 function viewUpload() {
   const t = T();
   const wrap = el("div");
@@ -918,9 +941,7 @@ function viewUpload() {
   bSave.onclick = () => {
     const parsed = ta.value.trim() ? parseG25(ta.value.trim()) : null;
     if (!parsed) { toast(t.notEnough); return; }
-    state.saved.unshift({ name: parsed.name, v: parsed.v, ts: Date.now() });
-    state.saved = state.saved.slice(0, 30);
-    persist(); toast("saved"); render();
+    saveSample(parsed);
   };
   const browse = el("button", "btn ghost", t.browseLibrary);
   browse.onclick = openPicker;
@@ -937,7 +958,7 @@ function viewUpload() {
   const accRow = el("div", "field");
   accRow.innerHTML = "<label>" + t.accuracy + "</label>";
   const accSel = document.createElement("select");
-  [[2, t.parents2], [4, t.gp4], [8, t.gg8]].forEach(([n, label]) => {
+  [[1, t.singleAncestor], [2, t.parents2], [4, t.gp4], [8, t.gg8]].forEach(([n, label]) => {
     const o = document.createElement("option");
     o.value = String(n); o.textContent = label;
     if (n === state.estSize) o.selected = true;
@@ -970,21 +991,41 @@ function viewUpload() {
   const progress = el("p", "note-line", t.ancestorProgress(chosenCount, state.estSize));
   progress.id = "ancestorProgress";
   c2.appendChild(progress);
+  const sampleName = el("input");
+  sampleName.type = "text";
+  sampleName.id = "estimateSampleName";
+  sampleName.placeholder = t.sampleNamePh;
+  sampleName.value = state.estimateName;
+  sampleName.oninput = () => { state.estimateName = sampleName.value; };
+  const nameField = el("div", "field");
+  const nameLabel = el("label", "", t.sampleName);
+  nameLabel.htmlFor = sampleName.id;
+  nameField.append(nameLabel, sampleName);
+  c2.appendChild(nameField);
   const bar2 = el("div", "row-actions");
   const bEst = el("button", "btn primary", t.estimate);
   bEst.id = "generateAncestryEstimate";
   bEst.disabled = chosenCount !== state.estSize;
   bEst.setAttribute("aria-describedby", progress.id);
   bEst.onclick = () => {
-    const chosen = state.estSlots;
-    if (!chosen.every(Boolean)) return;
-    const v = new Array(25).fill(0);
-    for (const s of chosen) for (let d = 0; d < 25; d++) v[d] += s.v[d] / chosen.length;
-    loadSample({ name: t.estName + " (" + chosen.length + ")", v, src: "estimate" });
+    const sample = ancestryEstimate();
+    if (sample) loadSample(sample);
+  };
+  const bSaveEstimate = el("button", "btn", t.save);
+  bSaveEstimate.id = "saveAncestryEstimate";
+  bSaveEstimate.disabled = bEst.disabled;
+  bSaveEstimate.setAttribute("aria-describedby", progress.id);
+  bSaveEstimate.onclick = () => {
+    const sample = ancestryEstimate();
+    if (sample) saveSample(sample);
   };
   const bClear = el("button", "btn ghost", t.clearAll);
-  bClear.onclick = () => { state.estSlots = new Array(state.estSize).fill(null); persist(); render(); };
-  bar2.append(bEst, bClear);
+  bClear.onclick = () => {
+    state.estSlots = new Array(state.estSize).fill(null);
+    state.estimateName = "";
+    render();
+  };
+  bar2.append(bEst, bSaveEstimate, bClear);
   c2.appendChild(bar2);
   wrap.appendChild(c2);
 
@@ -992,6 +1033,7 @@ function viewUpload() {
 }
 
 function slotLabel(i, size) {
+  if (size === 1) return T().ancestorOrigin;
   const zh = state.lang === "zh";
   if (size === 2) return zh ? (i === 0 ? "父系来源" : "母系来源") : (i === 0 ? "Father" : "Mother");
   if (size === 4) {
@@ -1006,18 +1048,19 @@ function slotLabel(i, size) {
 
 function viewSaved() {
   const t = T();
+  const samples = savedSamples();
   const wrap = el("div");
   const head = el("div", "page-head");
   head.innerHTML = "<h1>" + t.saved + "</h1>";
   wrap.appendChild(head);
   const card = el("div", "card");
-  if (!state.saved.length) {
+  if (!samples.length) {
     card.appendChild(el("div", "empty", t.savedEmpty));
   } else {
     const table = el("table", "rows");
-    table.innerHTML = '<thead><tr><th>' + t.sample + '</th><th class="num">dim</th><th></th></tr></thead>';
+    table.innerHTML = '<thead><tr><th>' + t.sample + '</th><th class="num">' + t.sampleDim + '</th><th></th></tr></thead>';
     const tb = el("tbody");
-    state.saved.forEach((s, i) => {
+    samples.forEach(s => {
       const tr = el("tr");
       tr.innerHTML = '<td></td><td class="num"></td><td></td>';
       tr.cells[0].textContent = s.name;
@@ -1026,7 +1069,15 @@ function viewSaved() {
       const bUse = el("button", "btn ghost small", t.load);
       bUse.onclick = () => loadSample({ name: s.name, v: s.v, src: "saved" });
       const bDel = el("button", "btn ghost small", t.delete);
-      bDel.onclick = () => { state.saved.splice(i, 1); persist(); render(); };
+      bDel.onclick = () => {
+        const latest = savedSamples();
+        const index = latest.findIndex(record => record.ts === s.ts && record.name === s.name && record.v.every((v, dim) => v === s.v[dim]));
+        if (index !== -1) {
+          latest.splice(index, 1);
+          if (!LS.set(savedSamplesKey, latest)) { toast(t.deleteSampleError); return; }
+        }
+        render();
+      };
       td.append(bUse, bDel);
       tb.appendChild(tr);
     });
@@ -1250,6 +1301,9 @@ function bind() {
     reportCheckout.sync(state.sample);
   });
   $("#sampleChip").onclick = openPicker;
+  window.addEventListener("storage", event => {
+    if (!workbenchSection && state.view === "saved" && (event.key === savedSamplesKey || event.key === null)) render();
+  });
   $("#modalClose").onclick = closeModal;
   $("#modalMask").addEventListener("click", (e) => { if (e.target.id === "modalMask") closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
