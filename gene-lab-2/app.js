@@ -24,10 +24,9 @@ const I18N = {
     reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
     reportBuy: "解锁完整报告 · ¥29", reportPaid: "已解锁", reportRetry: "重新验证付款",
     reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
-    reportStart: "开始报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
+    reportStart: "获取报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
     reportComplete: "完整祖源报告", reportPrice: "¥29", reportOneTime: "一次性付款",
-    reportPurchase: "购买完整报告", reportFullMatches: "完整人群匹配",
-    reportPrepare: "先载入你的 G25 坐标，或按祖先来源生成估算。查看预览后，就能购买这份完整报告。",
+    reportPurchase: "购买完整报告", reportContents: "报告内容", reportFullMatches: "完整人群匹配",
     reportPayStatus: {
       opening: "正在打开 Stripe…", checking: "正在验证付款…", paid: "已解锁当前样本的完整报告。",
       pending: "Stripe 仍在确认付款。请稍后重新验证。",
@@ -86,7 +85,7 @@ const I18N = {
     srcEst: "祖源估算", srcEstHint: "按本人或祖先的来源人群估算",
     accuracy: "精确度", pickPop: "选人群", empty2: "未选择",
     selfEstimate: "本人", selfReference: "参考人群", parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
-    estimate: "生成估算坐标", clearAll: "全部清空",
+    clearAll: "全部清空",
     ancestorProgress: (filled, total) => `已选 ${filled} / ${total} ${total === 1 ? "个参考人群" : "位祖先"}`, fileLoad: "选择文件",
     estName: "祖源估算"
   },
@@ -107,10 +106,9 @@ const I18N = {
     reportOffer: "Pay once to unlock the full matches, ancestry breakdown and heatmap for this sample.",
     reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again",
     reportIntro: "Use G25 coordinates or family origins to see which reference populations are closest to you. Preview your results for free.",
-    reportStart: "Start your report", reportExample: "View a sample report", reportDemoLabel: "Sample report",
+    reportStart: "Get your report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report",
     reportComplete: "Full ancestry report", reportPrice: "US$9", reportOneTime: "One-time payment",
-    reportPurchase: "Buy full report", reportFullMatches: "Full population matches",
-    reportPrepare: "Load your G25 coordinates or create an estimate from family origins. You can buy the full report after viewing your preview.",
+    reportPurchase: "Buy full report", reportContents: "What’s in the report", reportFullMatches: "Full population matches",
     reportPayStatus: {
       opening: "Opening Stripe…", checking: "Verifying payment…", paid: "The full report for this sample is unlocked.",
       pending: "Stripe is still confirming your payment. Check again shortly.",
@@ -169,7 +167,7 @@ const I18N = {
     srcEst: "Ancestry estimate", srcEstHint: "Estimate from your own or your ancestors’ origins",
     accuracy: "Accuracy", pickPop: "Pick", empty2: "none",
     selfEstimate: "Myself", selfReference: "Reference population", parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
-    estimate: "Generate estimate", clearAll: "Clear all",
+    clearAll: "Clear all",
     ancestorProgress: (filled, total) => `${filled} of ${total} ${total === 1 ? "reference population" : "ancestors"} selected`, fileLoad: "Choose file",
     estName: "Ancestry estimate"
   }
@@ -178,7 +176,7 @@ const I18N = {
 const T = () => I18N[state.lang];
 
 const workbenchSections = new Set(["fit", "fit-active", "distance-active", "convert", "pgs"]);
-const reportHashViews = new Set(["breakdown", "heatmap", "upload", "saved"]);
+const reportHashViews = new Set(["start", "matches", "breakdown", "heatmap", "upload", "saved"]);
 function sectionFromHash() {
   const section = location.hash.match(/^#workbench-(.+)$/)?.[1];
   return workbenchSections.has(section) ? section : "";
@@ -192,6 +190,7 @@ function reportViewFromHash() {
 
 let workbenchSection = sectionFromHash();
 let workbenchFrame;
+const returningFromCheckout = new URLSearchParams(location.search).has("session_id");
 
 const developerSessionKey = "gl2-developer-mode";
 const savedSamplesKey = "gl2-saved";
@@ -217,9 +216,9 @@ const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
   developerMode: developerModeFromSession(),
-  view: reportViewFromHash() || LS.get("gl2-view", "dashboard"),
+  view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : "start"),
   sample: readActiveSample(),
-  preparingPurchase: false,
+  coordinateDraft: "",
   estSize: LS.get("gl2-est-size", 4),
   estimateName: "",
   lib: [],
@@ -486,10 +485,11 @@ function renderHeader() {
   const orderStatus = checkout.status;
   const payButton = $("#payReport");
   const payStatus = $("#reportPaymentStatus");
-  const showPayment = canBuyCurrentReport() && !hasFullReport();
+  const viewingReport = workbenchSection || !["start", "upload", "saved"].includes(state.view);
+  const showPayment = viewingReport && canBuyCurrentReport() && !hasFullReport();
   payButton.hidden = !showPayment || (!workbenchSection && state.view === "dashboard");
   payButton.disabled = purchaseBusy(checkout);
-  payButton.textContent = needsPaymentRetry(orderStatus) ? t.reportRetry : t.reportBuy;
+  payButton.textContent = payButton.hidden ? "" : needsPaymentRetry(orderStatus) ? t.reportRetry : t.reportBuy;
   payStatus.textContent = showPayment ? t.reportPayStatus[orderStatus] || (!checkout.ready ? t.reportUnavailable : "") : "";
   payStatus.hidden = !payStatus.textContent;
   document.querySelectorAll("[data-lab-lang]").forEach(button => {
@@ -560,25 +560,24 @@ function workbenchLink(label, section, className) {
   return link;
 }
 
+function reportViewHash(view) {
+  return view === "dashboard" ? "#overview" : "#" + view;
+}
+
 function showReport(view) {
   if (workbenchSection) {
     history.pushState(null, "", "#overview");
     window.scrollTo(0, 0);
   }
   workbenchSection = "";
-  if (reportHashViews.has(view) && location.hash !== "#" + view) {
-    history.replaceState(null, "", "#" + view);
-  } else if (!reportHashViews.has(view) && reportHashViews.has(reportViewFromHash())) {
-    history.replaceState(null, "", "#overview");
-  }
+  const hash = reportViewHash(view);
+  if (location.hash !== hash) history.replaceState(null, "", hash);
   state.view = view;
-  if (view !== "upload") state.preparingPurchase = false;
   persist();
   render();
 }
 
-function startReport(preparingPurchase = false) {
-  state.preparingPurchase = preparingPurchase;
+function startReport() {
   showReport("upload");
   window.scrollTo(0, 0);
   $("#reportUploadTitle").focus({ preventScroll: true });
@@ -586,7 +585,6 @@ function startReport(preparingPurchase = false) {
 
 function purchaseReport() {
   if (canBuyCurrentReport()) reportCheckout.start(state.sample, state.lang);
-  else startReport(true);
 }
 
 function syncWorkbench(openSection = false) {
@@ -801,21 +799,24 @@ function heatmapCard(preview = false) {
 }
 
 /* ---------------- views ---------------- */
-function viewDashboard() {
+function viewDashboard(startPage = false) {
   const t = T();
   const wrap = el("div");
   const hero = el("header", "report-hero");
   const intro = el("div", "report-hero-intro");
   const title = el("h1");
+  title.tabIndex = -1;
   const accent = el("span");
   accent.textContent = t.labAccent;
   title.append(t.labName, accent);
   const actions = el("div", "report-actions");
-  const start = el("button", "btn primary", t.reportStart);
+  const reportReady = !startPage && canBuyCurrentReport();
+  const unlocked = hasFullReport();
+  const start = el("button", "btn primary", reportReady ? t.reportNew : t.reportStart);
   start.type = "button";
-  start.onclick = () => startReport();
+  start.onclick = startReport;
   actions.append(start);
-  if (!state.sample) {
+  if (startPage || !state.sample) {
     const example = el("button", "btn ghost", t.reportExample);
     example.type = "button";
     example.disabled = !state.lib.length;
@@ -825,8 +826,8 @@ function viewDashboard() {
   intro.append(title, el("p", "", t.reportIntro), actions);
 
   const offer = el("div", "report-offer");
-  offer.append(el("h2", "", t.reportComplete));
-  if (!hasFullReport()) {
+  offer.append(el("h2", "", reportReady ? t.reportComplete : t.reportContents));
+  if (reportReady && !unlocked) {
     const price = el("p", "report-price");
     price.append(el("strong", "", t.reportPrice), el("span", "", t.reportOneTime));
     offer.append(price);
@@ -834,20 +835,20 @@ function viewDashboard() {
   const contents = el("ul", "report-offer-contents");
   contents.append(...[t.reportFullMatches, t.breakdownTitle, t.heatmapTitle].map(label => el("li", "", label)));
   offer.append(contents);
-  if (hasFullReport()) {
+  if (reportReady && unlocked) {
     offer.append(el("p", "report-offer-unlocked", t.reportPaid));
-  } else {
+  } else if (reportReady) {
     const checkout = reportCheckout.status;
-    const buy = el("button", "btn", canBuyCurrentReport() && needsPaymentRetry(checkout.status) ? t.reportRetry : t.reportPurchase);
+    const buy = el("button", "btn", needsPaymentRetry(checkout.status) ? t.reportRetry : t.reportPurchase);
     buy.id = "dashboardPayReport";
     buy.type = "button";
-    buy.disabled = canBuyCurrentReport() && purchaseBusy(checkout);
+    buy.disabled = purchaseBusy(checkout);
     buy.onclick = purchaseReport;
     offer.append(buy);
   }
   hero.append(intro, offer);
   wrap.append(hero);
-  if (!state.sample) return wrap;
+  if (startPage || !state.sample) return wrap;
 
   const tools = el("div", "report-sample-tools");
   if (state.sample.src === "demo") tools.append(el("span", "report-demo-label", t.reportDemoLabel));
@@ -911,12 +912,6 @@ function viewUpload() {
   heading.id = "reportUploadTitle";
   heading.tabIndex = -1;
   head.append(heading);
-  if (state.preparingPurchase) {
-    const hint = el("p", "", t.reportPrepare);
-    hint.id = "reportPrepareHint";
-    heading.setAttribute("aria-describedby", hint.id);
-    head.append(hint);
-  }
   wrap.appendChild(head);
 
   /* --- 方案 A：自己的坐标 --- */
@@ -925,13 +920,17 @@ function viewUpload() {
   h1.innerHTML = "<h2>" + t.srcOwn + "</h2><span class=\"sub\">" + t.srcOwnHint + "</span>";
   c1.appendChild(h1);
   const ta = el("textarea");
+  ta.id = "reportCoordinateDraft";
   ta.placeholder = "Sample: 0.09,-0.44,0.03,...（25 个数字）";
+  ta.value = state.coordinateDraft;
+  ta.oninput = () => { state.coordinateDraft = ta.value; };
   c1.appendChild(ta);
   const bar = el("div", "row-actions");
-  const bLoad = el("button", "btn primary", t.load);
+  const bLoad = el("button", "btn primary", t.reportStart);
   bLoad.onclick = () => {
     const parsed = parseG25(ta.value.trim());
     if (!parsed) { toast(t.notEnough); return; }
+    state.coordinateDraft = "";
     loadSample(parsed);
   };
   const fileBtn = el("button", "btn", t.fileLoad);
@@ -943,7 +942,11 @@ function viewUpload() {
     const f = fileInput.files && fileInput.files[0];
     if (!f) return;
     const rd = new FileReader();
-    rd.onload = () => { ta.value = String(rd.result).trim(); };
+    rd.onload = () => {
+      state.coordinateDraft = String(rd.result).trim();
+      const current = $("#reportCoordinateDraft");
+      if (current) current.value = state.coordinateDraft;
+    };
     rd.readAsText(f);
   };
   fileBtn.onclick = () => fileInput.click();
@@ -1013,7 +1016,7 @@ function viewUpload() {
   nameField.append(nameLabel, sampleName);
   c2.appendChild(nameField);
   const bar2 = el("div", "row-actions");
-  const bEst = el("button", "btn primary", t.estimate);
+  const bEst = el("button", "btn primary", t.reportStart);
   bEst.id = "generateAncestryEstimate";
   bEst.disabled = chosenCount !== state.estSize;
   bEst.setAttribute("aria-describedby", progress.id);
@@ -1244,6 +1247,7 @@ function randomSample() {
 }
 
 function loadSample(s) {
+  const fromUpload = !workbenchSection && state.view === "upload";
   const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap") ? state.view : "dashboard";
   state.sample = s;
   LS.set("gl2-seeded", false);
@@ -1253,6 +1257,10 @@ function loadSample(s) {
   reportCheckout.sync(state.sample);
   closeModal();
   showReport(view);
+  if (fromUpload) {
+    window.scrollTo(0, 0);
+    $(".report-hero h1")?.focus({ preventScroll: true });
+  }
   toast(T().sampleLoaded + ": " + s.name);
 }
 
@@ -1288,6 +1296,7 @@ function render() {
   }
   let node;
   switch (state.view) {
+    case "start": node = viewDashboard(true); break;
     case "matches": node = viewMatches(); break;
     case "breakdown": node = viewBreakdown(); break;
     case "heatmap": node = viewHeatmap(); break;
@@ -1336,7 +1345,7 @@ function bind() {
   };
   window.addEventListener("hashchange", () => {
     workbenchSection = sectionFromHash();
-    if (!workbenchSection) state.view = reportViewFromHash() || "dashboard";
+    if (!workbenchSection) state.view = reportViewFromHash() || "start";
     render();
     syncWorkbench(true);
   });
@@ -1352,6 +1361,7 @@ function bind() {
 /* ---------------- boot ---------------- */
 const libraryReady = loadLibrary();
 (async function boot() {
+  if (returningFromCheckout && !location.hash) history.replaceState(null, "", reportViewHash(state.view));
   bind();
   render();
   reportCheckout.sync(state.sample);
