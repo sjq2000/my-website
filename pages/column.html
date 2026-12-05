@@ -753,12 +753,12 @@
           if (!v) { msg.className = "dev-msg"; msg.textContent = "请输入口令"; return; }
           sha256Hex(v).then(function (h) {
             if (h !== DEV_HASH) { msg.className = "dev-msg"; msg.textContent = "口令不对"; return; }
-            ["a", "b", "c"].forEach(addSet);
+            Object.keys(CFG).forEach(addSet);
             render();
             msg.className = "dev-msg ok";
-            msg.textContent = "已解锁全部三份";
+            msg.textContent = "已解锁全部四份";
             input.value = "";
-            setTimeout(function () { box.hidden = true; toast("开发者模式：三份数据集已解锁"); }, 1000);
+            setTimeout(function () { box.hidden = true; toast("开发者模式：四份数据集已解锁"); }, 1000);
           }).catch(function () {
             msg.className = "dev-msg";
             msg.textContent = "浏览器不支持口令校验";
