@@ -78,11 +78,11 @@ const I18N = {
     sampleSaved: "已保存到「已保存样本」", saveSampleError: "浏览器无法保存样本。", deleteSampleError: "浏览器无法删除已保存的样本。",
     fit: "拟合距离", residual: "残差",
     srcOwn: "上传自己的 G25 坐标", srcOwnHint: "已有 25 维坐标？直接粘贴或选文件",
-    srcEst: "祖源估算", srcEstHint: "为每位祖先选择一个来源人群",
+    srcEst: "祖源估算", srcEstHint: "按本人或祖先的来源人群估算",
     accuracy: "精确度", pickPop: "选人群", empty2: "未选择",
-    singleAncestor: "1 位祖先", ancestorOrigin: "祖先来源", parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
+    selfEstimate: "本人", selfReference: "参考人群", parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
     estimate: "生成估算坐标", clearAll: "全部清空",
-    ancestorProgress: (filled, total) => `已选 ${filled} / ${total} 位祖先`, fileLoad: "选择文件",
+    ancestorProgress: (filled, total) => `已选 ${filled} / ${total} ${total === 1 ? "个参考人群" : "位祖先"}`, fileLoad: "选择文件",
     estName: "祖源估算"
   },
   en: {
@@ -156,11 +156,11 @@ const I18N = {
     sampleSaved: "Added to saved coordinates", saveSampleError: "The browser could not save this sample.", deleteSampleError: "The browser could not delete the saved sample.",
     fit: "Fit distance", residual: "Residual",
     srcOwn: "Upload your own G25 coordinates", srcOwnHint: "Already have 25 values? Paste or pick a file",
-    srcEst: "Ancestry estimate", srcEstHint: "Choose one reference population for each ancestor",
+    srcEst: "Ancestry estimate", srcEstHint: "Estimate from your own or your ancestors’ origins",
     accuracy: "Accuracy", pickPop: "Pick", empty2: "none",
-    singleAncestor: "1 ancestor", ancestorOrigin: "Ancestor origin", parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
+    selfEstimate: "Myself", selfReference: "Reference population", parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
     estimate: "Generate estimate", clearAll: "Clear all",
-    ancestorProgress: (filled, total) => `${filled} of ${total} ${total === 1 ? "ancestor" : "ancestors"} selected`, fileLoad: "Choose file",
+    ancestorProgress: (filled, total) => `${filled} of ${total} ${total === 1 ? "reference population" : "ancestors"} selected`, fileLoad: "Choose file",
     estName: "Ancestry estimate"
   }
 };
@@ -958,7 +958,7 @@ function viewUpload() {
   const accRow = el("div", "field");
   accRow.innerHTML = "<label>" + t.accuracy + "</label>";
   const accSel = document.createElement("select");
-  [[1, t.singleAncestor], [2, t.parents2], [4, t.gp4], [8, t.gg8]].forEach(([n, label]) => {
+  [[1, t.selfEstimate], [2, t.parents2], [4, t.gp4], [8, t.gg8]].forEach(([n, label]) => {
     const o = document.createElement("option");
     o.value = String(n); o.textContent = label;
     if (n === state.estSize) o.selected = true;
@@ -1033,7 +1033,7 @@ function viewUpload() {
 }
 
 function slotLabel(i, size) {
-  if (size === 1) return T().ancestorOrigin;
+  if (size === 1) return T().selfReference;
   const zh = state.lang === "zh";
   if (size === 2) return zh ? (i === 0 ? "父系来源" : "母系来源") : (i === 0 ? "Father" : "Mother");
   if (size === 4) {
