@@ -23,6 +23,11 @@ const I18N = {
     reportUnavailable: "基因报告支付通道准备中。",
     reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
     reportBuy: "解锁完整报告 · ¥29", reportPaid: "已解锁", reportRetry: "重新验证付款",
+    reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
+    reportStart: "开始报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
+    reportComplete: "完整祖源报告", reportPrice: "¥29", reportOneTime: "一次性付款",
+    reportPurchase: "购买完整报告", reportFullMatches: "完整人群匹配",
+    reportPrepare: "先载入你的 G25 坐标，或按祖先来源生成估算。查看预览后，就能购买这份完整报告。",
     reportPayStatus: {
       opening: "正在打开 Stripe…", checking: "正在验证付款…", paid: "已解锁当前样本的完整报告。",
       pending: "Stripe 仍在确认付款。请稍后重新验证。",
@@ -95,6 +100,11 @@ const I18N = {
     reportUnavailable: "Checkout for the genetic report is being set up.",
     reportOffer: "Pay once to unlock the full matches, ancestry breakdown and heatmap for this sample.",
     reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again",
+    reportIntro: "Use G25 coordinates or family origins to see which reference populations are closest to you. Preview your results for free.",
+    reportStart: "Start your report", reportExample: "View a sample report", reportDemoLabel: "Sample report",
+    reportComplete: "Full ancestry report", reportPrice: "US$9", reportOneTime: "One-time payment",
+    reportPurchase: "Buy full report", reportFullMatches: "Full population matches",
+    reportPrepare: "Load your G25 coordinates or create an estimate from family origins. You can buy the full report after viewing your preview.",
     reportPayStatus: {
       opening: "Opening Stripe…", checking: "Verifying payment…", paid: "The full report for this sample is unlocked.",
       pending: "Stripe is still confirming your payment. Check again shortly.",
@@ -173,6 +183,7 @@ let workbenchFrame;
 
 const developerSessionKey = "gl2-developer-mode";
 const developerCodeHash = "78e370b587b145920213731b7c7c725e512b3b6577c51c800218a7c764c532ae";
+const demoPrefix = "Han_Beijing_(Northern_China_Profile)";
 const freeMatchLimit = 5;
 const freeComponentLimit = 2;
 
@@ -181,12 +192,21 @@ function developerModeFromSession() {
   catch { return false; }
 }
 
+function readActiveSample() {
+  const sample = SJQGeneSample.read();
+  if (LS.get("gl2-seeded", false) && sample?.src === "modern_worldgenetics" && sample.name.startsWith(demoPrefix)) {
+    return { ...sample, src: "demo" };
+  }
+  return sample;
+}
+
 const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
   developerMode: developerModeFromSession(),
   view: reportViewFromHash() || LS.get("gl2-view", "dashboard"),
-  sample: SJQGeneSample.read(),
+  sample: readActiveSample(),
+  preparingPurchase: false,
   saved: LS.get("gl2-saved", []),
   estSize: LS.get("gl2-est-size", 4),
   lib: [],
@@ -202,6 +222,9 @@ const state = {
 const $ = (s) => document.querySelector(s);
 const reportCheckout = window.SJQGeneCheckout.create($('meta[name="gene-payment-api"]')?.content, () => render());
 const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked;
+const canBuyCurrentReport = () => Boolean(state.sample && state.sample.src !== "demo");
+const needsPaymentRetry = status => status === "pending" || status === "unavailable";
+const purchaseBusy = ({ ready, status }) => !ready || status === "checking" || status === "opening";
 const el = (tag, cls, html) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -439,10 +462,11 @@ function renderHeader() {
   const orderStatus = checkout.status;
   const payButton = $("#payReport");
   const payStatus = $("#reportPaymentStatus");
-  payButton.hidden = !state.sample || hasFullReport();
-  payButton.disabled = !checkout.ready || orderStatus === "checking" || orderStatus === "opening";
-  payButton.textContent = orderStatus === "pending" || orderStatus === "unavailable" ? t.reportRetry : t.reportBuy;
-  payStatus.textContent = state.sample && !hasFullReport() ? t.reportPayStatus[orderStatus] || (!checkout.ready ? t.reportUnavailable : "") : "";
+  const showPayment = canBuyCurrentReport() && !hasFullReport();
+  payButton.hidden = !showPayment || (!workbenchSection && state.view === "dashboard");
+  payButton.disabled = purchaseBusy(checkout);
+  payButton.textContent = needsPaymentRetry(orderStatus) ? t.reportRetry : t.reportBuy;
+  payStatus.textContent = showPayment ? t.reportPayStatus[orderStatus] || (!checkout.ready ? t.reportUnavailable : "") : "";
   payStatus.hidden = !payStatus.textContent;
   document.querySelectorAll("[data-lab-lang]").forEach(button => {
     const active = button.dataset.labLang === state.lang;
@@ -524,8 +548,21 @@ function showReport(view) {
     history.replaceState(null, "", "#overview");
   }
   state.view = view;
+  if (view !== "upload") state.preparingPurchase = false;
   persist();
   render();
+}
+
+function startReport(preparingPurchase = false) {
+  state.preparingPurchase = preparingPurchase;
+  showReport("upload");
+  window.scrollTo(0, 0);
+  $("#reportUploadTitle").focus({ preventScroll: true });
+}
+
+function purchaseReport() {
+  if (canBuyCurrentReport()) reportCheckout.start(state.sample, state.lang);
+  else startReport(true);
 }
 
 function syncWorkbench(openSection = false) {
@@ -743,38 +780,57 @@ function heatmapCard(preview = false) {
 function viewDashboard() {
   const t = T();
   const wrap = el("div");
-  const head = el("header", "page-head lab-page-title");
+  const hero = el("header", "report-hero");
+  const intro = el("div", "report-hero-intro");
   const title = el("h1");
   const accent = el("span");
   accent.textContent = t.labAccent;
   title.append(t.labName, accent);
-  const sampleName = el("p");
-  sampleName.textContent = state.sample ? state.sample.name : t.noSample;
   const actions = el("div", "report-actions");
-  const addSample = el("button", "btn primary");
-  addSample.textContent = t.addSample;
-  addSample.onclick = openPicker;
-  actions.appendChild(addSample);
-  if (state.sample) {
-    actions.append(
-      workbenchLink(t.fitSample, "fit-active", "btn"),
-      workbenchLink(t.distanceSample, "distance-active", "btn")
-    );
-  }
-  head.append(title, sampleName, actions);
-  wrap.appendChild(head);
-
+  const start = el("button", "btn primary", t.reportStart);
+  start.type = "button";
+  start.onclick = () => startReport();
+  actions.append(start);
   if (!state.sample) {
-    const c = el("div", "card");
-    c.appendChild(el("div", "empty", t.noSample + " — " + t.upload));
-    const bDemo = el("button", "btn primary", t.loadDemo);
-    bDemo.onclick = loadDemo;
-    bDemo.style.margin = "0 auto";
-    bDemo.style.display = "block";
-    c.appendChild(bDemo);
-    wrap.appendChild(c);
-    return wrap;
+    const example = el("button", "btn ghost", t.reportExample);
+    example.type = "button";
+    example.disabled = !state.lib.length;
+    example.onclick = loadDemo;
+    actions.append(example);
   }
+  intro.append(title, el("p", "", t.reportIntro), actions);
+
+  const offer = el("div", "report-offer");
+  offer.append(el("h2", "", t.reportComplete));
+  if (!hasFullReport()) {
+    const price = el("p", "report-price");
+    price.append(el("strong", "", t.reportPrice), el("span", "", t.reportOneTime));
+    offer.append(price);
+  }
+  const contents = el("ul", "report-offer-contents");
+  contents.append(...[t.reportFullMatches, t.breakdownTitle, t.heatmapTitle].map(label => el("li", "", label)));
+  offer.append(contents);
+  if (hasFullReport()) {
+    offer.append(el("p", "report-offer-unlocked", t.reportPaid));
+  } else {
+    const checkout = reportCheckout.status;
+    const buy = el("button", "btn", canBuyCurrentReport() && needsPaymentRetry(checkout.status) ? t.reportRetry : t.reportPurchase);
+    buy.id = "dashboardPayReport";
+    buy.type = "button";
+    buy.disabled = canBuyCurrentReport() && purchaseBusy(checkout);
+    buy.onclick = purchaseReport;
+    offer.append(buy);
+  }
+  hero.append(intro, offer);
+  wrap.append(hero);
+  if (!state.sample) return wrap;
+
+  const tools = el("div", "report-sample-tools");
+  if (state.sample.src === "demo") tools.append(el("span", "report-demo-label", t.reportDemoLabel));
+  const addSample = el("button", "btn", t.addSample);
+  addSample.onclick = openPicker;
+  tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
+  wrap.append(tools);
 
   wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
@@ -818,7 +874,16 @@ function viewUpload() {
   const t = T();
   const wrap = el("div");
   const head = el("div", "page-head");
-  head.innerHTML = "<h1>" + t.upload + "</h1>";
+  const heading = el("h1", "", t.upload);
+  heading.id = "reportUploadTitle";
+  heading.tabIndex = -1;
+  head.append(heading);
+  if (state.preparingPurchase) {
+    const hint = el("p", "", t.reportPrepare);
+    hint.id = "reportPrepareHint";
+    heading.setAttribute("aria-describedby", hint.id);
+    head.append(hint);
+  }
   wrap.appendChild(head);
 
   /* --- 方案 A：自己的坐标 --- */
@@ -1103,13 +1168,11 @@ function pickForSlot(index) {
   title.focus();
 }
 
-const DEMO_PREFIX = "Han_Beijing_(Northern_China_Profile)";
-
 function loadDemo() {
   if (!state.lib.length) return;
-  let p = state.lib.find((x) => x.name.indexOf(DEMO_PREFIX) === 0);
+  let p = state.lib.find((x) => x.name.startsWith(demoPrefix));
   if (!p) p = state.lib.find((x) => x.src === "modern_worldgenetics") || state.lib[0];
-  loadSample({ name: p.name, v: p.v.slice(), src: p.src });
+  loadSample({ name: p.name, v: p.v.slice(), src: "demo" });
   toast(T().demoLoaded);
 }
 
@@ -1122,6 +1185,7 @@ function randomSample() {
 function loadSample(s) {
   const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap") ? state.view : "dashboard";
   state.sample = s;
+  LS.set("gl2-seeded", false);
   rank();
   state.breakdown = breakdown(s);
   SJQGeneSample.write(s);
@@ -1175,7 +1239,7 @@ function render() {
 
 /* ---------------- events ---------------- */
 function bind() {
-  $("#payReport").onclick = () => reportCheckout.start(state.sample, state.lang);
+  $("#payReport").onclick = purchaseReport;
   window.addEventListener("pageshow", event => {
     if (!event.persisted) return;
     const developerMode = developerModeFromSession();
@@ -1231,8 +1295,7 @@ const libraryReady = loadLibrary();
     await Promise.all([libraryReady.then(loadAncestryModels), loadModels()]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
-    if (!workbenchSection && state.view !== "upload" && !state.sample && !LS.get("gl2-seeded", false)) {
-      LS.set("gl2-seeded", true);
+    if (!workbenchSection && ["matches", "breakdown", "heatmap"].includes(state.view) && !state.sample) {
       loadDemo();
     }
   } catch (e) {

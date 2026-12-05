@@ -122,11 +122,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .page-head { margin-bottom: 18px; }
 .page-head h1 { font-size: 22px; font-weight: 800; letter-spacing: .2px; }
 .page-head p { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
-.lab-page-title { text-align: center; margin: 22px 0; }
-.lab-page-title h1 { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
-.lab-page-title h1 span { color: var(--accent); }
-.lab-page-title p { font-size: 15px; line-height: 1.7; }
-.lab-page-title .report-actions { justify-content: center; }
+.report-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(236px, 34%, 330px); align-items: center;
+  gap: clamp(16px, 4vw, 54px); margin-bottom: 16px; padding: clamp(18px, 4vw, 48px);
+  border: 1px solid var(--line-strong); border-radius: 18px;
+  background: radial-gradient(ellipse at 5% 10%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 68%), var(--panel);
+}
+.report-hero h1 { font-size: clamp(26px, 4vw, 48px); font-weight: 760; line-height: 1.12; }
+.report-hero h1 span { color: var(--accent); }
+.report-hero-intro > p { max-width: 39ch; margin-top: 12px; color: var(--muted); font-size: clamp(13px, 1.7vw, 16px); }
+.report-hero .report-actions { margin-top: 20px; }
+.report-hero .btn { min-height: 42px; }
+.report-offer { padding: 17px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg-soft); }
+.report-offer h2 { font-size: 16px; }
+.report-price { display: flex; align-items: baseline; gap: 9px; color: var(--muted); font-size: 12px; }
+.report-price strong { color: var(--text); font-size: 34px; line-height: 1.25; }
+.report-offer-contents { margin: 9px 0 12px; padding-inline-start: 17px; color: var(--muted); font-size: 13px; }
+.report-offer-contents li::marker { color: var(--accent); }
+.report-offer button { width: 100%; border-color: var(--line-strong); font-weight: 700; }
+.report-offer button:not(:disabled):hover { border-color: var(--accent); }
+.report-offer button:disabled { opacity: .6; cursor: default; }
+.report-offer-unlocked { color: var(--accent-2); font-weight: 700; }
+.report-sample-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.report-demo-label { color: var(--muted); font-weight: 700; }
+@media (max-width: 760px) {
+  .report-hero { grid-template-columns: 1fr; }
+  .report-hero .report-actions { margin-top: 14px; }
+}
 
 .card {
   background: var(--panel);
@@ -315,7 +337,6 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
   .lab-toolbar, .lab-toolbar-actions { gap: 6px; }
   .sample-chip { min-width: 0; padding-inline: 8px; }
   .lab-toolbar-actions { flex: 0 0 auto; }
-  .lab-page-title h1 { font-size: 25px; }
   .row-actions { flex-wrap: wrap; }
   .workbench-frame { height: max(380px, calc(100dvh - 250px)); }
   .bar-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; }
