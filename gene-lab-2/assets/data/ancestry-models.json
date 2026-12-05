@@ -7,7 +7,7 @@
       "references": [
         "west-africa",
         "natufian",
-        "onge",
+        "jarawa",
         "chg",
         "amerindian",
         "anatolia",
@@ -99,7 +99,10 @@
         "south-africa-hg",
         "nilotic",
         "eef",
+        "eef-italy",
+        "eef-serbia",
         "rainforest-hg",
+        "rainforest-hg-west",
         "austronesian",
         "iberomaurusian",
         "east-africa-hg",
@@ -116,6 +119,7 @@
         "south-africa-hg",
         "nilotic",
         "rainforest-hg",
+        "rainforest-hg-west",
         "east-africa-hg",
         "east-africa-pastoral"
       ]
@@ -126,8 +130,10 @@
       "en": "Neolithic perspective",
       "references": [
         "west-africa",
-        "east-africa-hg",
+        "east-african-related",
         "eef",
+        "eef-italy",
+        "eef-serbia",
         "chg",
         "ehg",
         "whg",
@@ -154,7 +160,7 @@
         "sahul",
         "oceania",
         "hoabinh",
-        "tianyuan",
+        "zhaodong",
         "aasi",
         "ane"
       ]
@@ -180,14 +186,14 @@
       "en": "Jomon Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Japan_Jomon_Early_(n=8)"
+      "sample": "Japan_Jomon_Initial_(n=1)"
     },
     "tibet": {
       "zh": "青藏高原新石器",
       "en": "Tibetan Plateau Neolithic",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Tibet_N_Zongri_4.5k_BP_(n=14)"
+      "sample": "Tibet_N_Mabu_Co_(n=21)"
     },
     "hoabinh": {
       "zh": "和平文化狩猎采集者",
@@ -201,21 +207,21 @@
       "en": "Austronesian-related",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Taiwan_Pre-IA_Hanben_(n=9)"
+      "sample": "Taiwan_IA_Hanben_(n=14)"
     },
     "mainland-se-asia": {
-      "zh": "大陆东南亚新石器",
-      "en": "Mainland Southeast Asian Neolithic",
+      "zh": "大陆东南亚晚期新石器至青铜时代",
+      "en": "Mainland Southeast Asian Late Neolithic–Bronze Age",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Vietnam_N_Man_Bac_(n=4)"
+      "sample": "Laos_LNBA_Tam_Pa_Ping_(n=1)"
     },
     "papuan": {
-      "zh": "巴布亚高地相关",
-      "en": "Papuan Highland-related",
+      "zh": "巴布亚中塞皮克相关",
+      "en": "Papuan Middle Sepik-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Papuan_Highland_(n=7)"
+      "sample": "Papuan_Middle_Sepik_(n=5)"
     },
     "mongolia": {
       "zh": "蒙古高原石板墓",
@@ -225,18 +231,18 @@
       "sample": "Mongolia_EIA_Slab_Grave_(n=19)"
     },
     "north-siberia": {
-      "zh": "北西伯利亚相关",
-      "en": "North Siberian-related",
-      "kind": "modern",
-      "source": "modern_worldgenetics",
-      "sample": "Nganasan_(n=62)"
-    },
-    "beringia": {
-      "zh": "古白令地区相关",
-      "en": "Ancient Beringian-related",
+      "zh": "北西伯利亚伊米亚赫塔赫文化相关",
+      "en": "North Siberian Ymyyakhtakh-related",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "USA_Alaska_Ancient_Beringian_(n=2)"
+      "sample": "Sakha_LN_Ymyyakhtakh_Kamenka_(n=3)"
+    },
+    "beringia": {
+      "zh": "古白令海文化相关",
+      "en": "Old Bering Sea-related",
+      "kind": "ancient",
+      "source": "ancient",
+      "sample": "Chukotka_Old_Bering_Sea_Ekven_(n=24)"
     },
     "steppe-mlba": {
       "zh": "青铜时代中晚期草原牧民",
@@ -257,7 +263,7 @@
       "en": "Indus Periphery proxy",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Turkmenistan_BA_Gonur_Tepe_o3_(IVC_Profile)_(n=2)"
+      "sample": "Iran_EBA_Shahr-i-Sokhta_(IVC_Profile)_(n=5)"
     },
     "west-africa": {
       "zh": "西非相关",
@@ -267,11 +273,11 @@
       "sample": "Yoruba_Nigeria_(n=38)"
     },
     "amerindian": {
-      "zh": "美洲原住民相关",
-      "en": "Indigenous American-related",
-      "kind": "modern",
-      "source": "modern_worldgenetics",
-      "sample": "Karitiana_(n=14)"
+      "zh": "古代美洲原住民相关",
+      "en": "Ancient Indigenous American-related",
+      "kind": "ancient",
+      "source": "ancient",
+      "sample": "USA_Nevada_Spirit_Cave_11000BP_(n=2)"
     },
     "anatolia": {
       "zh": "安纳托利亚新石器农民",
@@ -292,7 +298,7 @@
       "en": "Western Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Luxembourg_Mesolithic_Loschbour_(n=1)"
+      "sample": "Italy_Veneto_Mesolithic_Villabruna_(n=1)"
     },
     "chg": {
       "zh": "高加索狩猎采集者",
@@ -315,26 +321,19 @@
       "source": "ancient",
       "sample": "Morocco_UP_Iberomaurusian_Taforalt_(n=6)"
     },
-    "onge": {
-      "zh": "安达曼翁格相关",
-      "en": "Andamanese Onge-related",
-      "kind": "modern",
-      "source": "modern_worldgenetics",
-      "sample": "Onge_(n=40)"
-    },
     "east-asian": {
       "zh": "东亚相关",
       "en": "East Asian-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Han_Henan_Zhengzhou_(n=5)"
+      "sample": "Han_Fujian_(n=35)"
     },
     "siberia": {
-      "zh": "西伯利亚东北部相关",
-      "en": "Northeastern Siberian-related",
-      "kind": "modern",
-      "source": "modern_worldgenetics",
-      "sample": "Koryak_(n=24)"
+      "zh": "西伯利亚青铜时代相关",
+      "en": "Bronze Age Siberian-related",
+      "kind": "ancient",
+      "source": "ancient",
+      "sample": "Krasnoyarsk_EMBA_Samus_Tatarka_(n=4)"
     },
     "aasi": {
       "zh": "古代南亚祖源代理（AASI）",
@@ -362,7 +361,7 @@
       "en": "Southern African Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "South_Africa_LSA_Oakhurst_Matjes_River_10200BP_(n=1)"
+      "sample": "South_Africa_Ballito_Bay_A_2000BP_(n=1)"
     },
     "nilotic": {
       "zh": "尼罗特相关",
@@ -376,11 +375,12 @@
       "en": "Early European Farmer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Germany_EN_LBK_Derenburg-Meerenstieg_(n=28)"
+      "sample": "Germany_EN_LBK_Derenburg-Meerenstieg_(n=28)",
+      "component": "eef"
     },
     "rainforest-hg": {
-      "zh": "中非雨林狩猎采集者相关",
-      "en": "Central African Rainforest Hunter-Gatherer-related",
+      "zh": "中非东部雨林狩猎采集者相关",
+      "en": "Eastern Central African Rainforest Hunter-Gatherer-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
       "sample": "Mbuti_(n=5)"
@@ -421,11 +421,11 @@
       "sample": "Latvia_Mesolithic_Zvejnieki_(n=8)"
     },
     "west-siberia": {
-      "zh": "西西伯利亚铜石并用时代",
-      "en": "West Siberian Eneolithic",
+      "zh": "西伯利亚青铜时代（涅夫捷普罗沃德）",
+      "en": "Bronze Age Siberian (Nefteprovod)",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Omsk_Eneolithic_Comb-Pit_Ware_Borovyanka_(n=11)"
+      "sample": "Krasnoyarsk_BA_Nefteprovod_(n=1)"
     },
     "dzudzuana": {
       "zh": "祖祖阿纳洞穴",
@@ -449,25 +449,62 @@
       "sample": "Australia_Willandra_Lakes_4000BP_(n=1)"
     },
     "oceania": {
-      "zh": "大洋洲相关（巴布亚古样本）",
-      "en": "Oceanian-related (ancient Papua)",
+      "zh": "大洋洲相关（瓦努阿图古样本）",
+      "en": "Oceanian-related (ancient Vanuatu)",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Papua_New_Guinea_Nebira_Precolonial_(n=21)"
-    },
-    "tianyuan": {
-      "zh": "北方东亚古代参考（田园人）",
-      "en": "Ancient Northern East Asian (Tianyuan)",
-      "kind": "ancient",
-      "source": "ancient",
-      "sample": "China_Beijing_EUP_Tianyuan_(n=1)"
+      "sample": "Vanuatu_2300BP_(n=1)"
     },
     "ane": {
-      "zh": "古北欧亚相关（马耳他遗址）",
-      "en": "Ancient North Eurasian-related (Mal’ta)",
+      "zh": "古北欧亚相关（阿丰托瓦山）",
+      "en": "Ancient North Eurasian-related (Afontova Gora)",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Irkutsk_UP_Mal'ta'-Buret'_(n=1)"
+      "sample": "Krasnoyarsk_UP_Afontova_Gora_(n=1)"
+    },
+    "jarawa": {
+      "zh": "安达曼贾拉瓦相关",
+      "en": "Andamanese Jarawa-related",
+      "kind": "modern",
+      "source": "modern_worldgenetics",
+      "sample": "Jarawa_(n=19)"
+    },
+    "zhaodong": {
+      "zh": "北方东亚古代参考（肇东）",
+      "en": "Ancient Northern East Asian (Zhaodong)",
+      "kind": "ancient",
+      "source": "ancient",
+      "sample": "China_Heilongjiang_UP_Zhaodong_(n=1)"
+    },
+    "eef-italy": {
+      "zh": "早期欧洲农民",
+      "en": "Early European Farmer",
+      "kind": "ancient",
+      "source": "ancient",
+      "sample": "Italy_Abruzzo_N_Grotta_Continenza_(n=5)",
+      "component": "eef"
+    },
+    "eef-serbia": {
+      "zh": "早期欧洲农民",
+      "en": "Early European Farmer",
+      "kind": "ancient",
+      "source": "ancient",
+      "sample": "Serbia_N_(n=4)",
+      "component": "eef"
+    },
+    "rainforest-hg-west": {
+      "zh": "中非西部雨林狩猎采集者相关",
+      "en": "Western Central African Rainforest Hunter-Gatherer-related",
+      "kind": "modern",
+      "source": "modern_worldgenetics",
+      "sample": "Biaka_(n=8)"
+    },
+    "east-african-related": {
+      "zh": "东非相关",
+      "en": "East African-related",
+      "kind": "modern",
+      "source": "modern_worldgenetics",
+      "sample": "Dinka_(n=33)"
     }
   }
 }

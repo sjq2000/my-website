@@ -263,7 +263,7 @@ async function loadLibrary() {
 }
 
 async function loadAncestryModels() {
-  const data = await fetchJson(["assets/data/ancestry-models.json?v=1"]);
+  const data = await fetchJson(["assets/data/ancestry-models.json?v=2"]);
   const bySource = new Map(state.sources.map(source => [source.id, new Map(source.rows.map(row => [row[0], row]))]));
   const references = new Map(Object.entries(data.references).map(([id, ref]) => {
     const v = bySource.get(ref.source)?.get(ref.sample)?.slice(1, 26).map(Number);
@@ -345,8 +345,14 @@ function breakdown(sample) {
   if (!model) return null;
   const { weights, residual } = fitBreakdown(sample, model.refs);
   if (!Number.isFinite(residual)) return null;
-  const parts = model.refs.map((ref, index) => ({ ...ref, value: weights[index] }))
-    .sort((a, b) => b.value - a.value);
+  const components = new Map();
+  model.refs.forEach((ref, index) => {
+    const key = ref.component ?? index;
+    const part = components.get(key) || { ...ref, value: 0 };
+    part.value += weights[index];
+    components.set(key, part);
+  });
+  const parts = [...components.values()].sort((a, b) => b.value - a.value);
   return { model, parts, residual };
 }
 
