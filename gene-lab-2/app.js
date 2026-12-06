@@ -81,7 +81,11 @@ const I18N = {
     savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
     sampleSaved: "已保存到「已保存样本」", saveSampleError: "浏览器无法保存样本。", deleteSampleError: "浏览器无法删除已保存的样本。",
     fit: "拟合距离", residual: "残差",
-    srcOwn: "上传自己的 G25 坐标", srcOwnHint: "已有 25 维坐标？直接粘贴或选文件",
+    srcOwn: "已有 G25 坐标", srcOwnHint: "粘贴 25 维坐标或选择文件",
+    noCoordinates: "没有 G25 坐标", srcConversion: "23魔方 / 微基因转换",
+    srcConversionHint: "填写检测报告里的成分百分比。只填你有的成分即可。",
+    conversionName: "转换结果名称",
+    conversionModels: { mofang: "23魔方 · 12 项", wegene: "微基因 · 15 项" },
     srcEst: "祖源估算", srcEstHint: "按本人或祖先的来源人群估算",
     accuracy: "精确度", pickPop: "选人群", empty2: "未选择",
     selfEstimate: "本人", selfReference: "参考人群", parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
@@ -163,7 +167,11 @@ const I18N = {
     savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
     sampleSaved: "Added to saved coordinates", saveSampleError: "The browser could not save this sample.", deleteSampleError: "The browser could not delete the saved sample.",
     fit: "Fit distance", residual: "Residual",
-    srcOwn: "Upload your own G25 coordinates", srcOwnHint: "Already have 25 values? Paste or pick a file",
+    srcOwn: "I have G25 coordinates", srcOwnHint: "Paste your 25 coordinates or choose a file",
+    noCoordinates: "I don’t have G25 coordinates", srcConversion: "23Mofang / WeGene conversion",
+    srcConversionHint: "Enter the ancestry percentages from your report. Fill in the components you have.",
+    conversionName: "Converted sample name",
+    conversionModels: { mofang: "23Mofang · 12 components", wegene: "WeGene · 15 components" },
     srcEst: "Ancestry estimate", srcEstHint: "Estimate from your own or your ancestors’ origins",
     accuracy: "Accuracy", pickPop: "Pick", empty2: "none",
     selfEstimate: "Myself", selfReference: "Reference population", parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
@@ -219,6 +227,7 @@ const state = {
   view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : "start"),
   sample: readActiveSample(),
   coordinateDraft: "",
+  compositionDraft: { model: "mofang", name: "", percentages: {}, open: false },
   estSize: LS.get("gl2-est-size", 4),
   estimateName: "",
   lib: [],
@@ -904,6 +913,108 @@ function ancestryEstimate() {
   return { name, v, src: "estimate" };
 }
 
+const componentLabelsEn = {
+  北汉: "Northern Han", 南汉: "Southern Han", 北方汉族: "Northern Han", 南方汉族: "Southern Han",
+  藏缅: "Tibeto-Burman", 藏族: "Tibetan", 傣: "Dai", 傣族: "Dai", 苗瑶: "Hmong–Mien",
+  朝鲜: "Korean", 韩国人: "Korean", 蒙通: "Mongolic/Tungusic", 蒙古语族群: "Mongolic", 通古斯: "Tungusic",
+  拉祜: "Lahu", 拉祜族: "Lahu", 维吾尔: "Uyghur", 维吾尔族: "Uyghur", 日本: "Japanese", 日本人: "Japanese",
+  雅库特: "Yakut", 布里亚特: "Buryat", "纳西/彝族": "Naxi/Yi", 畲族: "She", 高山族群: "Taiwan Indigenous"
+};
+
+function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "", percentages: {} }) {
+  const t = T();
+  const form = el("form", "composition-form");
+  const modelSelect = el("select");
+  modelSelect.id = prefix + "Model";
+  const modelField = el("div", "field");
+  const modelLabel = el("label", "", t.model);
+  modelLabel.htmlFor = modelSelect.id;
+  modelField.append(modelLabel, modelSelect);
+
+  const nameInput = el("input");
+  nameInput.id = prefix + "Name";
+  nameInput.type = "text";
+  nameInput.placeholder = t.sampleNamePh;
+  nameInput.value = draft.name;
+  nameInput.oninput = () => { draft.name = nameInput.value; };
+  const nameField = el("div", "field");
+  const nameLabel = el("label", "", t.conversionName);
+  nameLabel.htmlFor = nameInput.id;
+  nameField.append(nameLabel, nameInput);
+
+  const grid = el("div", "comp-grid");
+  const submit = el("button", "btn primary", actionLabel);
+  submit.type = "submit";
+  const message = el("p", "comp-msg");
+  message.setAttribute("role", "status");
+  form.append(modelField, nameField, grid, submit, message);
+
+  function drawComponents() {
+    const percentages = draft.percentages[draft.model] ??= [];
+    grid.replaceChildren();
+    message.textContent = "";
+    for (const [index, [sourceLabel]] of state.models[draft.model].items.entries()) {
+      const chineseName = { 北汉: "北方汉族", 南汉: "南方汉族" }[sourceLabel] || sourceLabel;
+      const name = state.lang === "en" ? componentLabelsEn[sourceLabel] || sourceLabel : chineseName;
+      const label = el("label", "comp-cell");
+      const caption = el("span", "cl", name);
+      caption.title = name;
+      const input = el("input");
+      input.type = "number";
+      input.min = "0";
+      input.step = "any";
+      input.inputMode = "decimal";
+      input.placeholder = "0";
+      input.value = percentages[index] || "";
+      input.oninput = () => { percentages[index] = input.value; };
+      label.append(caption, input);
+      grid.append(label);
+    }
+  }
+
+  function initModels() {
+    for (const [id, model] of Object.entries(state.models)) {
+      modelSelect.add(new Option(t.conversionModels[id] || model.label, id));
+    }
+    modelSelect.value = draft.model;
+    if (!modelSelect.value) draft.model = modelSelect.options[0].value;
+    modelSelect.disabled = submit.disabled = false;
+    drawComponents();
+  }
+
+  modelSelect.onchange = () => {
+    draft.model = modelSelect.value;
+    drawComponents();
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const model = state.models?.[draft.model];
+    if (!model) return;
+    const values = Array.from(grid.querySelectorAll("input"), input => Number(input.value));
+    const total = values.reduce((sum, value) => sum + value, 0);
+    if (!Number.isFinite(total) || total <= 0) {
+      message.classList.add("warn");
+      message.textContent = t.needPercent;
+      return;
+    }
+    const v = Array(25).fill(0);
+    for (const [index, [, coordinates]] of model.items.entries()) {
+      const weight = values[index] / total;
+      for (let dim = 0; dim < 25; dim++) v[dim] += weight * coordinates[dim];
+    }
+    const modelName = draft.model === "mofang" ? t.estNameMofang : t.estNameWegene;
+    const name = nameInput.value.trim() || modelName + " " + Math.round(total) + "%";
+    loadSample({ name, v, src: "composition" });
+  };
+
+  if (state.models) initModels();
+  else {
+    modelSelect.disabled = submit.disabled = true;
+    componentModelsReady.then(() => { if (form.isConnected) initModels(); }).catch(() => {});
+  }
+  return form;
+}
+
 function viewUpload() {
   const t = T();
   const wrap = el("div");
@@ -962,10 +1073,23 @@ function viewUpload() {
   c1.appendChild(bar);
   wrap.appendChild(c1);
 
-  /* --- 方案 B：祖源估算 --- */
+  const alternatives = el("section", "upload-alternatives");
+  const alternativeTitle = el("h2", "upload-alternatives-title", t.noCoordinates);
+  alternativeTitle.id = "noReportCoordinates";
+  alternatives.setAttribute("aria-labelledby", alternativeTitle.id);
+  alternatives.append(alternativeTitle);
+
+  const conversion = el("details", "card upload-conversion");
+  conversion.open = state.compositionDraft.open;
+  conversion.ontoggle = () => { if (conversion.isConnected) state.compositionDraft.open = conversion.open; };
+  const conversionSummary = el("summary", "", t.srcConversion);
+  conversion.append(conversionSummary, el("p", "note-line", t.srcConversionHint),
+    compositionForm("uploadComposition", t.reportStart, state.compositionDraft));
+  alternatives.append(conversion);
+
   const c2 = el("div", "card");
   const h2 = el("div", "card-head");
-  h2.innerHTML = "<h2>" + t.srcEst + "</h2><span class=\"sub\">" + t.srcEstHint + "</span>";
+  h2.append(el("h3", "", t.srcEst), el("span", "sub", t.srcEstHint));
   c2.appendChild(h2);
 
   const accRow = el("div", "field");
@@ -1040,7 +1164,8 @@ function viewUpload() {
   };
   bar2.append(bEst, bSaveEstimate, bClear);
   c2.appendChild(bar2);
-  wrap.appendChild(c2);
+  alternatives.append(c2);
+  wrap.append(alternatives);
 
   return wrap;
 }
@@ -1137,59 +1262,7 @@ function openPicker() {
   pLib.append(picker);
 
   /* 成分换算 */
-  const models = state.models || {};
-  const selWrap = el("div", "field");
-  selWrap.innerHTML = "<label>" + t.model + "</label>";
-  const sel = document.createElement("select");
-  Object.keys(models).forEach((k) => {
-    const o = document.createElement("option");
-    o.value = k; o.textContent = models[k].label;
-    sel.appendChild(o);
-  });
-  selWrap.appendChild(sel);
-  const nameField = el("div", "field");
-  nameField.innerHTML = "<label>" + t.sampleName + "</label>";
-  const nameInput = document.createElement("input");
-  nameInput.type = "text";
-  nameInput.placeholder = t.sampleNamePh;
-  nameField.appendChild(nameInput);
-
-  const grid = el("div", "comp-grid");
-  const go = el("button", "btn primary", t.generate);
-  const msg = el("div", "comp-msg");
-  const drawComp = () => {
-    const m = models[sel.value];
-    if (!m) return;
-    grid.innerHTML = "";
-    m.items.forEach(([label], i) => {
-      const cell = el("div", "comp-cell");
-      cell.innerHTML = '<span class="cl">' + label + "</span>";
-      const inp = document.createElement("input");
-      inp.type = "number"; inp.min = "0"; inp.step = "0.01"; inp.placeholder = "0";
-      inp.setAttribute("data-ci", String(i));
-      cell.appendChild(inp);
-      grid.appendChild(cell);
-    });
-  };
-  sel.onchange = drawComp;
-  drawComp();
-  go.onclick = () => {
-    const m = models[sel.value];
-    const inputs = Array.from(grid.querySelectorAll("input[data-ci]"));
-    let sum = 0;
-    const ws = inputs.map((inp) => { const v = Number(inp.value); const w = Number.isFinite(v) && v > 0 ? v : 0; sum += w; return w; });
-    if (sum <= 0) { msg.textContent = t.needPercent; msg.className = "comp-msg warn"; return; }
-    const v = new Array(25).fill(0);
-    ws.forEach((w, i) => {
-      if (!w) return;
-      const coords = m.items[i][1];
-      for (let d = 0; d < 25; d++) v[d] += (w / sum) * coords[d];
-    });
-    const nm = (nameInput.value || "").trim() ||
-      (sel.value === "mofang" ? t.estNameMofang : t.estNameWegene) + " " + Math.round(sum) + "%";
-    loadSample({ name: nm, v, src: "composition" });
-  };
-  pComp.append(selWrap, nameField, grid, go, msg);
+  pComp.append(compositionForm("pickerComposition", t.generate));
 
   /* 粘贴 */
   const ta = el("textarea");
@@ -1360,13 +1433,14 @@ function bind() {
 
 /* ---------------- boot ---------------- */
 const libraryReady = loadLibrary();
+const componentModelsReady = loadModels();
 (async function boot() {
   if (returningFromCheckout && !location.hash) history.replaceState(null, "", reportViewHash(state.view));
   bind();
   render();
   reportCheckout.sync(state.sample);
   try {
-    await Promise.all([libraryReady.then(loadAncestryModels), loadModels()]);
+    await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
     if (!workbenchSection && ["matches", "breakdown", "heatmap"].includes(state.view) && !state.sample) {

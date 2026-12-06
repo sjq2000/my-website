@@ -282,15 +282,25 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .tab:hover { color: var(--text); background: var(--panel-2); }
 .tab.active { color: var(--text); background: var(--panel-2); border-color: var(--line-strong); }
 
+.upload-alternatives { margin-top: 18px; }
+.upload-alternatives-title { font-size: 17px; margin-bottom: 8px; }
+.upload-alternatives .card-head h3,
+.upload-conversion summary { font-size: 15px; font-weight: 700; }
+.upload-conversion summary { cursor: pointer; }
+.upload-conversion .composition-form { margin-top: 12px; }
 .comp-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
   gap: 8px 12px; margin: 12px 0;
 }
 .comp-cell { display: flex; align-items: center; gap: 8px; }
-.comp-cell .cl { flex: 1; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.comp-cell input { width: 62px; padding: 5px 8px; font-size: 12.5px; text-align: right; }
+.comp-cell .cl { flex: 1; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.comp-cell input {
+  width: 62px; padding: 5px 8px; font: inherit; font-size: 12.5px; text-align: right;
+  background: var(--bg-soft); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+}
 .comp-msg { font-size: 12.5px; color: var(--muted); min-height: 18px; }
 .comp-msg.warn { color: var(--warn); }
+.composition-form button:disabled { opacity: .6; cursor: not-allowed; }
 .row-actions { display: flex; gap: 10px; margin-top: 10px; }
 :is(#generateAncestryEstimate, #saveAncestryEstimate):disabled { opacity: .6; cursor: not-allowed; }
 
