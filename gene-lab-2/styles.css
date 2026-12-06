@@ -282,11 +282,9 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .tab:hover { color: var(--text); background: var(--panel-2); }
 .tab.active { color: var(--text); background: var(--panel-2); border-color: var(--line-strong); }
 
-.upload-alternatives { margin-top: 18px; }
-.upload-alternatives-title { font-size: 17px; margin-bottom: 8px; }
-.upload-alternatives .card-head h3,
-.upload-conversion summary { font-size: 15px; font-weight: 700; }
-.upload-conversion summary { cursor: pointer; }
+.upload-source + .upload-source { margin-top: 18px; }
+.upload-source-title { font-size: 17px; margin-bottom: 8px; }
+.upload-source .card-head h3 { font-size: 15px; font-weight: 700; }
 .upload-conversion .composition-form { margin-top: 12px; }
 .comp-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));

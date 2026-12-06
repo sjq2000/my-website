@@ -81,7 +81,7 @@ const I18N = {
     savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
     sampleSaved: "已保存到「已保存样本」", saveSampleError: "浏览器无法保存样本。", deleteSampleError: "浏览器无法删除已保存的样本。",
     fit: "拟合距离", residual: "残差",
-    srcOwn: "已有 G25 坐标", srcOwnHint: "粘贴 25 维坐标或选择文件",
+    srcOwn: "已有 G25 坐标", srcOwnTitle: "G25 坐标", srcOwnHint: "粘贴 25 维坐标或选择文件",
     noCoordinates: "没有 G25 坐标", srcConversion: "23魔方 / 微基因转换",
     srcConversionHint: "填写检测报告里的成分百分比。只填你有的成分即可。",
     conversionName: "转换结果名称",
@@ -167,7 +167,7 @@ const I18N = {
     savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
     sampleSaved: "Added to saved coordinates", saveSampleError: "The browser could not save this sample.", deleteSampleError: "The browser could not delete the saved sample.",
     fit: "Fit distance", residual: "Residual",
-    srcOwn: "I have G25 coordinates", srcOwnHint: "Paste your 25 coordinates or choose a file",
+    srcOwn: "I have G25 coordinates", srcOwnTitle: "G25 coordinates", srcOwnHint: "Paste your 25 coordinates or choose a file",
     noCoordinates: "I don’t have G25 coordinates", srcConversion: "23Mofang / WeGene conversion",
     srcConversionHint: "Enter the ancestry percentages from your report. Fill in the components you have.",
     conversionName: "Converted sample name",
@@ -227,7 +227,7 @@ const state = {
   view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : "start"),
   sample: readActiveSample(),
   coordinateDraft: "",
-  compositionDraft: { model: "mofang", name: "", percentages: {}, open: false },
+  compositionDraft: { model: "mofang", name: "", percentages: {} },
   estSize: LS.get("gl2-est-size", 4),
   estimateName: "",
   lib: [],
@@ -1026,10 +1026,14 @@ function viewUpload() {
   wrap.appendChild(head);
 
   /* --- 方案 A：自己的坐标 --- */
+  const own = el("section", "upload-source");
+  const ownTitle = el("h2", "upload-source-title", t.srcOwn);
+  ownTitle.id = "ownReportCoordinates";
+  own.setAttribute("aria-labelledby", ownTitle.id);
   const c1 = el("div", "card");
-  const h1 = el("div", "card-head");
-  h1.innerHTML = "<h2>" + t.srcOwn + "</h2><span class=\"sub\">" + t.srcOwnHint + "</span>";
-  c1.appendChild(h1);
+  const coordinateHead = el("div", "card-head");
+  coordinateHead.append(el("h3", "", t.srcOwnTitle), el("span", "sub", t.srcOwnHint));
+  c1.appendChild(coordinateHead);
   const ta = el("textarea");
   ta.id = "reportCoordinateDraft";
   ta.placeholder = "Sample: 0.09,-0.44,0.03,...（25 个数字）";
@@ -1071,25 +1075,25 @@ function viewUpload() {
   browse.onclick = openPicker;
   bar.append(bLoad, fileBtn, bSave, browse, fileInput);
   c1.appendChild(bar);
-  wrap.appendChild(c1);
+  own.append(ownTitle, c1);
+  wrap.append(own);
 
-  const alternatives = el("section", "upload-alternatives");
-  const alternativeTitle = el("h2", "upload-alternatives-title", t.noCoordinates);
+  const alternatives = el("section", "upload-source");
+  const alternativeTitle = el("h2", "upload-source-title", t.noCoordinates);
   alternativeTitle.id = "noReportCoordinates";
   alternatives.setAttribute("aria-labelledby", alternativeTitle.id);
   alternatives.append(alternativeTitle);
 
-  const conversion = el("details", "card upload-conversion");
-  conversion.open = state.compositionDraft.open;
-  conversion.ontoggle = () => { if (conversion.isConnected) state.compositionDraft.open = conversion.open; };
-  const conversionSummary = el("summary", "", t.srcConversion);
-  conversion.append(conversionSummary, el("p", "note-line", t.srcConversionHint),
+  const conversion = el("div", "card upload-conversion");
+  const conversionHead = el("div", "card-head");
+  conversionHead.append(el("h3", "", "① " + t.srcConversion));
+  conversion.append(conversionHead, el("p", "note-line", t.srcConversionHint),
     compositionForm("uploadComposition", t.reportStart, state.compositionDraft));
   alternatives.append(conversion);
 
   const c2 = el("div", "card");
   const h2 = el("div", "card-head");
-  h2.append(el("h3", "", t.srcEst), el("span", "sub", t.srcEstHint));
+  h2.append(el("h3", "", "② " + t.srcEst), el("span", "sub", t.srcEstHint));
   c2.appendChild(h2);
 
   const accRow = el("div", "field");
