@@ -921,7 +921,7 @@ const componentLabelsEn = {
   雅库特: "Yakut", 布里亚特: "Buryat", "纳西/彝族": "Naxi/Yi", 畲族: "She", 高山族群: "Taiwan Indigenous"
 };
 
-function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "", percentages: {} }) {
+function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "", percentages: {} }, saveLabel = "") {
   const t = T();
   const form = el("form", "composition-form");
   const modelSelect = el("select");
@@ -945,9 +945,18 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
   const grid = el("div", "comp-grid");
   const submit = el("button", "btn primary", actionLabel);
   submit.type = "submit";
+  submit.value = "report";
+  const actions = el("div", saveLabel ? "row-actions" : "");
+  actions.appendChild(submit);
+  if (saveLabel) {
+    const save = el("button", "btn", saveLabel);
+    save.type = "submit";
+    save.value = "save";
+    actions.appendChild(save);
+  }
   const message = el("p", "comp-msg");
   message.setAttribute("role", "status");
-  form.append(modelField, nameField, grid, submit, message);
+  form.append(modelField, nameField, grid, actions, message);
 
   function drawComponents() {
     const percentages = draft.percentages[draft.model] ??= [];
@@ -1004,7 +1013,9 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
     }
     const modelName = draft.model === "mofang" ? t.estNameMofang : t.estNameWegene;
     const name = nameInput.value.trim() || modelName + " " + Math.round(total) + "%";
-    loadSample({ name, v, src: "composition" });
+    const sample = { name, v, src: "composition" };
+    if (event.submitter?.value === "save") saveSample(sample);
+    else loadSample(sample);
   };
 
   if (state.models) initModels();
@@ -1088,7 +1099,7 @@ function viewUpload() {
   const conversionHead = el("div", "card-head");
   conversionHead.append(el("h3", "", "① " + t.srcConversion));
   conversion.append(conversionHead, el("p", "note-line", t.srcConversionHint),
-    compositionForm("uploadComposition", t.reportStart, state.compositionDraft));
+    compositionForm("uploadComposition", t.reportStart, state.compositionDraft, t.save));
   alternatives.append(conversion);
 
   const c2 = el("div", "card");
