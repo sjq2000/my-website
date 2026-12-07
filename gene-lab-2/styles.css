@@ -422,3 +422,16 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
   :is(#payReport, #developerBtn) { padding-inline: 8px; font-size: 11px; }
   .lab-toolbar-actions:has(#payReport:not([hidden])) .plan-badge { display: none; }
 }
+
+
+/* ---- 现代/古代 切换 ---- */
+.era-switch {
+  display: inline-flex; gap: 4px; margin: 2px 0 14px;
+  padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft);
+}
+.era-btn {
+  border: 0; background: transparent; color: var(--muted);
+  font: inherit; font-size: 12.5px; padding: 5px 14px; border-radius: 8px; cursor: pointer;
+}
+.era-btn:hover { color: var(--text); }
+.era-btn.active { background: var(--accent); color: #04121b; font-weight: 600; }

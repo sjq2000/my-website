@@ -237,7 +237,8 @@ const state = {
   ancestryModels: [],
   breakdownModel: LS.get("gl2-breakdown-model", "auto"),
   showAllComponents: LS.get("gl2-all-components", false),
-  breakdown: null
+  breakdown: null,
+  matchEra: LS.get("gl2-match-era", "all")
 };
 
 const $ = (s) => document.querySelector(s);
@@ -376,6 +377,7 @@ function persist() {
   LS.set("gl2-lang", state.lang);
   LS.set("gl2-theme", state.theme);
   LS.set("gl2-view", state.view);
+  LS.set("gl2-match-era", state.matchEra);
   LS.set("gl2-est-size", state.estSize);
   LS.set("gl2-breakdown-model", state.breakdownModel);
   LS.set("gl2-all-components", state.showAllComponents);
@@ -623,14 +625,46 @@ function reportAccessNote() {
   return notice;
 }
 
+function eraOf(row) {
+  return row.src === "ancient" ? "ancient" : "modern";
+}
+
+function filteredResults() {
+  const era = state.matchEra || "all";
+  if (era === "all") return state.results;
+  return state.results.filter((r) => eraOf(r) === era);
+}
+
+function eraSwitch() {
+  const t = T();
+  const opts = [
+    ["all", t.eraAll || "全部", t.eraAllEn || "All"],
+    ["modern", t.eraModern || "现代", t.eraModernEn || "Modern"],
+    ["ancient", t.eraAncient || "古代", t.eraAncientEn || "Ancient"]
+  ];
+  const box = el("div", "era-switch");
+  opts.forEach(([value, zh, en]) => {
+    const b = el("button", "era-btn" + (state.matchEra === value ? " active" : ""), state.lang === "en" ? en : zh);
+    b.type = "button";
+    b.onclick = () => {
+      state.matchEra = value;
+      persist();
+      render();
+    };
+    box.appendChild(b);
+  });
+  return box;
+}
+
 function matchesTable(limit) {
   const t = T();
+  const rows = filteredResults();
   const wrap = el("div", "table-wrap");
   const table = el("table", "rows");
   table.innerHTML = '<thead><tr><th class="rank">' + t.rank + "</th><th>" + t.sample +
     '</th><th class="num">' + t.distance + "</th><th>" + t.tier + "</th></tr></thead>";
   const tb = el("tbody");
-  state.results.slice(0, limit).forEach((r, i) => {
+  rows.slice(0, limit).forEach((r, i) => {
     const locked = !hasFullReport() && i >= freeMatchLimit;
     const tr = el("tr", locked ? "locked-row" : "");
     tr.appendChild(el("td", "rank", String(i + 1)));
@@ -659,6 +693,7 @@ function cardsRow(limit) {
   head.innerHTML = '<h2>' + t.matchesTitle + "</h2><span class=\"sub\">" + t.matchesSub + "</span>";
   card.appendChild(head);
   if (!state.sample) { card.appendChild(el("div", "empty", t.noSample)); return card; }
+  card.appendChild(eraSwitch());
   card.appendChild(matchesTable(limit));
   return card;
 }
