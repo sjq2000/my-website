@@ -373,7 +373,7 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .heatmap-open { margin-top: 12px; }
 @media (max-width: 550px) { .heatmap-controls { grid-template-columns: 1fr; } }
 
-.heatmap-globe-stage { position: relative; height: clamp(380px, 46vw, 640px); max-width: 940px; margin-inline: auto; overflow: hidden; isolation: isolate; background: #101e2c; border-radius: 12px; }
+.heatmap-globe-stage { position: relative; height: clamp(420px, 40vw, 680px); overflow: hidden; isolation: isolate; background: #101e2c; border-radius: 12px; }
 .heatmap-globe, .heatmap-globe-labels { position: absolute; inset: 0; width: 100%; height: 100%; }
 .heatmap-globe { display: block; cursor: grab; touch-action: none; }
 .heatmap-globe:active { cursor: grabbing; }
@@ -437,8 +437,23 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .era-btn.active { background: var(--accent); color: #04121b; font-weight: 600; }
 
 
-/* ---- 热力图：工具与色阶跟随地图宽度 ---- */
-.heatmap-tools, .heatmap-controls { max-width: 940px; margin-left: auto; margin-right: auto; }
-@media (max-width: 760px) {
-  .heatmap-globe-stage { height: 380px; max-width: 100%; }
+
+
+/* ---- 热力图两栏：地图占主区，工具与图例放右侧 ---- */
+@media (min-width: 1200px) {
+  .heatmap-world {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto auto auto;
+    gap: 10px 20px;
+    align-items: start;
+  }
+  .heatmap-globe-stage { grid-column: 1; grid-row: 1 / span 4; }
+  .heatmap-tools { grid-column: 2; grid-row: 1; margin-top: 0; }
+  .heatmap-legend { grid-column: 2; grid-row: 2; margin-top: 0; max-width: none; }
+  .heatmap-controls { grid-column: 2; grid-row: 3; margin-top: 0; }
+  .heatmap-world > .note-line, .heatmap-world > .heatmap-attribution { grid-column: 1 / -1; }
+}
+@media (max-width: 1199px) {
+  .heatmap-globe-stage { height: 420px; }
 }

@@ -547,7 +547,7 @@
       limit: defaultLimit,
       labels: !preview,
       grid: false,
-      selected: preview ? null : (selectedRegions.get(ranked) ?? scores.keys().next().value)
+      selected: preview ? null : (selectedRegions.get(ranked) ?? null)
     };
 
     function attach(...content) {
@@ -679,7 +679,7 @@
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', labels.heatmapMapLabel);
     const ctx = canvas.getContext('2d');
-    let selected = !drilldown ? null : (selectedRegions.get(ranked) ?? scores.keys().next().value);
+    let selected = !drilldown ? null : (selectedRegions.get(ranked) ?? null);
 
     function draw() {
       ctx.fillStyle = '#0c1928';
