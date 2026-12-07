@@ -1278,13 +1278,13 @@ function viewSaved() {
 /* ---------------- sample picker ---------------- */
 let populationFacetsRequest;
 
-function populationPicker(onPick) {
+function populationPicker(onPick, modernOnly) {
   populationFacetsRequest ??= fetchJson(["../assets/data/g25-facets.json?v=2"]).catch(() => {
     populationFacetsRequest = null;
     return null;
   });
   const dataReady = Promise.all([libraryReady, populationFacetsRequest]).then(([, facets]) => ({ samples: state.lib, facets }));
-  return window.SJQPopulationPicker.create(dataReady, state.lang, T().populationPicker, onPick);
+  return window.SJQPopulationPicker.create(dataReady, state.lang, T().populationPicker, onPick, { modernOnly: Boolean(modernOnly) });
 }
 
 function openPicker() {
@@ -1349,7 +1349,7 @@ function pickForSlot(index) {
     activeSlot = next;
     title.textContent = slotTitle();
     title.focus();
-  });
+  }, true);
   openModal(slotTitle(), picker);
   title.focus();
 }

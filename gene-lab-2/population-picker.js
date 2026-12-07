@@ -119,7 +119,7 @@
     return "";
   }
 
-  function create(dataReady, language, text, onPick) {
+  function create(dataReady, language, text, onPick, options = {}) {
     const box = element("div", "population-picker");
     const filters = element("div", "population-filters");
     const continent = selectField("continent", text.continent);
@@ -189,7 +189,9 @@
     setOptions(country.select, text.allCountries, [], "country", locale);
     dataReady.then(({ samples, facets }) => {
       if (!box.isConnected) return;
-      rows = prepareRows(samples, facets, language).map(row => ({ ...row, province: provinceOf(row.sample.name) }));
+      rows = prepareRows(samples, facets, language)
+        .filter(row => !options.modernOnly || row.sample.src !== "ancient")
+        .map(row => ({ ...row, province: provinceOf(row.sample.name) }));
       setOptions(continent.select, text.allContinents, rows, "continent", locale);
       updateCountries();
       continent.select.onchange = updateCountries;
