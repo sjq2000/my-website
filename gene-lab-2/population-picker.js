@@ -166,7 +166,9 @@
 
     function showMatches() {
       const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
-      const wantProvince = country.select.value === "CN" ? provinceFilter.select.value : "";
+      const cval = country.select.value;
+      const isChina = cval === "CN" || cval === "中国" || cval === "China";
+      const wantProvince = isChina ? provinceFilter.select.value : "";
       matching = fromContinent().filter(row =>
         (!country.select.value || row.country === country.select.value) &&
         (!wantProvince || row.province === wantProvince) &&
@@ -192,7 +194,8 @@
       updateCountries();
       continent.select.onchange = updateCountries;
       country.select.onchange = () => {
-        provinceFilter.field.hidden = country.select.value !== "CN";
+        const cv = country.select.value;
+        provinceFilter.field.hidden = !(cv === "CN" || cv === "中国" || cv === "China");
         if (provinceFilter.field.hidden) provinceFilter.select.value = "";
         showMatches();
       };
