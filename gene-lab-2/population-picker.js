@@ -97,12 +97,38 @@
     select.disabled = !sorted.length;
   }
 
+
+  // 中国省级（按人群名里的拼音段识别）
+  const provinces = [
+    ["北京", "beijing"], ["天津", "tianjin"], ["河北", "hebei"], ["山西", "shanxi"],
+    ["内蒙古", "inner_mongolia"], ["辽宁", "liaoning"], ["吉林", "jilin"], ["黑龙江", "heilongjiang"],
+    ["上海", "shanghai"], ["江苏", "jiangsu"], ["浙江", "zhejiang"], ["安徽", "anhui"],
+    ["福建", "fujian"], ["江西", "jiangxi"], ["山东", "shandong"], ["河南", "henan"],
+    ["湖北", "hubei"], ["湖南", "hunan"], ["广东", "guangdong"], ["广西", "guangxi"],
+    ["海南", "hainan"], ["重庆", "chongqing"], ["四川", "sichuan"], ["贵州", "guizhou"],
+    ["云南", "yunnan"], ["西藏", "tibet"], ["陕西", "shaanxi"], ["甘肃", "gansu"],
+    ["青海", "qinghai"], ["宁夏", "ningxia"], ["新疆", "xinjiang"], ["台湾", "taiwan"],
+    ["香港", "hong_kong"], ["澳门", "macau"]
+  ];
+
+  function provinceOf(name) {
+    const lower = String(name).toLowerCase();
+    for (const [zh, py] of provinces) {
+      if (lower.includes(py)) return zh;
+    }
+    return "";
+  }
+
   function create(dataReady, language, text, onPick) {
     const box = element("div", "population-picker");
     const filters = element("div", "population-filters");
     const continent = selectField("continent", text.continent);
     const country = selectField("country", text.country);
-    filters.append(continent.field, country.field);
+    const provinceFilter = selectField("province", language === "zh" ? "省份" : "Province");
+    provinceFilter.field.hidden = true;
+    provinceFilter.select.append(new Option(language === "zh" ? "全部省份" : "All provinces", ""));
+    provinces.forEach(([zh]) => provinceFilter.select.append(new Option(zh, zh)));
+    filters.append(continent.field, country.field, provinceFilter.field);
 
     const search = element("input");
     search.type = "search";
@@ -140,8 +166,11 @@
 
     function showMatches() {
       const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+      const wantProvince = country.select.value === "CN" ? provinceFilter.select.value : "";
       matching = fromContinent().filter(row =>
-        (!country.select.value || row.country === country.select.value) && terms.every(term => row.searchText.includes(term))
+        (!country.select.value || row.country === country.select.value) &&
+        (!wantProvince || row.province === wantProvince) &&
+        terms.every(term => row.searchText.includes(term))
       );
       shown = 0;
       list.replaceChildren();
@@ -158,11 +187,16 @@
     setOptions(country.select, text.allCountries, [], "country", locale);
     dataReady.then(({ samples, facets }) => {
       if (!box.isConnected) return;
-      rows = prepareRows(samples, facets, language);
+      rows = prepareRows(samples, facets, language).map(row => ({ ...row, province: provinceOf(row.sample.name) }));
       setOptions(continent.select, text.allContinents, rows, "continent", locale);
       updateCountries();
       continent.select.onchange = updateCountries;
-      country.select.onchange = showMatches;
+      country.select.onchange = () => {
+        provinceFilter.field.hidden = country.select.value !== "CN";
+        if (provinceFilter.field.hidden) provinceFilter.select.value = "";
+        showMatches();
+      };
+      provinceFilter.select.onchange = showMatches;
       search.oninput = showMatches;
       more.onclick = () => {
         const firstNew = shown;
