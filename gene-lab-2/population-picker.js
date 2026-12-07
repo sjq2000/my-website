@@ -93,7 +93,18 @@
       if (row[key]) options.set(row[key], row[key + "Name"]);
     }
     const sorted = [...options].sort((a, b) => a[1].localeCompare(b[1], locale));
-    select.replaceChildren(new Option(allLabel, ""), ...sorted.map(([value, label]) => new Option(label, value)));
+    const options2 = sorted.map(([value, label]) => new Option(label, value));
+    if (key === "country") {
+      const cn = options2.find(o => o.value === "中国" || o.value === "China" || o.value === "CN");
+      if (cn) {
+        options2.splice(options2.indexOf(cn), 1);
+        options2.unshift(cn);
+        cn.style.background = "#4a3a08";
+        cn.style.color = "#ffd76e";
+        cn.style.fontWeight = "600";
+      }
+    }
+    select.replaceChildren(new Option(allLabel, ""), ...options2);
     select.disabled = !sorted.length;
   }
 
@@ -111,10 +122,25 @@
     ["香港", "hong_kong"], ["澳门", "macau"]
   ];
 
+  const ethnicHome = [
+    [/uyghur|uygur/i, "新疆"], [/kazakh_china|kazakh_xinjiang|kyrgyz_china/i, "新疆"],
+    [/xibe|tajik_china|uzbek_china/i, "新疆"], [/tibetan|monpa|sherpa/i, "西藏"],
+    [/zhuang|maonan|mulao|gelao|jing_?china/i, "广西"], [/miao|bouyei|sui|dong_guizhou/i, "贵州"],
+    [/yi_|bai_|hani|dai_|lahu|wa_|naxi|lisu|jingpo|achang|pumi|nu_|derung|blang|jino/i, "云南"],
+    [/hui_ningxia|dongxiang|bonan|salar/i, "宁夏"], [/tu_|monguor/i, "青海"],
+    [/yugur/i, "甘肃"], [/tuva|daur|evenki|oroqen|inner_mongolia/i, "内蒙古"],
+    [/manchu|manju/i, "辽宁"], [/korean_china|korean_yanbian/i, "吉林"], [/hezhen|nanai/i, "黑龙江"],
+    [/she_/i, "福建"], [/tujia/i, "湖南"], [/yao_/i, "广西"], [/li_hainan|hainan_li/i, "海南"],
+    [/gaoshan|ami_|atayal|paiwan|bunun/i, "台湾"]
+  ];
+
   function provinceOf(name) {
     const lower = String(name).toLowerCase();
     for (const [zh, py] of provinces) {
       if (lower.includes(py)) return zh;
+    }
+    for (const [rx, zh] of ethnicHome) {
+      if (rx.test(name)) return zh;
     }
     return "";
   }
