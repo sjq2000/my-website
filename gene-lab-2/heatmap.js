@@ -37,7 +37,7 @@
     });
     if (locked) return Promise.all([geographyRequest]);
 
-    referenceRequest ??= loadJson('assets/data/heatmap-country-references.json?v=3').catch(error => {
+    referenceRequest ??= loadJson('assets/data/heatmap-country-references.json?v=5').catch(error => {
       referenceRequest = null;
       throw error;
     });
