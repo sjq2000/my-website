@@ -238,7 +238,7 @@ const state = {
   breakdownModel: LS.get("gl2-breakdown-model", "auto"),
   showAllComponents: LS.get("gl2-all-components", false),
   breakdown: null,
-  matchEra: LS.get("gl2-match-era", "all")
+  matchEra: LS.get("gl2-match-era", "modern")
 };
 
 const $ = (s) => document.querySelector(s);
@@ -630,21 +630,20 @@ function eraOf(row) {
 }
 
 function filteredResults() {
-  const era = state.matchEra || "all";
-  if (era === "all") return state.results;
+  const era = state.matchEra === "ancient" ? "ancient" : "modern";
   return state.results.filter((r) => eraOf(r) === era);
 }
 
 function eraSwitch() {
   const t = T();
   const opts = [
-    ["all", t.eraAll || "全部", t.eraAllEn || "All"],
     ["modern", t.eraModern || "现代", t.eraModernEn || "Modern"],
     ["ancient", t.eraAncient || "古代", t.eraAncientEn || "Ancient"]
   ];
   const box = el("div", "era-switch");
   opts.forEach(([value, zh, en]) => {
-    const b = el("button", "era-btn" + (state.matchEra === value ? " active" : ""), state.lang === "en" ? en : zh);
+    const current = state.matchEra === "ancient" ? "ancient" : "modern";
+    const b = el("button", "era-btn" + (current === value ? " active" : ""), state.lang === "en" ? en : zh);
     b.type = "button";
     b.onclick = () => {
       state.matchEra = value;
