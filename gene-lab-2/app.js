@@ -203,7 +203,7 @@ const returningFromCheckout = new URLSearchParams(location.search).has("session_
 const developerSessionKey = "gl2-developer-mode";
 const savedSamplesKey = "gl2-saved";
 const developerCodeHash = "78e370b587b145920213731b7c7c725e512b3b6577c51c800218a7c764c532ae";
-const demoPrefix = "Han_Beijing_(Northern_China_Profile)";
+const demoPrefix = "Han_Zhejiang_Hangzhou";
 const freeMatchLimit = 5;
 const freeComponentLimit = 2;
 
