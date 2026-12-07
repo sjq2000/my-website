@@ -5,7 +5,7 @@
   const checkoutKey = 'gl2-gene-report-current-order';
   const sessionPattern = /^cs_(live|test)_[A-Za-z0-9]{10,250}$/;
   const encoder = new TextEncoder();
-  const prices = { zh: { amount: 2900, currency: 'cny' }, en: { amount: 900, currency: 'usd' } };
+  const prices = { zh: { amount: 1900, currency: 'cny' }, en: { amount: 900, currency: 'usd' } };
   const frontEndOffers = {
     zh: { ...prices.zh, checkout: 'https://buy.stripe.com/4gM8wRdqR6ZbfZr8Of3ZK0f' },
     en: { ...prices.en, checkout: 'https://buy.stripe.com/28E5kF5Yp0AN8wZ6G73ZK0e' }

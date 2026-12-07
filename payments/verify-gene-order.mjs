@@ -1,5 +1,5 @@
 const reportOffers = {
-  zh: { amount: 2900, currency: 'cny' },
+  zh: { amount: 1900, currency: 'cny' },
   en: { amount: 900, currency: 'usd' }
 };
 
