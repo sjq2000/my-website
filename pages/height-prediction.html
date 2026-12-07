@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh">
 <head>
+  <script>
+    const heightDeveloperTicket = location.hash.startsWith('#developer=') ? location.hash.slice(11) : '';
+    if (heightDeveloperTicket) history.replaceState(history.state, '', location.pathname + location.search);
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="身高预测计算器，按出生年月和测量时间计算年龄，对比同龄平均身高并估算成年身高。">
   <title>【SJQ】身体数据实验室 | 身高预测计算器</title>
   <link rel="canonical" href="https://sjqlab.top/pages/height-prediction.html">
+  <meta name="referrer" content="strict-origin">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -274,6 +279,7 @@
     .report strong { color: #fff; }
     .report .hl { color: #00bfff; font-weight: 700; }
     .growth-chart-card {
+      position: relative;
       margin-bottom: 18px;
       padding: 18px;
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -307,7 +313,7 @@
       height: 390px;
     }
 
-    #growthChart {
+    #growthChart, #exampleGrowthChart {
       display: block;
       width: 100%;
       height: 100%;
@@ -362,81 +368,6 @@
 
 
 
-    /* Paid report upsell */
-    .paid-report-upsell {
-      margin: 22px 0 18px;
-      padding: 22px;
-      border-radius: 12px;
-      border: 1px solid rgba(0, 255, 136, 0.2);
-      background: linear-gradient(135deg, rgba(0, 255, 136, 0.08), rgba(0, 191, 255, 0.04));
-    }
-
-    .paid-report-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .paid-report-title {
-      color: #fff;
-      font-size: 18px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .paid-report-subtitle {
-      color: #aaa;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .paid-report-price {
-      color: #00ff88;
-      font-size: 28px;
-      font-weight: 900;
-      white-space: nowrap;
-    }
-
-    .paid-report-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .paid-report-item {
-      color: #bbb;
-      font-size: 13px;
-      line-height: 1.6;
-      padding: 12px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .paid-report-action {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-height: 44px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #00ff88, #00bfff);
-      color: #061010;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 800;
-      transition: all 0.3s;
-    }
-
-    .paid-report-action:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 22px rgba(0, 255, 136, 0.22);
-    }
-
-
     .growth-assessment {
       margin: 22px 0 18px;
       border-color: rgba(0, 255, 136, 0.16);
@@ -456,11 +387,6 @@
       margin-bottom: 18px;
     }
 
-    @media (max-width: 760px) {
-      .paid-report-head { flex-direction: column; }
-      .paid-report-list { grid-template-columns: 1fr; }
-      .paid-report-price { font-size: 24px; }
-    }
 
     footer {
       border-top: 1px solid rgba(255, 255, 255, 0.05);
@@ -568,33 +494,182 @@
     }
 
   
-    /* paid-report-upsell — 紧凑版（收进 680px 容器、清单化、按钮居中） */
-    .paid-report-upsell { max-width: 632px; margin: 22px auto 18px; padding: 20px; }
-    .paid-report-head { margin-bottom: 14px; align-items: center; gap: 12px; }
-    .paid-report-title { font-size: 16px; margin-bottom: 5px; }
-    .paid-report-subtitle { font-size: 13px; line-height: 1.65; }
-    .paid-report-price { font-size: 24px; }
-    .paid-report-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
-    .paid-report-item {
-      display: flex; align-items: flex-start; gap: 8px;
-      padding: 0; border: 0; background: none;
-      font-size: 13.5px; line-height: 1.6; color: #c6d3cf;
+    @media (max-width: 720px) { .summary-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+
+    /* 免费靶身高 */
+    .free-block { position: relative; }
+    .free-tag {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 11px; font-weight: 800; letter-spacing: .5px;
+      color: #00ff88; border: 1px solid rgba(0,255,136,.4);
+      background: rgba(0,255,136,.08); border-radius: 999px; padding: 2px 9px;
     }
-    .paid-report-item::before {
-      content: "\2713"; color: #00ff88; font-weight: 800;
-      font-size: 13px; line-height: 1.6; flex: none;
+    .target-head { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .target-sub { color: #888; font-size: 13px; margin-bottom: 16px; line-height: 1.7; }
+    .target-grid { grid-template-columns: 1fr 1fr 1fr !important; }
+    .target-value-lg {
+      margin-top: 14px; font-size: 30px; font-weight: 900; color: #00ff88; text-align: center;
     }
-    .paid-report-action {
-      display: flex; width: fit-content; min-width: 190px;
-      margin: 0 auto; padding: 0 30px; min-height: 40px;
-      font-size: 14px; border-radius: 8px;
+    html[data-theme="light"] .target-head { color: #111; }
+    html[data-theme="light"] .target-sub { color: #444; }
+    html[data-theme="light"] .target-value-lg { color: #06713f; }
+    html[data-theme="light"] .free-tag { color: #06713f; border-color: rgba(6,113,63,.4); background: #eaf7ef; }
+
+    /* 付费锁 */
+    .pay-lock, #growthChartCard { position: relative; }
+    #results.locked .summary-card:nth-child(3) .summary-value,
+    #results.locked .growth-chart-head,
+    #results.locked .growth-chart-wrap,
+    #results.locked .panel { filter: blur(7px); pointer-events: none; user-select: none; }
+    .lock-overlay {
+      position: absolute; inset: 0; display: none; place-items: center;
+      background: rgba(8, 11, 16, .72); border-radius: 12px; z-index: 5;
+    }
+    html[data-theme="light"] .lock-overlay { background: rgba(255,255,255,.72); }
+    .pay-lock.locked .lock-overlay { display: grid; }
+    .lock-card {
+      text-align: center; max-width: 340px; padding: 18px 20px;
+      background: #0f141c; border: 1px solid rgba(0,255,136,.3); border-radius: 12px;
+    }
+    html[data-theme="light"] .lock-card { background: #fff; border-color: rgba(6,113,63,.3); }
+    .lock-card p { color: #b9c6d1; font-size: 13px; margin-bottom: 10px; }
+    html[data-theme="light"] .lock-card p { color: #3a3a3a; }
+    .height-checkout {
+      display: inline-block; padding: 11px 14px; border: 0; border-radius: 9px; cursor: pointer;
+      background: linear-gradient(135deg,#00bfff,#0080ff); color: #04121b; font-weight: 800; font-size: 13.5px;
+    }
+    .lock-card .bundle {
+      display: block; margin: 10px auto 0; padding: 4px;
+      border: 0; background: none; color: #00ff88; font: inherit; font-size: 13px;
+      text-decoration: underline; cursor: pointer;
+    }
+    html[data-theme="light"] .lock-card .bundle { color: #06713f; }
+    #heightCheckoutNotice { margin: 12px 0; color: #9ce4ee; }
+    html[data-theme="light"] #heightCheckoutNotice { color: #08596a; }
+    #heightCheckoutRetry { margin-bottom: 12px; }
+    .growth-assessment .form-grid { margin-top: 15px; }
+    .growth-assessment h3 { margin: 12px 0 8px; }
+    .growth-assessment .metric-pills {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;
+    }
+    .growth-assessment .metric-pill {
+      display: grid; gap: 4px; border: 1px solid currentColor; border-radius: 8px; padding: 8px;
+    }
+    .growth-assessment .report-progress-head { display: flex; justify-content: space-between; }
+    .growth-assessment .report-progress-track { height: 7px; background: #64748b4d; border-radius: 8px; margin-top: 6px; }
+    .growth-assessment .report-progress-fill { height: 100%; background: #008a64; border-radius: 8px; }
+    .growth-assessment .report-table { width: 100%; }
+    html[data-theme="light"] .growth-assessment :is(h2, h3, p) { color: #233746; }
+    .height-developer {
+      border: 0; background: none; padding: 4px; margin-top: 4px;
+      color: #9ca3af; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline;
+    }
+    html[data-theme="light"] .height-developer { color: #536476; }
+    .height-assessment-summary {
+      color: #e6f3fb; font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    html[data-theme="light"] .height-assessment-summary { color: #233746; }
+    #heightAssessmentDetails[open] .height-assessment-summary { margin-bottom: 14px; }
+    #heightDeveloperStatus { color: #9ca3af; font-size: 13px; margin-top: 6px; }
+    html[data-theme="light"] #heightDeveloperStatus { color: #536476; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .target-grid { grid-template-columns: 1fr !important; } }
+
+    /* 区块标题 */
+    .sec-head { margin: 0 0 18px; }
+    .sec-title { font-size: 20px; font-weight: 800; color: #fff; }
+    .sec-sub { color: #888; font-size: 13px; margin-top: 4px; }
+    html[data-theme="light"] .sec-title { color: #111; }
+    html[data-theme="light"] .sec-sub { color: #444; }
+
+
+    /* 生长状态评估：不再折叠，直接展开 */
+    .height-assessment-open { margin-top: 8px; }
+    .height-assessment-open > .height-assessment-summary {
+      font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; cursor: default;
+    }
+    .height-assessment-open > .height-assessment-summary::marker { content: none; }
+    .height-assessment-open > p { color: #888; font-size: 13px; margin-bottom: 14px; }
+    html[data-theme="light"] .height-assessment-open > .height-assessment-summary { color: #111; }
+    html[data-theme="light"] .height-assessment-open > p { color: #444; }
+
+    /* 生长评估结果 */
+    #heightAssessmentReport { margin-top: 16px; }
+    .ga-card {
+      border: 1px solid rgba(0,255,136,.18); background: rgba(0,255,136,.05);
+      border-radius: 12px; padding: 18px;
+    }
+    .ga-score { font-size: 30px; font-weight: 900; color: #00ff88; }
+    .ga-score small { font-size: 13px; color: #8b9aa7; font-weight: 600; margin-left: 6px; }
+    .ga-row { display: grid; grid-template-columns: 120px 1fr 90px; gap: 10px; align-items: center; margin-top: 8px; }
+    .ga-row .ga-l { font-size: 12.5px; color: #8b9aa7; }
+    .ga-row .ga-t { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .ga-row .ga-t i { display: block; height: 100%; background: linear-gradient(90deg,#00bfff,#00ff88); }
+    .ga-row .ga-v { text-align: right; font-size: 12.5px; color: #cfd9e0; font-variant-numeric: tabular-nums; }
+    .ga-tips { margin-top: 12px; color: #b9c6d1; font-size: 13px; line-height: 1.8; }
+    .ga-tips b { color: #fff; }
+    .ga-locked .ga-body { filter: blur(6px); pointer-events: none; user-select: none; }
+    .ga-cta { margin-top: 14px; text-align: center; }
+    .ga-cta button {
+      display: inline-block; padding: 10px 18px; border: 0; border-radius: 9px; cursor: pointer;
+      background: linear-gradient(135deg,#00bfff,#0080ff); color: #04121b;
+      font-family: inherit; line-height: inherit; font-weight: 800; font-size: 13.5px;
+    }
+    html[data-theme="light"] .ga-card { background: #eaf7ef; border-color: rgba(6,113,63,.25); }
+    html[data-theme="light"] .ga-score { color: #06713f; }
+    html[data-theme="light"] .ga-row .ga-l { color: #444; }
+    html[data-theme="light"] .ga-row .ga-v { color: #111; }
+    html[data-theme="light"] .ga-tips { color: #333; }
+    html[data-theme="light"] .ga-tips b { color: #000; }
+    .report-example-link {
+      display: block; margin: 7px auto 0; padding: 2px 4px; border: 0;
+      background: none; color: #bbd1e4; font: inherit; font-size: 13px;
+      text-decoration: underline; cursor: pointer;
+    }
+    html[data-theme="light"] .report-example-link { color: #185c79; }
+    .report-example {
+      width: min(720px, calc(100% - 24px)); max-height: 88vh; max-height: 88dvh;
+      margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+      background: #101820; color: #e0eaf2; border: 1px solid #3b5467; border-radius: 14px;
+    }
+    .report-example::backdrop { background: rgba(4, 10, 16, .76); }
+    .report-example-header {
+      position: sticky; top: 0; z-index: 1; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; padding: 14px 18px;
+      background: #101820; border-bottom: 1px solid #3b5467;
+    }
+    .report-example-header h2 { margin: 0; font-size: 19px; }
+    .report-example-close {
+      padding: 6px 10px; border: 1px solid #526c81; border-radius: 8px;
+      background: transparent; color: inherit; font: inherit; cursor: pointer;
+    }
+    .report-example-content { padding: 16px 18px 22px; }
+    .report-example-content > p { margin: 0 0 14px; color: #b9c6d1; font-size: 14px; line-height: 1.6; }
+    .report-example h3 { margin: 18px 0 10px; font-size: 16px; }
+    .report-example .growth-chart-card { margin: 12px 0; }
+    .report-example .growth-chart-wrap { height: 270px; }
+    .report-example .report { margin: 10px 0; }
+    .report-example .table-wrap { margin: 0; }
+    .report-example table { min-width: 0; }
+    .report-example th, .report-example td { padding: 10px 12px; }
+    .report-example .ga-row { grid-template-columns: minmax(56px, 92px) 1fr 80px; }
+    html[data-theme="light"] .report-example,
+    html[data-theme="light"] .report-example-header { background: #fff; color: #233746; border-color: #a4b8c8; }
+    html[data-theme="light"] .report-example-content > p { color: #334b61; }
+    html[data-theme="light"] .report-example .growth-chart-title { color: #233746; }
+    @media (max-width: 480px) {
+      .report-example-content { padding: 12px; }
+      .report-example .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px; }
+      .report-example .summary-card { padding: 8px 3px; }
+      .report-example .summary-value { font-size: 16px; }
+      .report-example .summary-label { font-size: 11px; }
     }
 
-    /* 与正文容器对齐 */
-    .paid-report-upsell { max-width: 832px; margin-left: auto; margin-right: auto; }
+    /* 分享卡去掉 */
+    .height-share { display: none !important; }
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
-  <script src="../assets/theme.js?v=16"></script>
+  <script src="../assets/theme.js?v=17"></script>
 </head>
 <body>
   <nav>
@@ -611,13 +686,12 @@
           <a href="testosterone.html">睾酮评估</a>
           <a href="muscle-potential.html">增肌潜力计算器</a>
           <a href="bio-age-calculator.html">生理年龄计算器</a>
-          <a href="gene-lab.html">基因分析实验室</a>
-          <a href="../gene-lab-2/index.html">基因实验室 2</a>
+          <a href="../gene-lab-2/index.html">基因实验室</a>
           <a href="private-service.html">私人分析服务</a>
+          <a href="../support.html">支持宋珏清</a>
         </div>
       </li>
       <li><a href="column.html">专栏</a></li>
-      <li><a href="records.html">个人记录</a></li>
     </ul>
   </nav>
 
@@ -629,7 +703,35 @@
       <p>输入出生时间、测量时间和当前身高，估算同龄位置与成年身高参考值。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel free-block">
+      <div class="free-tag">免费</div>
+      <div class="target-head">1　遗传靶身高（粗略）</div>
+      <div class="form-grid target-grid">
+        <div class="input-group">
+          <label>性别</label>
+          <select id="targetSex">
+            <option value="male">男生</option>
+            <option value="female">女生</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>父亲身高（cm）</label>
+          <input type="number" id="fatherHeight" placeholder="例如：175" min="120" max="220" step="0.1">
+        </div>
+        <div class="input-group">
+          <label>母亲身高（cm）</label>
+          <input type="number" id="motherHeight" placeholder="例如：162" min="120" max="220" step="0.1">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="updateTargetHeight()">计算靶身高</button>
+      <div class="target-value-lg" id="targetValue" hidden>--</div>
+    </div>
+
+    <div class="panel" id="heightPredictionForm">
+      <div class="sec-head">
+        <div class="sec-title">2　成年身高预测（精确）</div>
+        <div class="sec-sub">按出生时间、测量时间和当前身高，估算同龄百分位与成年身高。</div>
+      </div>
       <div class="form-grid">
         <div class="input-group">
           <label>性别</label>
@@ -664,108 +766,174 @@
       <p class="note">结果仅作发育趋势参考，实际成年身高还会受到遗传、营养、睡眠、运动和发育节奏影响。</p>
     </div>
 
-    <div class="results" id="results">
-      <div class="summary-grid">
-        <div class="summary-card">
-          <div class="summary-value" id="ageValue">--</div>
-          <div class="summary-label">当前年龄</div>
+    <div id="heightCheckoutNotice" data-no-translate="true" role="status" tabindex="-1" hidden></div>
+    <button type="button" id="heightCheckoutRetry" class="btn-primary" hidden>再次核对付款</button>
+    <div class="results pay-lock locked" id="results">
+      <div id="heightPredictionReport">
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-value" id="ageValue">--</div>
+            <div class="summary-label">当前年龄</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-value" id="percentileValue">--</div>
+            <div class="summary-label">同龄百分位</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-value" id="adultValue" data-height-paid inert>--</div>
+            <div class="summary-label" id="adultHeightLabel">预测成年身高（解锁可见）</div>
+          </div>
         </div>
-        <div class="summary-card">
-          <div class="summary-value" id="percentileValue">--</div>
-          <div class="summary-label">同龄百分位</div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-value" id="adultValue">--</div>
-          <div class="summary-label">预测成年身高</div>
-        </div>
-      </div>
 
-      <div class="growth-chart-card" id="growthChartCard">
-        <div class="growth-chart-head">
-          <div class="growth-chart-title" id="growthChartTitle">身高发育曲线</div>
-          <div class="growth-chart-meta">年龄（岁） · 身高（cm）</div>
+        <div class="growth-chart-card" id="growthChartCard">
+          <div class="lock-overlay"><div class="lock-card">
+            <p>查看成年身高估算、同龄百分位、发育曲线与解读。</p>
+            <button type="button" class="height-checkout" data-height-buy="hp" data-checkout-url="https://buy.stripe.com/eVq3cx9aBbfrdRj7Kb3ZK0b">解锁成年身高预测报告 · US$4.80</button>
+            <button type="button" class="bundle" data-height-buy="both" data-checkout-url="https://buy.stripe.com/bJe6oJ2MddnzbJbd4v3ZK0d">加购生长评估，两份共 US$8.00</button>
+            <button type="button" class="report-example-link" id="openHeightReportExample" aria-haspopup="dialog">看示例报告</button>
+          </div></div>
+          <div class="growth-chart-head" data-height-paid inert>
+            <div class="growth-chart-title" id="growthChartTitle">身高发育曲线</div>
+            <div class="growth-chart-meta">年龄（岁） · 身高（cm）</div>
+          </div>
+          <div class="growth-chart-wrap" data-height-paid inert>
+            <canvas id="growthChart" aria-label="身高发育百分位曲线"></canvas>
+          </div>
         </div>
-        <div class="growth-chart-wrap">
-          <canvas id="growthChart" aria-label="身高发育百分位曲线"></canvas>
-        </div>
-      </div>
 
-      <div class="panel">
-        <div class="report" id="reportText"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>指标</th>
-                <th>结果</th>
-              </tr>
-            </thead>
-            <tbody id="resultRows"></tbody>
-          </table>
+        <div class="panel" data-height-paid inert>
+          <div class="report" id="reportText" data-no-translate="true"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>指标</th>
+                  <th>结果</th>
+                </tr>
+              </thead>
+              <tbody id="resultRows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
+
+    <section class="panel growth-assessment" id="heightAssessment">
+      <section id="heightAssessmentDetails" class="height-assessment-open">
+        <div class="height-assessment-summary">3　青少年生长状态评估</div>
+        <p>结合营养、睡眠和运动，查看生长支持度与身高参考解读。</p>
+        <div id="heightAssessmentForm">
+          <p>可补填以下项目。留空的项目会使用模型默认值。</p>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="vitaminD">血清25羟基维生素D（ng/mL）</label>
+              <input type="number" id="vitaminD" placeholder="未填按22计算" min="0" max="100" step="0.1">
+            </div>
+            <div class="input-group">
+              <label for="animalProtein">动物蛋白质摄入量（g/天）</label>
+              <input type="number" id="animalProtein" placeholder="未填按40计算" min="0" max="200" step="1">
+            </div>
+            <div class="input-group">
+              <label for="calciumIntake">Ca摄入量（mg/天）</label>
+              <input type="number" id="calciumIntake" placeholder="未填按500计算" min="0" max="2500" step="10">
+            </div>
+            <div class="input-group">
+              <label for="sleepHours">睡眠时长（小时/天）</label>
+              <input type="number" id="sleepHours" placeholder="未填按7计算" min="0" max="14" step="0.1">
+            </div>
+            <div class="input-group">
+              <label for="exerciseLevel">运动情况</label>
+              <select id="exerciseLevel">
+                <option value="">未填按偶尔运动计算</option>
+                <option value="0">完全不运动</option>
+                <option value="25">很少运动</option>
+                <option value="50">偶尔运动</option>
+                <option value="75">规律运动</option>
+                <option value="100">经常运动</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" id="heightAssessmentGenerate" class="btn-primary">更新生长评估</button>
+        </div>
+        <div id="heightAssessmentReport" hidden>
+          <div class="ga-card" id="heightAssessmentCard">
+            <div class="ga-body" id="heightAssessmentBody" hidden></div>
+            <div class="ga-tips" id="heightAssessmentNote" hidden>请先计算上方的成年身高，再查看生长状态评估。</div>
+            <div class="ga-cta" id="heightAssessmentOffer" hidden>
+              <button type="button" data-height-buy="both">解锁两份报告 · US$8.00</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
   </div>
 
-
-    <div class="panel growth-assessment">
-      <h2>青少年生长状态评估</h2>
-      <p>填写营养相关指标，生成完整报告后查看营养状态、潜在身高亏损和补足后的参考身高。</p>
-      <div class="form-grid">
-        <div class="input-group">
-          <label>血清25羟基维生素D（ng/mL）</label>
-          <input type="number" id="vitaminD" placeholder="未填按22计算" min="0" max="100" step="0.1">
-        </div>
-        <div class="input-group">
-          <label>动物蛋白质摄入量（g/天）</label>
-          <input type="number" id="animalProtein" placeholder="未填按40计算" min="0" max="200" step="1">
-        </div>
-        <div class="input-group">
-          <label>Ca摄入量（mg/天）</label>
-          <input type="number" id="calciumIntake" placeholder="未填按500计算" min="0" max="2500" step="10">
-        </div>
-        <div class="input-group">
-          <label>睡眠时长（小时/天）</label>
-          <input type="number" id="sleepHours" placeholder="未填按7计算" min="0" max="14" step="0.1">
-        </div>
-        <div class="input-group">
-          <label>运动情况</label>
-          <select id="exerciseLevel">
-            <option value="">未填按偶尔运动计算</option>
-            <option value="0">完全不运动</option>
-            <option value="25">很少运动</option>
-            <option value="50">偶尔运动</option>
-            <option value="75">规律运动</option>
-            <option value="100">经常运动</option>
-          </select>
-        </div>
-      </div>
+  <dialog class="report-example" id="report-example" aria-labelledby="heightReportExampleTitle">
+    <div class="report-example-header">
+      <h2 id="heightReportExampleTitle">报告示例</h2>
+      <form method="dialog"><button class="report-example-close" type="submit" autofocus>关闭</button></form>
     </div>
-
-
-    <!-- paid-report-upsell:start -->
-    <div class="paid-report-upsell">
-      <div class="paid-report-head">
-        <div>
-          <div class="paid-report-title">生成青少年生长状态评估</div>
-          <div class="paid-report-subtitle">身高预测免费。完整报告会结合维生素D、动物蛋白、钙摄入、睡眠和运动，评估生长状态与生长潜能。</div>
+    <div class="report-example-content">
+      <p>以下使用虚构数据，展示你购买后会看到的内容。</p>
+      <section aria-labelledby="examplePredictionTitle">
+        <h3 id="examplePredictionTitle">成年身高预测报告 · US$4.80</h3>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-value">16.0 <span>岁</span></div>
+            <div class="summary-label">当前年龄</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-value" id="exampleHeightPercentile"></div>
+            <div class="summary-label">同龄百分位</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-value" id="exampleAdultHeight"></div>
+            <div class="summary-label">预测成年身高</div>
+          </div>
         </div>
-        <div class="paid-report-price">¥9.9</div>
-      </div>
-      <div class="paid-report-list">
-        <div class="paid-report-item">综合进度：营养、睡眠、运动加权评估</div>
-        <div class="paid-report-item">潜在影响：估算可能亏损的成年身高</div>
-        <div class="paid-report-item">补足参考：给出优化后的身高参考值</div>
-      </div>
-      <a class="paid-report-action" href="paid-report.html">购买生长状态评估</a>
+        <div class="growth-chart-card">
+          <div class="growth-chart-head">
+            <div class="growth-chart-title">男生身高发育百分位曲线</div>
+            <div class="growth-chart-meta">年龄（岁） · 身高（cm）</div>
+          </div>
+          <div class="growth-chart-wrap">
+            <canvas id="exampleGrowthChart" aria-label="示例身高发育曲线，标出 16 岁测量身高 170 cm"></canvas>
+          </div>
+        </div>
+        <div class="report">曲线上的标记是本次测量。预测成年身高是模型估算值，适合作为发育趋势参考。</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>指标</th><th>结果</th></tr></thead>
+            <tbody>
+              <tr><td>测量身高</td><td>170.0 cm</td></tr>
+              <tr><td>同龄平均身高</td><td id="exampleAverageHeight"></td></tr>
+              <tr><td>同龄标准差</td><td id="exampleHeightDeviation"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section aria-labelledby="exampleAssessmentTitle">
+        <h3 id="exampleAssessmentTitle">US$8.00 套餐额外包含青少年生长状态评估</h3>
+        <div class="ga-card">
+          <div class="ga-score">67<small>/ 100 生长支持度</small></div>
+          <div class="ga-row"><span class="ga-l">维生素D</span><span class="ga-t"><i style="width:67%"></i></span><span class="ga-v">25.0 ng/mL</span></div>
+          <div class="ga-row"><span class="ga-l">动物蛋白</span><span class="ga-t"><i style="width:73%"></i></span><span class="ga-v">50 g/天</span></div>
+          <div class="ga-row"><span class="ga-l">钙摄入</span><span class="ga-t"><i style="width:68%"></i></span><span class="ga-v">680 mg/天</span></div>
+          <div class="ga-row"><span class="ga-l">睡眠</span><span class="ga-t"><i style="width:67%"></i></span><span class="ga-v">7.5 小时</span></div>
+          <div class="ga-row"><span class="ga-l">运动</span><span class="ga-t"><i style="width:60%"></i></span><span class="ga-v">75%</span></div>
+          <div class="ga-tips"><b>优先关注</b> <span>这份示例中，运动一项的得分最低。</span></div>
+        </div>
+      </section>
     </div>
-    <!-- paid-report-upsell:end -->
+  </dialog>
 
   <footer>
     <p>&copy; 2025 【SJQ】身体数据实验室 &middot; Built with &#10084;&#65039;</p>
     <p class="visit-counter">
       访问量 <span id="busuanzi_value_site_pv">--</span> &middot; 本页 <span id="busuanzi_value_page_pv">--</span>
     </p>
+    <button type="button" class="height-developer" id="heightDeveloperOpen" aria-pressed="false">开发者</button>
+    <p id="heightDeveloperStatus" role="status" data-no-translate="true" hidden></p>
   </footer>
 
   <script>
@@ -865,20 +1033,32 @@
       return 0.5 * (1 + erf(z / Math.SQRT2));
     }
     var lastGrowthChart = null;
+    var heightInterpretation = null;
 
-    function drawGrowthChart(profile, age, currentHeight, percentile) {
-      var canvas = document.getElementById('growthChart');
+    function heightText(zh, en) {
+      return document.documentElement.lang.startsWith('en') ? en : zh;
+    }
+
+    function setHeightInterpretation(zh, en) {
+      heightInterpretation = [zh, en];
+      document.getElementById('reportText').innerHTML = heightText(zh, en);
+    }
+
+    function drawGrowthChart(profile, age, currentHeight, percentile, canvas = document.getElementById('growthChart')) {
       if (!canvas || !profile || !profile.standards.length) return;
 
-      lastGrowthChart = {
-        profile: profile,
-        age: age,
-        currentHeight: currentHeight,
-        percentile: percentile
-      };
+      var isMainChart = canvas.id === 'growthChart';
+      if (isMainChart) {
+        lastGrowthChart = {
+          profile: profile,
+          age: age,
+          currentHeight: currentHeight,
+          percentile: percentile
+        };
 
-      document.getElementById('growthChartCard').style.display = 'block';
-      document.getElementById('growthChartTitle').textContent = profile.label + '身高发育百分位曲线';
+        document.getElementById('growthChartCard').style.display = 'block';
+        document.getElementById('growthChartTitle').textContent = profile.label + '身高发育百分位曲线';
+      }
 
       var rect = canvas.getBoundingClientRect();
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -945,14 +1125,15 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       standards.forEach(function(point, index) {
-        var showLabel = !compact || index % 2 === 0 || index === standards.length - 1;
+        var isLastLabel = index === standards.length - 1;
+        var showLabel = !compact || index % 2 === 0 || isLastLabel;
         var x = xScale(point.age);
         ctx.strokeStyle = 'rgba(255,255,255,0.065)';
         ctx.beginPath();
         ctx.moveTo(x, margin.top);
         ctx.lineTo(x, height - margin.bottom);
         ctx.stroke();
-        if (showLabel) {
+        if (showLabel && (isMainChart || isLastLabel || x <= xScale(maxAge) - 24)) {
           ctx.fillStyle = '#777';
           ctx.fillText(point.age.toFixed(1), x, height - margin.bottom + 9);
         }
@@ -986,7 +1167,8 @@
       ctx.font = '10px system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('百分位', width - margin.right - 3, margin.top - 9);
+      ctx.textAlign = 'right';
+      ctx.fillText(heightText('百分位', 'Percentile'), width - 6, margin.top - 9);
 
       var pointAge = Math.max(minAge, Math.min(maxAge, age));
       var pointX = xScale(pointAge);
@@ -1025,6 +1207,15 @@
       }).join('');
     }
 
+    function getGrowthEstimate(profile, age, currentHeight) {
+      var isMature = profile.matureInclusive ? age >= profile.matureAge : age > profile.matureAge;
+      var standard = isMature ? { mean: profile.adultAverage, sd: profile.adultSd } : interpolateStandard(age, profile.standards);
+      var z = (currentHeight - standard.mean) / standard.sd;
+      var percentile = Math.max(0.1, Math.min(99.9, normalCdf(z) * 100));
+      var predictedAdult = isMature ? currentHeight : profile.adultAverage + z * profile.adultSd;
+      return { isMature, standard, z, percentile, predictedAdult };
+    }
+
     function calculate() {
       window.heightPredictionData = null;
       window.dispatchEvent(new Event('sjq-height-invalidated'));
@@ -1037,15 +1228,16 @@
       var currentHeight = parseFloat(document.getElementById('currentHeight').value);
 
       if (!birthYear || !birthMonth || birthMonth < 1 || birthMonth > 12 || !measureYear || !measureMonth || measureMonth < 1 || measureMonth > 12 || !currentHeight || currentHeight <= 0) {
-        alert('请填写有效的出生年月、测量年月和测量身高');
+        alert(heightText('请填写有效的出生年月、测量年月和测量身高', 'Enter a valid birth date, measurement date and measured height.'));
         return;
       }
 
       var age = getAge(birthYear, birthMonth, measureYear, measureMonth);
       if (age < 0) {
-        alert('测量时间不能早于出生时间');
+        alert(heightText('测量时间不能早于出生时间', 'The measurement date cannot be earlier than the birth date.'));
         return;
       }
+      updateTargetHeight();
       var results = document.getElementById('results');
       results.classList.add('show');
       document.getElementById('ageValue').textContent = fmt(age, 1) + ' 岁';
@@ -1053,7 +1245,10 @@
       if (age < 6.5) {
         document.getElementById('percentileValue').textContent = '--';
         document.getElementById('adultValue').textContent = '--';
-        document.getElementById('reportText').innerHTML = '<strong>结果：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) + ' 岁</span>，年龄过小，暂不计算身高预测。';
+        setHeightInterpretation(
+          '<strong>结果：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) + ' 岁</span>，年龄过小，暂不计算身高预测。',
+          'Age at measurement was <span class="hl">' + fmt(age, 1) + ' years</span>. This is below the model’s supported age range.'
+        );
         setRows([
           ['性别', profile.label],
           ['当前年龄', fmt(age, 2) + ' 岁'],
@@ -1065,18 +1260,17 @@
         return;
       }
 
-      var isMature = profile.matureInclusive ? age >= profile.matureAge : age > profile.matureAge;
-      var standard = isMature ? { mean: profile.adultAverage, sd: profile.adultSd } : interpolateStandard(age, profile.standards);
-      var z = (currentHeight - standard.mean) / standard.sd;
-      var percentile = Math.max(0.1, Math.min(99.9, normalCdf(z) * 100));
-      var predictedAdult = isMature ? currentHeight : profile.adultAverage + z * profile.adultSd;
+      var { isMature, standard, z, percentile, predictedAdult } = getGrowthEstimate(profile, age, currentHeight);
       var sign = z >= 0 ? '+' : '';
       drawGrowthChart(profile, age, currentHeight, percentile);
 
       if (isMature) {
         document.getElementById('percentileValue').textContent = fmt(percentile, 1) + '%';
         document.getElementById('adultValue').textContent = fmt(currentHeight, 1) + ' cm';
-        document.getElementById('reportText').innerHTML = '<strong>结果：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) + ' 岁</span>，已经发育完全，当前身高可视为成年身高；对应成年人身高约 <span class="hl">' + fmt(percentile, 1) + '%</span> 百分位。';
+        setHeightInterpretation(
+          '<strong>结果：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) + ' 岁</span>，已经发育完全，当前身高可视为成年身高；对应成年人身高约 <span class="hl">' + fmt(percentile, 1) + '%</span> 百分位。',
+          'At <span class="hl">' + fmt(age, 1) + ' years</span>, this model uses your measured height as your adult height. Its percentile on the adult reference curve is <span class="hl">' + fmt(percentile, 1) + '</span>.'
+        );
         setRows([
           ['性别', profile.label],
           ['当前年龄', fmt(age, 2) + ' 岁'],
@@ -1091,7 +1285,6 @@
         window.heightPredictionData = {
           reportType: 'heightGrowth',
           title: '青少年生长状态评估',
-          price: '¥9.9',
           sex: sex,
           sexLabel: profile.label,
           age: age,
@@ -1107,11 +1300,16 @@
 
       document.getElementById('percentileValue').textContent = fmt(percentile, 1) + '%';
       document.getElementById('adultValue').textContent = fmt(predictedAdult, 1) + ' cm';
-      document.getElementById('reportText').innerHTML =
+      setHeightInterpretation(
         '<strong>结果解读：</strong>当前年龄约 <span class="hl">' + fmt(age, 1) +
         ' 岁</span>，测量身高对应同龄约 <span class="hl">' + fmt(percentile, 1) +
         '%</span> 百分位。综合当前身高位置和后续发育趋势，预测成年身高约为 <span class="hl">' +
-        fmt(predictedAdult, 1) + ' cm</span>。';
+        fmt(predictedAdult, 1) + ' cm</span>。',
+        'At <span class="hl">' + fmt(age, 1) +
+        ' years</span>, your measured height corresponds to a percentile of <span class="hl">' + fmt(percentile, 1) +
+        '</span> for your age. The model estimates an adult height of <span class="hl">' +
+        fmt(predictedAdult, 1) + ' cm</span>.'
+      );
 
       setRows([
         ['性别', profile.label],
@@ -1128,7 +1326,6 @@
       window.heightPredictionData = {
         reportType: 'heightGrowth',
         title: '青少年生长状态评估',
-        price: '¥9.9',
         sex: sex,
         sexLabel: profile.label,
         age: age,
@@ -1141,13 +1338,13 @@
       window.dispatchEvent(new Event('sjq-height-result'));
     }
 
-    document.querySelectorAll('input').forEach(function(input) {
+    document.querySelectorAll('#heightPredictionForm input').forEach(function(input) {
       input.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') calculate();
       });
     });
 
-    window.addEventListener('resize', function() {
+    function redrawHeightChart() {
       if (!lastGrowthChart) return;
       drawGrowthChart(
         lastGrowthChart.profile,
@@ -1155,102 +1352,37 @@
         lastGrowthChart.currentHeight,
         lastGrowthChart.percentile
       );
+    }
+
+    window.addEventListener('resize', redrawHeightChart);
+    window.addEventListener('sjq-language-change', function () {
+      if (heightInterpretation) setHeightInterpretation(...heightInterpretation);
+      redrawHeightChart();
     });
   </script>
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
+  <script src="../assets/i18n.js?v=height-english"></script>
+
   <script>
-    function collectPaidReportData() {
-      var titleEl = document.querySelector('.page-header h1') || document.querySelector('h1');
-      var reportEl = document.getElementById('reportText');
-      var rowEls = Array.prototype.slice.call(document.querySelectorAll('#resultRows tr'));
-      var summaryEls = Array.prototype.slice.call(document.querySelectorAll('.summary-card'));
-      var resultEls = Array.prototype.slice.call(document.querySelectorAll('.result, [id$="Result"]'));
-
-      var rows = rowEls.map(function(row) {
-        return Array.prototype.slice.call(row.children).map(function(cell) {
-          return cell.textContent.trim();
-        }).join('：');
-      }).filter(Boolean);
-
-      var summaries = summaryEls.map(function(card) {
-        var value = card.querySelector('.summary-value');
-        var label = card.querySelector('.summary-label');
-        if (!value || !label) return '';
-        return label.textContent.trim() + '：' + value.textContent.trim();
-      }).filter(Boolean);
-
-      var looseResults = resultEls.map(function(el) {
-        return el.textContent.trim();
-      }).filter(function(text) {
-        return text && text !== '--';
-      });
-
-      var inputRows = Array.prototype.slice.call(document.querySelectorAll('.input-group')).map(function(group) {
-        var label = group.querySelector('label');
-        var input = group.querySelector('input');
-        if (!label || !input) return '';
-        return label.textContent.trim() + '：' + input.value;
-      }).filter(Boolean);
-
-      var vitaminD = parseFloat(document.getElementById('vitaminD').value);
-      var animalProtein = parseFloat(document.getElementById('animalProtein').value);
-      var calciumIntake = parseFloat(document.getElementById('calciumIntake').value);
-      var sleepHours = parseFloat(document.getElementById('sleepHours').value);
-      var exerciseLevel = parseFloat(document.getElementById('exerciseLevel').value);
-      vitaminD = isFinite(vitaminD) && vitaminD > 0 ? vitaminD : 22;
-      animalProtein = isFinite(animalProtein) && animalProtein > 0 ? animalProtein : 40;
-      calciumIntake = isFinite(calciumIntake) && calciumIntake > 0 ? calciumIntake : 500;
-      sleepHours = isFinite(sleepHours) && sleepHours > 0 ? sleepHours : 7;
-      exerciseLevel = isFinite(exerciseLevel) ? exerciseLevel : 50;
-
-      var data = {
-        title: titleEl ? titleEl.textContent.replace(/\s+/g, '') : document.title,
-        url: location.pathname.split('/').pop(),
-        createdAt: new Date().toLocaleString(),
-        inputs: inputRows,
-        summaries: summaries,
-        rows: rows,
-        looseResults: looseResults,
-        interpretation: reportEl ? reportEl.textContent.trim() : ''
-      };
-      if (window.heightPredictionData) {
-        Object.keys(window.heightPredictionData).forEach(function(key) {
-          data[key] = window.heightPredictionData[key];
-        });
-      }
-      data.vitaminD = vitaminD;
-      data.animalProtein = animalProtein;
-      data.calciumIntake = calciumIntake;
-      data.sleepHours = sleepHours;
-      data.exerciseLevel = exerciseLevel;
-
-      localStorage.setItem('paidReportData', JSON.stringify(data));
+    function updateTargetHeight() {
+      var card = document.getElementById('targetValue');
+      if (!card) return;
+      var sexEl = document.getElementById('targetSex');
+      var f = parseFloat((document.getElementById('fatherHeight') || {}).value);
+      var m = parseFloat((document.getElementById('motherHeight') || {}).value);
+      var ok = function (v) { return isFinite(v) && v > 100 && v < 230; };
+      if (!ok(f) || !ok(m)) { card.hidden = true; card.textContent = ''; return null; }
+      card.hidden = false;
+      var diff = (sexEl && sexEl.value === 'female') ? -13 : 13;
+      var val = (f + m + diff) / 2;
+      card.textContent = val.toFixed(1) + ' ± 8 cm';
+      return val;
     }
 
-    document.addEventListener('click', function(event) {
-      var link = event.target.closest && event.target.closest('.paid-report-action');
-      if (!link) return;
-      if (!window.heightPredictionData) {
-        event.preventDefault();
-        alert('请先完成身高预测计算');
-        return;
-      }
-      var vitaminD = parseFloat(document.getElementById('vitaminD').value);
-      var animalProtein = parseFloat(document.getElementById('animalProtein').value);
-      var calciumIntake = parseFloat(document.getElementById('calciumIntake').value);
-      var sleepHours = parseFloat(document.getElementById('sleepHours').value);
-      var exerciseLevel = parseFloat(document.getElementById('exerciseLevel').value);
-      vitaminD = isFinite(vitaminD) && vitaminD > 0 ? vitaminD : 22;
-      animalProtein = isFinite(animalProtein) && animalProtein > 0 ? animalProtein : 40;
-      calciumIntake = isFinite(calciumIntake) && calciumIntake > 0 ? calciumIntake : 500;
-      sleepHours = isFinite(sleepHours) && sleepHours > 0 ? sleepHours : 7;
-      exerciseLevel = isFinite(exerciseLevel) ? exerciseLevel : 50;
-      collectPaidReportData();
-    });
   </script>
 
-  <script src="../assets/i18n.js"></script>
-  <script src="../assets/height-share.js"></script>
+  <script src="../assets/height-checkout.js?v=5" defer></script>
+  <script src="../assets/height-report-example.js?v=2" defer></script>
 </body>
 </html>
