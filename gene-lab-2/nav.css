@@ -1,165 +1,47 @@
-/* Match the site navigation used by the other calculators. */
+/* 站点导航（与主站一致的外观，作用域限 .site-nav） */
 .site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  width: 100%;
-  height: var(--site-nav-height);
-  padding: 0 40px;
-  display: flex;
-  align-items: center;
-  background: rgba(10, 10, 10, .85);
-  border-bottom: 1px solid rgba(0, 191, 255, .15);
-  backdrop-filter: blur(20px);
+  position: sticky; top: 0; z-index: 60;
+  height: 56px; padding: 0 16px;
+  display: flex; align-items: center; gap: 10px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
 }
-
-.site-nav .nav-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #eaf6ff;
-  font-weight: 900;
-  text-decoration: none;
-  white-space: nowrap;
+.sn-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 800; }
+.sn-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 26px; border-radius: 7px;
+  background: #15d8d2; color: #051015; font-size: 11px; font-weight: 900;
+  font-family: Arial, sans-serif;
 }
-
-.site-nav .brand-mark {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 36px;
-  border-radius: 10px;
-  background: #15d8d2;
-  color: #051015;
-  font: 950 15px/1 Arial, sans-serif;
-  box-shadow: 0 8px 22px rgba(0, 191, 255, .18);
+.sn-text { font-size: 14px; letter-spacing: .2px; }
+.sn-links { display: flex; align-items: center; gap: 18px; list-style: none; margin-left: auto; }
+.sn-links > li > a { color: var(--muted); text-decoration: none; font-size: 13.5px; padding: 4px 0; }
+.sn-links > li > a:hover, .sn-links > li > a.active { color: var(--accent); }
+.sn-drop { position: relative; }
+.sn-drop > a::after { content: "▾"; font-size: 9px; margin-left: 4px; }
+.sn-menu {
+  display: none; position: absolute; top: 100%; right: 0; min-width: 190px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 0; box-shadow: var(--shadow); z-index: 70;
 }
-
-.site-nav .brand-mark::after {
-  content: "";
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: 10px;
-  height: 5px;
-  border-right: 3px solid #2168ff;
-  border-bottom: 3px solid #2168ff;
-  border-radius: 0 0 8px 0;
-  transform: rotate(20deg);
+.sn-drop:hover .sn-menu { display: block; }
+.sn-menu a {
+  display: block; padding: 7px 16px; color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap;
 }
-
-.site-nav .brand-text { font-size: 15px; }
-.site-nav .nav-links {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  list-style: none;
-  margin-left: auto;
-  order: 2;
-}
-
-.nav-links a {
-  position: relative;
-  color: #aaa;
-  font-size: 15px;
-  text-decoration: none;
-}
-
-.nav-links > li > a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 0;
-  height: 2px;
-  background: #00bfff;
-  transition: width .2s;
-}
-
-.nav-links > li > a:hover::after,
-.nav-links > li > a:focus-visible::after { width: 100%; }
-.nav-links a:hover, .nav-links a.active { color: #00bfff; }
-.nav-dropdown { position: relative; }
-.nav-dropdown-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  min-width: 190px;
-  transform: translateX(-50%);
-  padding: 8px 0;
-  background: rgba(10, 10, 10, .97);
-  border: 1px solid rgba(0, 191, 255, .15);
-  border-radius: 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
-}
-
-.nav-dropdown:hover .nav-dropdown-menu,
-.nav-dropdown:focus-within .nav-dropdown-menu { display: block; }
-.nav-dropdown-menu a { display: block; padding: 10px 20px; font-size: 14px; white-space: nowrap; }
-.nav-dropdown-menu a:hover { background: rgba(0, 191, 255, .08); }
-.nav-dropdown-menu a.active { font-weight: 600; }
-
-.site-nav .sjq-language-switcher {
-  order: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  margin-left: 18px;
-  padding: 5px 8px;
-  border: 1px solid rgba(0, 191, 255, .3);
-  border-radius: 999px;
-  background: rgba(8, 18, 28, .9);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, .2);
-}
-
-.sjq-language-switcher button {
-  border: 0;
-  padding: 4px 5px;
-  background: transparent;
-  color: #8d9aa7;
-  font: 600 13px/1.2 "Segoe UI", "PingFang SC", sans-serif;
-}
-
-.sjq-language-switcher button.active { color: #00bfff; }
-.sjq-language-switcher span { color: #698095; font-size: 12px; }
-.menu-toggle { display: none; order: 4; color: #00bfff; background: none; border: 0; font-size: 24px; }
-
+.sn-menu a:hover { color: var(--accent); background: var(--panel-2); }
+.sn-menu a.active { color: var(--accent); font-weight: 700; }
+.sn-toggle { display: none; background: none; border: 0; color: var(--accent); font-size: 20px; margin-left: auto; }
 @media (max-width: 760px) {
-  .site-nav { padding: 0 16px; gap: 8px; }
-  .site-nav .brand-mark { width: 42px; height: 32px; font-size: 13px; }
-  .site-nav .brand-text { font-size: 13px; }
-  .site-nav .nav-brand { gap: 6px; min-width: 0; }
-  .site-nav .brand-text { overflow: hidden; text-overflow: ellipsis; }
-  .site-nav .sjq-language-switcher { margin-left: auto; gap: 3px; padding: 4px 5px; }
-  .menu-toggle { display: block; padding: 0 3px; }
-  .site-nav .nav-links {
-    display: none;
-    position: absolute;
-    top: var(--site-nav-height);
-    left: 0;
-    width: 100%;
-    max-height: calc(100dvh - var(--site-nav-height));
-    overflow-y: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 14px 20px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
+  .sn-toggle { display: block; }
+  .sn-links {
+    display: none; position: absolute; top: 56px; left: 0; width: 100%;
+    flex-direction: column; align-items: flex-start; gap: 10px;
+    background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 16px;
   }
-  .site-nav .nav-links.open { display: flex; }
-  .site-nav .nav-dropdown-menu {
-    position: static;
-    display: block;
-    transform: none;
-    padding: 4px 0 0 12px;
-    border: 0;
-    box-shadow: none;
-    background: transparent;
-  }
-  .nav-dropdown-menu a { padding: 6px 0; }
+  .sn-links.open { display: flex; }
+  .sn-menu { position: static; display: block; border: 0; box-shadow: none; background: transparent; padding: 4px 0 0 12px; }
 }
+
+/* 应用自身的顶栏贴在站点导航下面 */
+.topbar { top: 56px; }

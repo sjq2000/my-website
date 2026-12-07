@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="中文基因坐标分析工具：在浏览器本地完成数据导入、参考群体、目标样本、基因距离、单样本拟合和多样本拟合。">
-  <title>【SJQ】基因分析实验室 · 高级工作台</title>
+  <title>【SJQ】身体数据实验室 | 基因坐标实验室</title>
   <link rel="canonical" href="https://sjqlab.top/pages/gene-lab.html">
   <style>
     :root {
@@ -446,8 +446,6 @@
     .sample-item small { display: block; overflow: hidden; color: #687683; font: 12px/1.5 Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
     .sample-delete { min-height: 34px; padding: 6px 10px; border: 1px solid rgba(255,127,143,.25); border-radius: 8px; background: rgba(255,127,143,.06); color: #ff9dab; cursor: pointer; }
     .sample-delete:hover { background: rgba(255,127,143,.13); }
-    .sample-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-    .lab-overview-link { display: inline-flex; position: relative; z-index: 1; margin-top: 12px; text-decoration: none; }
 
     @media (max-width: 860px) {
       .data-workspace { grid-template-columns: 1fr; }
@@ -539,15 +537,6 @@
 </style>
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <link rel="stylesheet" href="../assets/theme-genelab.css?v=16">
-  <link rel="stylesheet" href="../gene-lab-2/workbench.css?v=1">
-  <script>
-    try {
-      if (parent !== window && parent.location.origin === location.origin &&
-          new URLSearchParams(location.search).get("embedded") === "1") {
-        document.documentElement.classList.add("embedded-workbench");
-      }
-    } catch (_) {}
-  </script>
   <script src="../assets/theme.js?v=16"></script>
 </head>
 <body>
@@ -559,20 +548,19 @@
       <li class="nav-dropdown"><a href="fitness-calculator.html" class="active">项目</a><div class="nav-dropdown-menu">
         <a href="fitness-calculator.html">体测计算器</a><a href="body-fat-calculator.html">体脂率计算器</a><a href="testosterone.html">睾酮评估</a>
         <a href="muscle-potential.html">增肌潜力计算器</a><a href="height-prediction.html">身高预测计算器</a><a href="bio-age-calculator.html">生理年龄计算器</a>
-        <a href="../gene-lab-2/index.html" class="active">基因实验室</a><a href="private-service.html">私人分析服务</a>
-        <a href="../support.html">支持宋珏清</a>
+        <a href="gene-lab.html" class="active">基因分析实验室</a><a href="private-service.html">私人分析服务</a>
+        <a href="../gene-lab-2/index.html">基因实验室 2</a>
       </div></li>
-      <li><a href="column.html">专栏</a></li>
+      <li><a href="column.html">专栏</a></li><li><a href="records.html">个人记录</a></li>
     </ul>
   </nav>
 
   <main>
     <header class="page-header">
       <div class="eyebrow">SJQ G25 Workbench</div>
-      <h1>高级工作台</h1>
-      <p>导入坐标、自选参考群体、比较基因距离，或进行单样本和多样本拟合。</p>
+      <h1>基因<span>坐标实验室</span></h1>
+      <p>六个页签：① 成分换算 → ② 距离分析 → ③ 成分拟合 → ④ 数据导入 → ⑤ 天赋评分 → ⑥ 祖源估算。普通用户只用前两个就能出结果，高级选项默认折叠。</p>
       <div class="status-row"><span class="status-pill"><span class="status-dot"></span>每行 25 个数字 · 自动校验</span><span class="status-pill secondary">本地计算 · 数据不上传</span></div>
-      <a class="btn ghost lab-overview-link" href="../gene-lab-2/index.html#overview">返回报告总览</a>
     </header>
 
     <section class="lab-shell" aria-label="Global25 中文分析工作区">
@@ -880,8 +868,6 @@
   </main>
   <footer>© 2025 【SJQ】身体数据实验室 · G25 Workbench 在浏览器本地运行</footer>
 
-  <script src="../assets/gene-sample.js?v=1"></script>
-  <script src="../assets/g25-fit.js?v=1"></script>
   <script>
     const DIMENSIONS = 25;
     const state = { source: [], target: [], sourceError: "", targetError: "", files: [], activeFile: -1, filteredLines: [], library: { loading: true, rows: [], sources: [], total: 0 }, distanceBlocks: [], distanceText: [], singleBlocks: [], singleText: [], multiCsv: "", multiTsv: "" };
@@ -1434,7 +1420,7 @@
         payload.sources.forEach(source => source.rows.forEach(row => rows.push({ index: rows.length, name: row[0], values: row.slice(1), sourceId: source.id, sourceLabel: source.label })));
         state.library = { loading: false, rows, sources: payload.sources.map(({id,label,count}) => ({id,label,count})), total: payload.total };
         try {
-        const fres = await fetch("../assets/data/g25-facets.json?v=2");
+        const fres = await fetch("../assets/data/g25-facets.json");
         if (fres.ok) state.facets = await fres.json();
       } catch (e) { console.warn("facets", e); }
       buildFacets();
@@ -1635,25 +1621,8 @@
       const query = search.value, matches = state[kind].filter(row => matchesFilter(row.name, query)), visible = matches.slice(0, 250);
       counter.textContent = matches.length + (matches.length > 250 ? "（仅展示前 250 条）" : "");
       if (!visible.length) { list.innerHTML = `<div class="empty-state" style="padding:20px">${state[kind].length ? "没有匹配的样本" : "暂无样本"}</div>`; return; }
-      list.innerHTML = visible.map(row => {
-        const reportButton = kind === "target"
-          ? `<button class="btn ghost" type="button" data-report-line="${row.lineIndex}">在总览查看</button>` : "";
-        return `<article class="sample-item"><div><strong>${escapeHtml(row.name)}</strong><small>${row.values.slice(0,4).map(value => Number(value).toFixed(6)).join(", ")} … 共 25 维</small></div><div class="sample-actions">${reportButton}<button class="sample-delete" type="button" data-delete-line="${row.lineIndex}">删除</button></div></article>`;
-      }).join("");
+      list.innerHTML = visible.map(row => `<article class="sample-item"><div><strong>${escapeHtml(row.name)}</strong><small>${row.values.slice(0,4).map(value => Number(value).toFixed(6)).join(", ")} … 共 25 维</small></div><button class="sample-delete" type="button" data-delete-line="${row.lineIndex}">删除</button></article>`).join("");
       list.querySelectorAll("[data-delete-line]").forEach(button => button.addEventListener("click", () => { removeSampleLines(kind, [Number(button.dataset.deleteLine)]); managerMessage(kind, "已删除 1 个样本。", true); }));
-      list.querySelectorAll("[data-report-line]").forEach(button => button.addEventListener("click", () => {
-        const row = state.target.find(sample => sample.lineIndex === Number(button.dataset.reportLine));
-        if (!row) return;
-        if (!SJQGeneSample.write({ name: row.name, v: row.values, src: "workbench" })) {
-          managerMessage("target", "浏览器无法保存当前样本，请复制整行坐标到报告总览。");
-          return;
-        }
-        if (document.documentElement.classList.contains("embedded-workbench")) {
-          parent.dispatchEvent(new Event("sjq-workbench-report"));
-        } else {
-          location.href = "../gene-lab-2/index.html#overview";
-        }
-      }));
     }
     ["source","target"].forEach(kind => {
       document.getElementById(`${kind}LibrarySearch`).addEventListener("input", () => { libraryMessage(kind, ""); renderLibraryResults(kind); });
@@ -1888,7 +1857,12 @@
     document.getElementById("runAllDistance").addEventListener("click", () => { const error=requireData(); if(error){document.getElementById("distanceResults").innerHTML=`<div class="empty-state">${escapeHtml(error)}</div>`;return;} state.target.forEach((_,i)=>runSingleDistance(i)); });
     document.getElementById("clearDistance").addEventListener("click",()=>{state.distanceBlocks=[];state.distanceText=[];document.getElementById("distanceResults").innerHTML='<div class="empty-state">输出已清空。</div>';});
 
-    const { fitVectors } = window.SJQG25Fit;
+    function projectSimplex(vector) { const sorted=[...vector].sort((a,b)=>b-a); let sum=0,rho=0; for(let i=0;i<sorted.length;i++){sum+=sorted[i];if(sorted[i]-(sum-1)/(i+1)>0)rho=i+1;} const theta=(sorted.slice(0,rho).reduce((s,v)=>s+v,0)-1)/Math.max(rho,1); return vector.map(v=>Math.max(v-theta,0)); }
+    function spectralStep(sourceVectors) { const dims=sourceVectors[0].length; let v=Array(dims).fill(1/Math.sqrt(dims)); for(let k=0;k<16;k++){const p=sourceVectors.map(row=>row.reduce((s,x,i)=>s+x*v[i],0)),n=Array(dims).fill(0);sourceVectors.forEach((row,r)=>row.forEach((x,c)=>n[c]+=x*p[r]));const norm=Math.sqrt(n.reduce((s,x)=>s+x*x,0))||1;v=n.map(x=>x/norm);} const p=sourceVectors.map(row=>row.reduce((s,x,i)=>s+x*v[i],0)),lambda=p.reduce((s,x)=>s+x*x,0);return 1/Math.max(2*lambda,1e-10); }
+    function fitVectors(targetValues, sourceVectors, iterations) {
+      const count=sourceVectors.length,dims=targetValues.length;if(count===1)return{weights:[1]};let weights=Array(count).fill(1/count),accelerated=[...weights],momentum=1,step=spectralStep(sourceVectors)*.92;
+      for(let k=0;k<iterations;k++){const prediction=Array(dims).fill(0);sourceVectors.forEach((row,r)=>row.forEach((x,c)=>prediction[c]+=accelerated[r]*x));const residual=prediction.map((x,c)=>x-targetValues[c]),gradient=sourceVectors.map(row=>2*row.reduce((s,x,c)=>s+x*residual[c],0)),next=projectSimplex(accelerated.map((w,i)=>w-step*gradient[i])),nextM=(1+Math.sqrt(1+4*momentum*momentum))/2;accelerated=next.map((w,i)=>w+((momentum-1)/nextM)*(w-weights[i]));weights=next;momentum=nextM;} return{weights};
+    }
     function fitOptions(prefix) { return { cycles:Number(document.getElementById(`${prefix}Cycles`).value), reduce:prefix==="single"?Number(document.getElementById("singleReduce").value):0, adc:Number(document.getElementById(`${prefix}Adc`).value), recalc:document.getElementById(`${prefix}Recalc`).value==="yes", aggregate:document.getElementById(`${prefix}Aggregate`).value==="yes", zeros:document.getElementById(`${prefix}Zeros`).value==="yes", fast:prefix==="multi"&&document.getElementById("multiFast").value==="yes" }; }
     function fitTarget(target, options) {
       const start=performance.now(),iterations=options.fast?450:options.cycles===.25?800:options.cycles===4?4200:1900,refs=[...state.source];
@@ -2789,55 +2763,6 @@ var EST_COUNTRY = {
 })();
 
   </script>
-<script>
-  (function () {
-    const tabs = { "#fit": "single", "#fit-active": "single", "#distance-active": "analyze", "#convert": "convert", "#pgs": "pgs" };
-    function openSection(section) {
-      const tab = tabs[section];
-      if (!tab) return;
-      if (section.endsWith("-active")) {
-        const line = SJQGeneSample.toRow(SJQGeneSample.read());
-        if (line) {
-          const sample = parseCoordinates(line).rows[0];
-          if (sample) {
-            let sampleIndex = state.target.findIndex(row =>
-              (row.name === sample.name || row.name.startsWith(sample.name + "#")) &&
-              row.values.every((value, index) => value === sample.values[index]));
-            if (sampleIndex < 0) {
-              targetInput.value = [targetInput.value.trim(), line].filter(Boolean).join("\n");
-              refreshData("target");
-              sampleIndex = state.target.length - 1;
-            }
-            document.getElementById("singleTarget").value = String(sampleIndex);
-          }
-        }
-      }
-      document.querySelector(`[data-tab="${tab}"]`)?.click();
-    }
-    openSection(location.hash);
-    window.addEventListener("hashchange", () => openSection(location.hash));
-    if (document.documentElement.classList.contains("embedded-workbench")) {
-      window.SJQWorkbench = Object.freeze({
-        open(section) { openSection(section); window.scrollTo(0, 0); },
-        setAppearance(theme, language) {
-          const root = document.documentElement;
-          if (theme === "light") root.dataset.theme = "light";
-          else root.removeAttribute("data-theme");
-          if (root.dataset.workbenchLanguage === language) return;
-          root.dataset.workbenchLanguage = language;
-          window.dispatchEvent(new CustomEvent("sjq-workbench-language", { detail: language }));
-        }
-      });
-      document.addEventListener("click", event => {
-        const privacyLink = event.target.closest(".sjq-analytics-choice a");
-        if (privacyLink) {
-          privacyLink.target = "_blank";
-          privacyLink.rel = "noopener";
-        }
-      });
-    }
-  })();
-</script>
-<script src="../assets/i18n.js?v=workbench1"></script>
+<script src="../assets/i18n.js"></script>
 </body>
 </html>

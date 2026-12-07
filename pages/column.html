@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="中国人群基因与体成分数据集：省级父系 Y、母系 mtDNA、常染色体成分、Y 染色体支系频率矩阵、地级市汉族祖源成分谱。xlsx 表格与 PDF 报告，付款后立即下载。">
+  <meta name="description" content="中国人群基因与体成分数据集：省级父系 Y、母系 mtDNA、常染色体成分、Y 染色体支系频率矩阵、地级市汉族祖源成分谱。xlsx 表格，付款后立即下载。">
   <title>【SJQ】身体数据实验室 | 专栏 · 数据集</title>
   <link rel="canonical" href="https://sjqlab.top/pages/column.html">
   <style>
@@ -482,12 +482,13 @@
           <a href="testosterone.html">睾酮评估</a>
           <a href="muscle-potential.html">增肌潜力计算器</a>
           <a href="bio-age-calculator.html">生理年龄计算器</a>
-          <a href="../gene-lab-2/index.html">基因实验室</a>
+          <a href="gene-lab.html">基因分析实验室</a>
+          <a href="../gene-lab-2/index.html">基因实验室 2</a>
           <a href="private-service.html">私人分析服务</a>
-          <a href="../support.html">支持宋珏清</a>
         </div>
       </li>
       <li><a href="column.html" class="active">专栏</a></li>
+      <li><a href="records.html">个人记录</a></li>
     </ul>
   </nav>
 
@@ -496,7 +497,7 @@
 
     <div class="page-header">
       <h1>专栏 · <span>数据集</span></h1>
-      <p>中国人群的父系、母系与常染色体结构，以及国家级学生体质调研原文。xlsx 表格与 PDF 报告，付款后本页立即出现下载按钮。</p>
+      <p>中国人群的父系、母系与常染色体结构，按省级与地级市整理成可直接使用的表格。全部为 xlsx，付款后本页立即出现下载按钮。</p>
     </div>
 
     <div class="service-hero">
@@ -609,41 +610,6 @@
       </div>
     </div>
 
-    <div class="panel wide-panel dataset" data-set="d">
-      <div class="ds-head">
-        <span class="ds-badge">数据集 D</span>
-        <span class="ds-src">教育部 · 国家体育总局</span>
-        <span class="ds-tag">pdf · 778 页</span>
-        <span class="ds-tag">省级 × 年龄 × 性别</span>
-      </div>
-      <h2>2019 年中国学生体质与健康调研报告</h2>
-      <p class="ds-sub">每五年一次的国家级学生体质调研原文，身高、体重、肺活量、握力、50 米跑等按省级、年龄、性别分组的样本数、均值与标准差。</p>
-      <ul>
-        <li><b>覆盖</b>：31 个省级行政区，6–22 岁按周岁逐年分组，男女分列</li>
-        <li><b>指标</b>：身高、体重、BMI、胸围、肺活量、握力、50 米跑、立定跳远、坐位体前屈、引体向上/仰卧起坐等</li>
-        <li><b>格式</b>：778 页扫描版 PDF，与正式出版物内容一致</li>
-      </ul>
-      <div class="ds-prev">
-        <table>
-          <thead><tr><th>年龄</th><th>省份</th><th>n</th><th>均值</th><th>标准差</th></tr></thead>
-          <tbody>
-            <tr><td>19–22</td><td>北京</td><td>337</td><td>87.51</td><td>2.92</td></tr>
-            <tr><td>19–22</td><td>湖南</td><td>398</td><td>86.60</td><td>3.12</td></tr>
-            <tr><td>19–22</td><td>广东</td><td>399</td><td>85.05</td><td>2.88</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="ds-note">上表为第 194 页表格的片段（女生坐高，单位 cm）。</p>
-      <div class="ds-buy">
-        <div class="price">¥5 <small>/ 份</small></div>
-        <a class="stripe-pay-btn" data-buy href="https://buy.stripe.com/3cI5kF3Qh2IV9B35C33ZK0g" target="_blank" rel="noopener">购买并下载</a>
-        <span class="ds-owned" data-owned hidden>
-          <span class="ds-own-tag">已解锁</span>
-          <a class="contact-btn" data-file href="https://github.com/sjq2000/my-website/releases/download/data-2019-report/2019.pdf" download="2019年中国学生体质与健康调研报告.pdf">下载 PDF</a>
-        </span>
-      </div>
-    </div>
-
     <div class="panel wide-panel">
       <h2>购买与使用说明</h2>
       <ul>
@@ -679,8 +645,7 @@
       var CFG = {
         a: { tok: "7c4e19b8a2d05f31" },
         b: { tok: "3a91f6d2c47b08e5" },
-        c: { tok: "e5842bd1f9a736c0" },
-        d: { tok: "4feb93213691175e" }
+        c: { tok: "e5842bd1f9a736c0" }
       };
       var KEY = "sjq-col-sets";
 
@@ -753,12 +718,12 @@
           if (!v) { msg.className = "dev-msg"; msg.textContent = "请输入口令"; return; }
           sha256Hex(v).then(function (h) {
             if (h !== DEV_HASH) { msg.className = "dev-msg"; msg.textContent = "口令不对"; return; }
-            Object.keys(CFG).forEach(addSet);
+            ["a", "b", "c"].forEach(addSet);
             render();
             msg.className = "dev-msg ok";
-            msg.textContent = "已解锁全部四份";
+            msg.textContent = "已解锁全部三份";
             input.value = "";
-            setTimeout(function () { box.hidden = true; toast("开发者模式：四份数据集已解锁"); }, 1000);
+            setTimeout(function () { box.hidden = true; toast("开发者模式：三份数据集已解锁"); }, 1000);
           }).catch(function () {
             msg.className = "dev-msg";
             msg.textContent = "浏览器不支持口令校验";
