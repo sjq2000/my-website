@@ -1,83 +1,493 @@
 {
   "countries": {
-    "AL": ["Albanian_Gheg_(n=46)", "Albanian_Tosk_(n=42)"],
-    "AM": ["Armenian_(n=19)"],
-    "AT": ["Austrian_(n=18)"],
-    "AU": ["Anglo-Australian_New_South_Wales_(n=97)", "Anglo-Australian_South_Australia_(n=24)", "Anglo-Australian_Victoria_(n=78)"],
-    "AZ": ["Azeri_Azerbaijan_Gabala_(n=21)"],
-    "BD": ["Bengali_Bangladesh_(n=90)"],
-    "BE": ["Belgian_(n=311)"],
-    "BG": ["Bulgarian_(n=16)"],
-    "BR": ["Brazilian_Pardo_(n=967)", "Brazilian_Branco_(n=2032)"],
-    "BY": ["Belarusian_(n=27)"],
-    "CA": ["Anglo-Canadian_Ontario_(n=65)", "French-Canadian_Quebec_(Quebecois)_(n=157)"],
-    "CL": ["Chilean_Mestizo_(n=281)"],
-    "CN": ["Han_Beijing_(Northern_China_Profile)_(n=65)", "Han_Hubei_Shiyan_(n=122)", "Han_Hunan_(n=71)", "Han_Fujian_(n=35)", "Han_Guangdong_(n=16)"],
-    "CZ": ["Czech_(n=175)"],
-    "DE": ["German_(n=113)"],
-    "DK": ["Danish_(n=87)"],
-    "DZ": ["Algerian_Arab_(n=32)"],
-    "EE": ["Estonian_(n=11)"],
-    "EG": ["Egyptian_Arab_Muslim_(n=74)"],
-    "ES": ["Spanish_Andalusia_(Andalusian)_(n=33)", "Spanish_Cantabria_(Cantabrian)_(n=15)", "Spanish_Galicia_(Galician)_(n=19)", "Spanish_Valencia_(Valencian)_(n=17)"],
-    "ET": ["Oromo_Ethiopia_(n=119)"],
-    "FI": ["Finnish_(n=53)"],
-    "FR": ["French_(n=64)"],
-    "GB": ["English_(n=44)"],
-    "GE": ["Georgian_Imeretian_(n=12)", "Georgian_Kakhetian_(n=5)", "Georgian_Kartlian_(n=6)"],
-    "GH": ["Akan_Ghana_(n=51)"],
-    "GR": ["Greek_Crete_Heraklion_(n=93)", "Greek_Peloponnese_Arcadia_(n=34)", "Greek_North_Aegean_Chios_(n=31)"],
-    "HR": ["Croat_Dalmatia_(n=8)", "Croat_Kajkavian_Northern_Croatia_(n=7)"],
-    "HU": ["Hungarian_(n=23)"],
-    "ID": ["Javanese_(n=29)"],
-    "IE": ["Irish_(n=106)"],
-    "IN": ["Punjabi_Hindu_India_(n=26)", "Gujarati_(n=107)", "Telugu_(n=108)", "Indian_South_(n=27)"],
-    "IQ": ["Iraqi_Arab_(Mesopotamian_Arab_Profile)_(n=35)", "Iraqi_Arab_(Syrio-Mesopotamian_Arab_Profile)_(n=21)"],
-    "IR": ["Persian_Kerman_(n=20)", "Persian_Yazd_(n=19)"],
-    "IS": ["Icelandic_(n=12)"],
-    "IT": ["Italian_Tuscany_(Tuscan)_(n=138)", "Italian_Apulia_(Apulian)_(n=228)", "Italian_Veneto_(Venetian)_(n=21)"],
-    "JO": ["Jordanian_Arab_Muslim_(n=42)", "Jordanian_Arab_Christian_(n=18)"],
-    "JP": ["Japanese_(n=476)"],
-    "KG": ["Kyrgyz_Bishkek_(n=22)"],
-    "KH": ["Cambodian_(n=3)"],
-    "KR": ["Korean_(n=102)"],
-    "KZ": ["Kazakh_(n=23)"],
-    "LA": ["Lao_(n=34)"],
-    "LB": ["Lebanese_Arab_Christian_(n=27)", "Lebanese_Arab_Muslim_(n=12)"],
-    "LK": ["Sinhalese_(n=16)"],
-    "LT": ["Lithuanian_East_Aukstaitija_(n=78)", "Lithuanian_West_Zemaitija_(n=41)"],
-    "LV": ["Latvian_(n=24)"],
-    "MA": ["Moroccan_Arab_(n=24)"],
-    "MK": ["Macedonian_North_Macedonia_(n=47)"],
-    "ML": ["Bambara_Mali_(n=60)"],
-    "MM": ["Bamar_(n=117)"],
-    "MN": ["Mongol_Khalkha_Mongolia_(n=26)"],
-    "MX": ["Mexican_Mestizo_(n=772)"],
-    "MY": ["Malay_Malaysia_(n=9)"],
-    "NL": ["Dutch_(n=167)"],
-    "NO": ["Norwegian_(n=49)"],
-    "NP": ["Khas_Brahmin_(Bahun)_Nepal_(n=35)", "Khas_Kshatriya_Chhetri_Nepal_(n=24)"],
-    "NZ": ["Anglo-New_Zealander_(n=80)"],
-    "PG": ["Papuan_Coastal_(n=10)", "Papuan_Highland_(n=7)", "Papuan_Middle_Sepik_(n=5)"],
-    "PH": ["Filipino_(n=82)"],
-    "PK": ["Punjabi_Lahore_(n=39)", "Punjabi_Rajput_Potohar_(n=16)"],
-    "PL": ["Polish_(n=68)"],
-    "PT": ["Portuguese_(n=54)"],
-    "RO": ["Romanian_(n=18)"],
-    "RS": ["Serb_Serbia_Belgrade_(n=23)"],
-    "RU": ["Russian_Pskov_(n=33)", "Russian_Novgorod_(n=15)", "Russian_Smolensk_(n=15)", "Russian_Yaroslavl_(n=19)"],
-    "SA": ["Saudi_Arab_(n=246)"],
-    "SE": ["Swedish_(n=114)"],
-    "SK": ["Slovak_(n=6)"],
-    "SO": ["Somali_Somalia_(n=20)"],
-    "TH": ["Thai_(n=11)"],
-    "TJ": ["Tajik_Badakhshan_(n=22)"],
-    "TM": ["Turkmen_(n=55)"],
-    "TR": ["Turkish_Sivas_(n=63)", "Turkish_North_Thrace_(n=52)", "Turkish_Ankara_(n=27)"],
-    "UA": ["Ukrainian_(n=25)"],
-    "US": ["Anglo-American_(n=43)"],
-    "UZ": ["Uzbek_(n=18)"],
-    "VN": ["Kinh_(n=99)"],
-    "ZA": ["South_African_Bantu_(n=92)"]
+    "AL": [
+      "Albanian_Gheg_(n=46)",
+      "Albanian_Tosk_(n=42)"
+    ],
+    "AM": [
+      "Armenian_(n=19)"
+    ],
+    "AT": [
+      "Austrian_(n=18)"
+    ],
+    "AU": [
+      "Anglo-Australian_New_South_Wales_(n=97)",
+      "Anglo-Australian_South_Australia_(n=24)",
+      "Anglo-Australian_Victoria_(n=78)"
+    ],
+    "AZ": [
+      "Azeri_Azerbaijan_Gabala_(n=21)"
+    ],
+    "BD": [
+      "Bengali_Bangladesh_(n=90)"
+    ],
+    "BE": [
+      "Belgian_(n=311)"
+    ],
+    "BG": [
+      "Bulgarian_(n=16)"
+    ],
+    "BR": [
+      "Brazilian_Pardo_(n=967)",
+      "Brazilian_Branco_(n=2032)"
+    ],
+    "BY": [
+      "Belarusian_(n=27)"
+    ],
+    "CA": [
+      "Anglo-Canadian_Ontario_(n=65)",
+      "French-Canadian_Quebec_(Quebecois)_(n=157)"
+    ],
+    "CL": [
+      "Chilean_Mestizo_(n=281)"
+    ],
+    "CN": [
+      "Han_Beijing_(Northern_China_Profile)_(n=65)",
+      "Han_Hubei_Shiyan_(n=122)",
+      "Han_Hunan_(n=71)",
+      "Han_Fujian_(n=35)",
+      "Han_Guangdong_(n=16)"
+    ],
+    "CZ": [
+      "Czech_(n=175)"
+    ],
+    "DE": [
+      "German_(n=113)"
+    ],
+    "DK": [
+      "Danish_(n=87)"
+    ],
+    "DZ": [
+      "Algerian_Arab_(n=32)"
+    ],
+    "EE": [
+      "Estonian_(n=11)"
+    ],
+    "EG": [
+      "Egyptian_Arab_Muslim_(n=74)"
+    ],
+    "ES": [
+      "Spanish_Andalusia_(Andalusian)_(n=33)",
+      "Spanish_Cantabria_(Cantabrian)_(n=15)",
+      "Spanish_Galicia_(Galician)_(n=19)",
+      "Spanish_Valencia_(Valencian)_(n=17)"
+    ],
+    "ET": [
+      "Oromo_Ethiopia_(n=119)"
+    ],
+    "FI": [
+      "Finnish_(n=53)"
+    ],
+    "FR": [
+      "French_(n=64)"
+    ],
+    "GB": [
+      "English_(n=44)"
+    ],
+    "GE": [
+      "Georgian_Imeretian_(n=12)",
+      "Georgian_Kakhetian_(n=5)",
+      "Georgian_Kartlian_(n=6)"
+    ],
+    "GH": [
+      "Akan_Ghana_(n=51)"
+    ],
+    "GR": [
+      "Greek_Crete_Heraklion_(n=93)",
+      "Greek_Peloponnese_Arcadia_(n=34)",
+      "Greek_North_Aegean_Chios_(n=31)"
+    ],
+    "HR": [
+      "Croat_Dalmatia_(n=8)",
+      "Croat_Kajkavian_Northern_Croatia_(n=7)"
+    ],
+    "HU": [
+      "Hungarian_(n=23)"
+    ],
+    "ID": [
+      "Javanese_(n=29)"
+    ],
+    "IE": [
+      "Irish_(n=106)"
+    ],
+    "IN": [
+      "Punjabi_Hindu_India_(n=26)",
+      "Gujarati_(n=107)",
+      "Telugu_(n=108)",
+      "Indian_South_(n=27)"
+    ],
+    "IQ": [
+      "Iraqi_Arab_(Mesopotamian_Arab_Profile)_(n=35)",
+      "Iraqi_Arab_(Syrio-Mesopotamian_Arab_Profile)_(n=21)"
+    ],
+    "IR": [
+      "Persian_Kerman_(n=20)",
+      "Persian_Yazd_(n=19)"
+    ],
+    "IS": [
+      "Icelandic_(n=12)"
+    ],
+    "IT": [
+      "Italian_Tuscany_(Tuscan)_(n=138)",
+      "Italian_Apulia_(Apulian)_(n=228)",
+      "Italian_Veneto_(Venetian)_(n=21)"
+    ],
+    "JO": [
+      "Jordanian_Arab_Muslim_(n=42)",
+      "Jordanian_Arab_Christian_(n=18)"
+    ],
+    "JP": [
+      "Japanese_(n=476)"
+    ],
+    "KG": [
+      "Kyrgyz_Bishkek_(n=22)"
+    ],
+    "KH": [
+      "Cambodian_(n=3)"
+    ],
+    "KR": [
+      "Korean_(n=102)"
+    ],
+    "KZ": [
+      "Kazakh_(n=23)"
+    ],
+    "LA": [
+      "Lao_(n=34)"
+    ],
+    "LB": [
+      "Lebanese_Arab_Christian_(n=27)",
+      "Lebanese_Arab_Muslim_(n=12)"
+    ],
+    "LK": [
+      "Sinhalese_(n=16)"
+    ],
+    "LT": [
+      "Lithuanian_East_Aukstaitija_(n=78)",
+      "Lithuanian_West_Zemaitija_(n=41)"
+    ],
+    "LV": [
+      "Latvian_(n=24)"
+    ],
+    "MA": [
+      "Moroccan_Arab_(n=24)"
+    ],
+    "MK": [
+      "Macedonian_North_Macedonia_(n=47)"
+    ],
+    "ML": [
+      "Bambara_Mali_(n=60)"
+    ],
+    "MM": [
+      "Bamar_(n=117)"
+    ],
+    "MN": [
+      "Mongol_Khalkha_Mongolia_(n=26)"
+    ],
+    "MX": [
+      "Mexican_Mestizo_(n=772)"
+    ],
+    "MY": [
+      "Malay_Malaysia_(n=9)"
+    ],
+    "NL": [
+      "Dutch_(n=167)"
+    ],
+    "NO": [
+      "Norwegian_(n=49)"
+    ],
+    "NP": [
+      "Khas_Brahmin_(Bahun)_Nepal_(n=35)",
+      "Khas_Kshatriya_Chhetri_Nepal_(n=24)"
+    ],
+    "NZ": [
+      "Anglo-New_Zealander_(n=80)"
+    ],
+    "PG": [
+      "Papuan_Coastal_(n=10)",
+      "Papuan_Highland_(n=7)",
+      "Papuan_Middle_Sepik_(n=5)"
+    ],
+    "PH": [
+      "Filipino_(n=82)"
+    ],
+    "PK": [
+      "Punjabi_Lahore_(n=39)",
+      "Punjabi_Rajput_Potohar_(n=16)"
+    ],
+    "PL": [
+      "Polish_(n=68)"
+    ],
+    "PT": [
+      "Portuguese_(n=54)"
+    ],
+    "RO": [
+      "Romanian_(n=18)"
+    ],
+    "RS": [
+      "Serb_Serbia_Belgrade_(n=23)"
+    ],
+    "RU": [
+      "Russian_Pskov_(n=33)",
+      "Russian_Novgorod_(n=15)",
+      "Russian_Smolensk_(n=15)",
+      "Russian_Yaroslavl_(n=19)"
+    ],
+    "SA": [
+      "Saudi_Arab_(n=246)"
+    ],
+    "SE": [
+      "Swedish_(n=114)"
+    ],
+    "SK": [
+      "Slovak_(n=6)"
+    ],
+    "SO": [
+      "Somali_Somalia_(n=20)"
+    ],
+    "TH": [
+      "Thai_(n=11)"
+    ],
+    "TJ": [
+      "Tajik_Badakhshan_(n=22)"
+    ],
+    "TM": [
+      "Turkmen_(n=55)"
+    ],
+    "TR": [
+      "Turkish_Sivas_(n=63)",
+      "Turkish_North_Thrace_(n=52)",
+      "Turkish_Ankara_(n=27)"
+    ],
+    "UA": [
+      "Ukrainian_(n=25)"
+    ],
+    "US": [
+      "Anglo-American_(n=43)"
+    ],
+    "UZ": [
+      "Uzbek_(n=18)"
+    ],
+    "VN": [
+      "Kinh_(n=99)"
+    ],
+    "ZA": [
+      "South_African_Bantu_(n=92)"
+    ],
+    "AF": [
+      "Pashtun_Safi_(n=6)",
+      "Pashtun_Kasi_(n=1)"
+    ],
+    "AO": [
+      "Ovambo_Angola_(n=1)"
+    ],
+    "AR": [
+      "Argentine_Mestizo_(n=1173)"
+    ],
+    "BA": [
+      "Bosniak_(n=17)"
+    ],
+    "BF": [
+      "Mossi_(n=50)"
+    ],
+    "BH": [
+      "Qatari_Arab_(n=3)"
+    ],
+    "BI": [
+      "Hutu_Burundi_(n=1)",
+      "Tutsi_Burundi_(n=4)"
+    ],
+    "BJ": [
+      "Yoruba_Nigeria_(n=38)",
+      "Igbo_(n=4)"
+    ],
+    "BN": [
+      "Malay_Malaysia_(n=9)"
+    ],
+    "BO": [
+      "Bolivian_Mestizo_(n=5)"
+    ],
+    "BT": [
+      "Tibetan_Lhasa_(n=9)"
+    ],
+    "BW": [
+      "Tswana_(low_res)_(n=3)"
+    ],
+    "BZ": [
+      "Maya_(n=10)"
+    ],
+    "CD": [
+      "Kongo_Republic_of_the_Congo_(n=2)"
+    ],
+    "CG": [
+      "Kongo_Republic_of_the_Congo_(n=2)"
+    ],
+    "CI": [
+      "Akan_Ghana_(n=51)"
+    ],
+    "CM": [
+      "Cameroonian_Bantu_(n=50)"
+    ],
+    "CO": [
+      "Colombian_Mestizo_(n=287)"
+    ],
+    "CR": [
+      "Costa_Rican_Mestizo_(n=136)"
+    ],
+    "CU": [
+      "Cuban_Blanco_(n=429)"
+    ],
+    "CY": [
+      "Turkish_Cyprus_(Afro-Cypriot-Mixed)_(n=9)",
+      "Cypriot_Arab_Maronite_(n=2)"
+    ],
+    "DO": [
+      "Dominican_(n=123)"
+    ],
+    "EC": [
+      "Ecuadorian_Mestizo_(n=37)"
+    ],
+    "GA": [
+      "Gabonese_Bantu_(n=1)"
+    ],
+    "GN": [
+      "Mandinka_Gambia_(n=232)"
+    ],
+    "GT": [
+      "Maya_(n=10)"
+    ],
+    "GY": [
+      "Indo-Guyanese_(n=8)"
+    ],
+    "HK": [
+      "Han_Guangdong_Guangzhou_(n=8)"
+    ],
+    "HN": [
+      "Maya_(n=10)"
+    ],
+    "HT": [
+      "Afro-Haitian_(n=31)"
+    ],
+    "JM": [
+      "Afro-Jamaican_(n=46)"
+    ],
+    "KE": [
+      "Kikuyu_(n=6)"
+    ],
+    "KP": [
+      "Korean_(n=102)"
+    ],
+    "KW": [
+      "Kuwaiti_Arab_(n=2)"
+    ],
+    "LS": [
+      "Sotho_Lesotho_(n=8)"
+    ],
+    "LY": [
+      "Libyan_Arab_(n=21)"
+    ],
+    "MD": [
+      "Moldovan_(n=36)"
+    ],
+    "ME": [
+      "Montenegrin_(n=8)"
+    ],
+    "MG": [
+      "Malagasy_Temoro_(n=24)"
+    ],
+    "MO": [
+      "Han_Guangdong_Guangzhou_(n=8)"
+    ],
+    "MT": [
+      "Maltese_(n=8)"
+    ],
+    "MU": [
+      "Mauritian_(n=1)"
+    ],
+    "MW": [
+      "Chewa_Malawi_(n=111)"
+    ],
+    "NA": [
+      "Namibian_Bantu_(n=5)"
+    ],
+    "NE": [
+      "Hausa_(n=4)"
+    ],
+    "NG": [
+      "Yoruba_Nigeria_(n=38)",
+      "Esan_(n=99)"
+    ],
+    "NI": [
+      "Nicaraguan_Mestizo_(n=15)"
+    ],
+    "OM": [
+      "Omani_Arab_(n=2)"
+    ],
+    "PA": [
+      "Panamanian_Mestizo_(n=82)"
+    ],
+    "PE": [
+      "Peruvian_Indo-Mestizo_(n=104)"
+    ],
+    "PF": [
+      "Tahitian_(n=3)"
+    ],
+    "PY": [
+      "Paraguayan_Mestizo_(n=100)"
+    ],
+    "QA": [
+      "Qatari_Arab_(n=3)"
+    ],
+    "RW": [
+      "Hutu_Burundi_(n=1)",
+      "Tutsi_(n=4)"
+    ],
+    "SD": [
+      "Nubian_Nobiin_Mahas_(n=13)"
+    ],
+    "SG": [
+      "Malay_Malaysia_(n=9)"
+    ],
+    "SI": [
+      "Slovene_(n=8)"
+    ],
+    "SL": [
+      "Mende_Sierra_Leone_(n=86)"
+    ],
+    "SN": [
+      "Mandinka_Senegal_(n=19)"
+    ],
+    "SV": [
+      "Salvadoran_Mestizo_(n=31)"
+    ],
+    "TD": [
+      "Baggara_Chad_(SSA_Profile)_(n=6)"
+    ],
+    "TN": [
+      "Tunisian_Arab_(n=8)"
+    ],
+    "TO": [
+      "Tongan_(n=6)"
+    ],
+    "TT": [
+      "Indo-Trinidadian_(n=3)"
+    ],
+    "TW": [
+      "Han_Guangdong_(n=16)"
+    ],
+    "UG": [
+      "Twa_Uganda_(n=5)"
+    ],
+    "UY": [
+      "Uruguayan_Euro-Mestizo_(n=117)"
+    ],
+    "VE": [
+      "Venezuelan_Moreno_(n=87)"
+    ],
+    "VU": [
+      "Ni-Vanuatu_(n=12)"
+    ],
+    "WS": [
+      "Samoan_(n=7)"
+    ]
   }
 }
