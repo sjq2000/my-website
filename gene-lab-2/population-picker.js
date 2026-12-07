@@ -131,7 +131,10 @@
     [/yugur/i, "甘肃"], [/tuva|daur|evenki|oroqen|inner_mongolia/i, "内蒙古"],
     [/manchu|manju/i, "辽宁"], [/korean_china|korean_yanbian/i, "吉林"], [/hezhen|nanai/i, "黑龙江"],
     [/she_/i, "福建"], [/tujia/i, "湖南"], [/yao_/i, "广西"], [/li_hainan|hainan_li/i, "海南"],
-    [/gaoshan|ami_|atayal|paiwan|bunun/i, "台湾"]
+    [/gaoshan|ami_|atayal|paiwan|bunun/i, "台湾"],
+    [/^li_|li_hainan|hainan_li|li_(hainan)/i, "海南"],
+    [/xibo|xibe/i, "新疆"],
+    [/qiang/i, "四川"]
   ];
 
   function provinceOf(name) {
