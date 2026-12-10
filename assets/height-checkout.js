@@ -198,6 +198,15 @@
     }
   }
 
+  function updateCheckoutLinks() {
+    const localizedSuffix = document.documentElement.lang.toLowerCase().startsWith('en') ? 'En' : 'Zh';
+    document.querySelectorAll('[data-height-buy]').forEach(link => {
+      const localizedUrl = link.dataset[`checkoutUrl${localizedSuffix}`];
+      if (localizedUrl) link.dataset.checkoutUrl = localizedUrl;
+    });
+  }
+  updateCheckoutLinks();
+
   document.querySelectorAll('[data-height-buy]').forEach(link => {
     link.addEventListener('click', () => {
       const previousDraft = state.pending;
@@ -309,6 +318,7 @@
 
 
   window.addEventListener('sjq-language-change', () => {
+    updateCheckoutLinks();
     if (noticeTranslation) notice.textContent = heightText(...noticeTranslation);
     if (developerTranslation) developerStatus.textContent = heightText(...developerTranslation);
   });
