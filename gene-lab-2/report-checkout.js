@@ -41,12 +41,8 @@
       } catch {
         return { status: 'storage' };
       }
-      url.searchParams.delete('session_id');
-      history.replaceState(null, '', url);
       return { fingerprint: pending.fingerprint };
     }
-    url.searchParams.delete('session_id');
-    history.replaceState(null, '', url);
     return { status: 'order' };
   }
 

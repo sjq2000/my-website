@@ -243,6 +243,11 @@ const state = {
 
 const $ = (s) => document.querySelector(s);
 const reportCheckout = window.SJQGeneCheckout.create($('meta[name="gene-payment-api"]')?.content, () => render());
+if (returningFromCheckout) {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete("session_id");
+  history.replaceState(null, "", cleanUrl.toString());
+}
 const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked;
 const canBuyCurrentReport = () => Boolean(state.sample && state.sample.src !== "demo");
 const needsPaymentRetry = status => status === "pending" || status === "unavailable";
