@@ -255,7 +255,7 @@
       }
       const url = new URL(link.dataset.checkoutUrl || predictionBundle.dataset.checkoutUrl);
       url.searchParams.set('client_reference_id', draft.reference);
-      window.SJQAnalytics?.track('report_checkout_click', 'height');
+      try { window.SJQAnalytics?.track('report_checkout_click', 'height'); } catch (_) {}
       location.assign(url);
     });
   });

@@ -2,7 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "sjq-language";
-  const analyticsUrl = new URL('analytics.js', document.currentScript.src).href;
+  const analyticsUrl = new URL('analytics.js', document.currentScript.src);
+  analyticsUrl.searchParams.set('v', 'mobile-checkout-fix-1');
   const translations = {
     "【SJQ】身体数据实验室": "SJQ Body Data Lab",
     "身体数据实验室": "Body Data Lab",
