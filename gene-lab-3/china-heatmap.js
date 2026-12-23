@@ -155,7 +155,7 @@
 
     var note = document.createElement("p");
     note.className = "note-line";
-    note.textContent = "数据：23魔方 335 市成分表 → ridge 反推 G25（地级市，331 市）· 与当前样本的 25 维欧氏距离 · 台湾按漳州。省界只是行政边界：常染成分随地理连续过渡。";
+    note.textContent = "数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 331 个地级市 + 上海 / 北京 / 天津 / 西藏全区 4 条 · 与当前样本的 25 维欧氏距离 · 台湾按漳州。省界只是行政边界：常染成分随地理连续过渡。";
     wrap.appendChild(note);
 
     host.appendChild(wrap);

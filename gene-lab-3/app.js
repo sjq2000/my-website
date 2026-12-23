@@ -274,6 +274,19 @@ async function loadModels() {
 }
 
 async function loadLibrary() {
+  if (SIMPLE_LAB) {
+    const data = await fetchJson(["assets/data/china/cities_g25.json"]);
+    const flat = [];
+    for (const [name, rec] of Object.entries(data.cities)) {
+      flat.push({ name, v: rec.g25, src: "china_ridge", srcLabel: "全国334市_G25_ridge反推版", prov: rec.prov });
+    }
+    for (const [prov, rec] of Object.entries(data.prov_all || {})) {
+      flat.push({ name: prov === "西藏" ? "西藏全区" : prov + "市", v: rec.g25, src: "china_ridge", srcLabel: "全国334市_G25_ridge反推版", prov });
+    }
+    state.sources = [];
+    state.lib = flat;
+    return;
+  }
   const data = await fetchJson(["assets/data/g25-library.json", "../assets/data/g25-library.json"]);
   state.sources = data.sources || [];
   const flat = [];
@@ -320,6 +333,13 @@ function distance(a, b) {
 }
 
 function tierOf(d) {
+  if (SIMPLE_LAB) {
+    if (d < 0.005) return { cls: "t1", zh: "非常接近", en: "Very close" };
+    if (d < 0.012) return { cls: "t2", zh: "接近", en: "Close" };
+    if (d < 0.025) return { cls: "t2", zh: "有些接近", en: "Somewhat close" };
+    if (d < 0.045) return { cls: "t3", zh: "有些远", en: "Somewhat distant" };
+    return { cls: "t4", zh: "远", en: "Distant" };
+  }
   if (d < 2.5) return { cls: "t1", zh: "非常接近", en: "Very close" };
   if (d < 4) return { cls: "t2", zh: "接近", en: "Close" };
   if (d < 8) return { cls: "t2", zh: "有些接近", en: "Somewhat close" };
@@ -646,6 +666,7 @@ function eraOf(row) {
 }
 
 function filteredResults() {
+  if (SIMPLE_LAB) return state.results;
   const era = state.matchEra === "ancient" ? "ancient" : "modern";
   return state.results.filter((r) => eraOf(r) === era);
 }
@@ -676,7 +697,8 @@ function matchesTable(limit) {
   const rows = filteredResults();
   const wrap = el("div", "table-wrap");
   const table = el("table", "rows");
-  table.innerHTML = '<thead><tr><th class="rank">' + t.rank + "</th><th>" + t.sample +
+  const nameHead = SIMPLE_LAB ? (state.lang === "zh" ? "地级市" : "City") : t.sample;
+  table.innerHTML = '<thead><tr><th class="rank">' + t.rank + "</th><th>" + nameHead +
     '</th><th class="num">' + t.distance + "</th><th>" + t.tier + "</th></tr></thead>";
   const tb = el("tbody");
   rows.slice(0, limit).forEach((r, i) => {
@@ -692,7 +714,7 @@ function matchesTable(limit) {
       const proximity = el("td");
       const tier = tierOf(r.d);
       proximity.appendChild(el("span", "tier " + tier.cls, tier[state.lang]));
-      tr.append(name, el("td", "num", r.d.toFixed(3)), proximity);
+      tr.append(name, el("td", "num", r.d.toFixed(SIMPLE_LAB ? 4 : 3)), proximity);
     }
     tb.appendChild(tr);
   });
@@ -703,12 +725,17 @@ function matchesTable(limit) {
 
 function cardsRow(limit) {
   const t = T();
+  const zh = state.lang === "zh";
   const card = el("div", "card");
   const head = el("div", "card-head");
-  head.innerHTML = '<h2>' + t.matchesTitle + "</h2><span class=\"sub\">" + t.matchesSub + "</span>";
+  const headTitle = SIMPLE_LAB ? (zh ? "最接近的地级市" : "Closest cities") : t.matchesTitle;
+  const headSub = SIMPLE_LAB
+    ? (zh ? "全国 335 个地级市汉族 · ridge 反推 G25 · 25 维欧氏距离" : "335 Chinese prefecture-level Han samples · ridge-inferred G25 · 25-dim Euclidean distance")
+    : t.matchesSub;
+  head.innerHTML = '<h2>' + headTitle + "</h2><span class=\"sub\">" + headSub + "</span>";
   card.appendChild(head);
   if (!state.sample) { card.appendChild(el("div", "empty", t.noSample)); return card; }
-  card.appendChild(eraSwitch());
+  if (!SIMPLE_LAB) card.appendChild(eraSwitch());
   card.appendChild(matchesTable(limit));
   return card;
 }
@@ -875,7 +902,7 @@ function viewDashboard(startPage = false) {
   start.type = "button";
   start.onclick = startReport;
   actions.append(start);
-  if (startPage || !state.sample) {
+  if ((startPage || !state.sample) && !SIMPLE_LAB) {
     const example = el("button", "btn ghost", t.reportExample);
     example.type = "button";
     example.disabled = !state.lib.length;
@@ -927,7 +954,10 @@ function viewMatches() {
   const t = T();
   const wrap = el("div");
   const head = el("div", "page-head");
-  head.innerHTML = "<h1>" + t.matches + "</h1><p>" + t.matchesSub + "</p>";
+  const matchesLead = SIMPLE_LAB
+    ? (state.lang === "zh" ? "基于《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge版）· 中文地级市 · 25 维欧氏距离" : "From the 334-city ridge G25 workbook · Chinese cities · 25-dim Euclidean distance")
+    : t.matchesSub;
+  head.innerHTML = "<h1>" + t.matches + "</h1><p>" + matchesLead + "</p>";
   wrap.appendChild(head);
   wrap.appendChild(cardsRow(hasFullReport() ? 50 : 12));
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
@@ -1224,8 +1254,9 @@ function viewUpload() {
     const label = el("span", "sl", ancestor);
     const val = el("span", "sv", slot ? slot.name : t.empty2);
     if (!slot) val.classList.add("empty2");
-    const bPick = el("button", "btn ghost small", t.pickPop);
-    bPick.setAttribute("aria-label", ancestor + " · " + t.pickPop);
+    const pickText = SIMPLE_LAB ? "选城市" : t.pickPop;
+    const bPick = el("button", "btn ghost small", pickText);
+    bPick.setAttribute("aria-label", ancestor + " · " + pickText);
     bPick.onclick = () => pickForSlot(i);
     row.append(label, val, bPick);
     slots.appendChild(row);
@@ -1362,11 +1393,13 @@ function openPicker() {
     tabs.appendChild(b);
     return b;
   };
-  mk("lib", t.tabLibrary).classList.add("active");
+  mk("lib", SIMPLE_LAB ? "中国地级市" : t.tabLibrary).classList.add("active");
   mk("comp", t.tabComposition);
   mk("paste", t.tabPaste);
 
-  const picker = populationPicker(sample => loadSample({ name: sample.name, v: sample.v.slice(), src: sample.src }));
+  const picker = SIMPLE_LAB
+    ? cityPicker(sample => loadSample({ name: sample.name, v: sample.v.slice(), src: "china_ridge" }))
+    : populationPicker(sample => loadSample({ name: sample.name, v: sample.v.slice(), src: sample.src }));
   pLib.append(picker);
 
   /* 成分换算 */
@@ -1395,8 +1428,9 @@ function pickForSlot(index) {
   const t = T();
   let activeSlot = index;
   const title = $("#modalTitle");
-  const slotTitle = () => slotLabel(activeSlot, state.estSize) + " · " + t.pickPop;
-  const picker = populationPicker(sample => {
+  const pickLabel = SIMPLE_LAB ? "选城市" : t.pickPop;
+  const slotTitle = () => slotLabel(activeSlot, state.estSize) + " · " + pickLabel;
+  const onPick = sample => {
     state.estSlots[activeSlot] = { name: sample.name, v: sample.v.slice() };
     render();
     const next = state.estSlots.findIndex(slot => !slot);
@@ -1408,9 +1442,54 @@ function pickForSlot(index) {
     activeSlot = next;
     title.textContent = slotTitle();
     title.focus();
-  }, true);
+  };
+  const picker = SIMPLE_LAB ? cityPicker(onPick) : populationPicker(onPick, true);
   openModal(slotTitle(), picker);
   title.focus();
+}
+
+/* gene-lab-3 简版：从《全国334市_G25_ridge反推版.xlsx》的中文地级市里选（不用本地 G25 库） */
+function cityPicker(onPick) {
+  const box = el("div", "population-picker city-picker");
+  const filters = el("div", "population-filters");
+  filters.style.gridTemplateColumns = "1fr";
+  const field = el("div", "population-filter");
+  const caption = el("label", "", "省份");
+  caption.htmlFor = "cityPickProvince";
+  const select = el("select");
+  select.id = "cityPickProvince";
+  select.append(new Option("全部省份", ""));
+  const provinces = [...new Set(state.lib.map(item => item.prov))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+  for (const p of provinces) select.append(new Option(p, p));
+  field.append(caption, select);
+  filters.append(field);
+  const search = el("input");
+  search.type = "search";
+  search.placeholder = "搜索城市或省份";
+  search.setAttribute("aria-label", "搜索城市或省份");
+  const status = el("p", "note-line", "");
+  status.setAttribute("role", "status");
+  const list = el("div", "population-results");
+  box.append(filters, search, status, list);
+
+  function show() {
+    const term = search.value.trim().toLowerCase();
+    const prov = select.value;
+    const rows = state.lib.filter(item => (!prov || item.prov === prov) && (!term || (item.name + item.prov).toLowerCase().includes(term)));
+    list.replaceChildren();
+    for (const item of rows) {
+      const button = el("button", "pick-item");
+      button.type = "button";
+      button.append(el("span", "nm", item.name), el("span", "src", item.prov));
+      button.onclick = event => { if (event.detail <= 1) onPick(item); };
+      list.append(button);
+    }
+    status.textContent = rows.length ? "共 " + rows.length + " 个地级市" : "没有匹配的城市";
+  }
+  select.onchange = show;
+  search.oninput = show;
+  show();
+  return box;
 }
 
 function loadDemo() {
@@ -1549,10 +1628,11 @@ const componentModelsReady = loadModels();
   render();
   reportCheckout.sync(state.sample);
   try {
-    await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
+    if (SIMPLE_LAB) await Promise.all([libraryReady, componentModelsReady]);
+    else await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
-    if (!workbenchSection && ["matches", "breakdown", "heatmap"].includes(state.view) && !state.sample) {
+    if (!SIMPLE_LAB && !workbenchSection && ["matches", "breakdown", "heatmap"].includes(state.view) && !state.sample) {
       loadDemo();
     }
   } catch (e) {
