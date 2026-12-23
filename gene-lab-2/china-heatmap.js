@@ -82,7 +82,7 @@
         f.pname = PROV[f.prov] || f.prov || "";
       });
 
-      DATA = { CITIES: CITIES, PROVALL: PROVALL, twfb: D.twfb, names: names, feats: feats, W: W, H: H };
+      DATA = { CITIES: CITIES, PROVALL: PROVALL, twfb: D.twfb || D.tw_fallback, names: names, feats: feats, W: W, H: H };
       return DATA;
     }).catch(function (e) { LOADING = null; throw e; });
     return LOADING;
