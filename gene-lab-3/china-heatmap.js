@@ -131,12 +131,18 @@
     wrap.className = "cnheat";
 
     var zs = { k: 1, x: 0, y: 0 };
+    var MIN_K = 0.3, MAX_K = 12;
     function applyZoom() {
       layer.setAttribute("transform", "translate(" + zs.x.toFixed(2) + " " + zs.y.toFixed(2) + ") scale(" + zs.k.toFixed(4) + ")");
     }
     function clampZoom() {
-      if (zs.k < 1) zs.k = 1;
-      if (zs.k > 12) zs.k = 12;
+      if (zs.k < MIN_K) zs.k = MIN_K;
+      if (zs.k > MAX_K) zs.k = MAX_K;
+      if (zs.k < 1) {
+        zs.x = data.W * (1 - zs.k) / 2;
+        zs.y = data.H * (1 - zs.k) / 2;
+        return;
+      }
       var maxX = data.W * (1 - zs.k), maxY = data.H * (1 - zs.k);
       if (zs.x > 0) zs.x = 0;
       if (zs.x < maxX) zs.x = maxX;
@@ -145,8 +151,8 @@
     }
     function zoomAt(px, py, factor) {
       var k2 = zs.k * factor;
-      if (k2 < 1) k2 = 1;
-      if (k2 > 12) k2 = 12;
+      if (k2 < MIN_K) k2 = MIN_K;
+      if (k2 > MAX_K) k2 = MAX_K;
       if (k2 === zs.k) return;
       zs.x = px - (px - zs.x) * (k2 / zs.k);
       zs.y = py - (py - zs.y) * (k2 / zs.k);
