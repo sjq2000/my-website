@@ -1,0 +1,1561 @@
+/* 基因分析实验室 — 报告总览 */
+"use strict";
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+
+const I18N = {
+  zh: {
+    dashboard: "总览", matches: "匹配", breakdown: "成分拆解", heatmap: "热力图",
+    upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本",
+    sample: "样本", noSample: "未载入样本", loadDemo: "载入示例样本", demoLoaded: "已载入示例样本",
+    planFree: "免费预览", planPro: "开发者模式",
+    developer: "开发者", developerExit: "退出开发者模式", developerCode: "开发者口令", developerUnlock: "解锁",
+    developerInvalid: "口令错误，请重试。", developerUnavailable: "当前浏览器无法校验口令。",
+    lab: "基因分析实验室", labName: "基因", labAccent: "分析实验室",
+    tools: "分析工具", advanced: "高级工作台",
+    fitSample: "用当前样本拟合", distanceSample: "用当前样本比距离",
+    addSample: "添加样本", sampleStorageError: "浏览器无法保存当前样本，请在高级工作台粘贴坐标。",
+    matchesTitle: "最接近的人群", matchesSub: "内置参考群体 · 原始 G25 欧氏距离",
+    closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
+    reportUnavailable: "基因报告支付通道准备中。",
+    reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
+    reportBuy: "解锁完整报告 · ¥19", reportPaid: "已解锁", reportRetry: "重新验证付款",
+    reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
+    reportStart: "获取报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
+    reportComplete: "完整祖源报告", reportPrice: "¥19", reportOneTime: "一次性付款",
+    reportPurchase: "购买完整报告", reportContents: "报告内容", reportFullMatches: "完整人群匹配",
+    reportPayStatus: {
+      opening: "正在打开 Stripe…", checking: "正在验证付款…", paid: "已解锁当前样本的完整报告。",
+      pending: "Stripe 仍在确认付款。请稍后重新验证。",
+      order: "无法验证该订单。若已扣款，请保留 Stripe 收据。",
+      unavailable: "付款验证暂时不可用，请重新验证。",
+      sample: "请切回购买时的样本，以验证该笔付款。",
+      storage: "浏览器无法保存付款信息。若已扣款，请保留 Stripe 收据。"
+    },
+    breakdownTitle: "祖源成分拆解", breakdownSub: "选一套参考模型，比较当前样本的 G25 拟合比例。",
+    autoModel: "自动选择区域模型", modelResolved: "本次模型", showComponents: "显示全部成分",
+    modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "时期模型",
+    legacyModel: "23魔方原成分模型", residualUnits: "G25 距离 × 100",
+    autoModelMeaning: "自动模式先比较各模型的区域主参考，再用选中模型的完整成分拟合。",
+    breakdownMeaning: "比例取决于所选参考样本。拟合距离越小，表示参考混合越接近当前坐标。",
+    referenceKinds: { ancient: "古代参考", modern: "现代代理", simulated: "模拟代理" },
+    noModelFit: "当前坐标无法用此模型进行拟合。",
+
+    heatmapTitle: "遗传热力图", heatmapLocked: "解锁完整报告后查看", heatmapSub: "按国家比较 G25 距离，查看有参考数据的省级地区",
+    heatmapUnits: "G25 距离 × 100",
+    heatmapMapLabel: "世界地图，颜色表示各国固定参考与当前样本的 G25 距离",
+    heatmapNoData: "暂无可定位参考", heatmapNoRegions: "当前参考库没有可用于地图的距离。",
+    heatmapRegion: "选择国家或地区", heatmapChoose: "请选择", heatmapNearest: "最接近参考",
+    heatmapReferenceCount: "该地区参考数", heatmapOpen: "打开完整热力图",
+    heatmapLoading: "正在加载地图…", heatmapError: "地图数据加载失败，请切换页面后重试。",
+    heatmapMethod: "国家层使用固定的主体群体或多地区参考。多组时先等权平均 G25 坐标，再计算距离。",
+    heatmapCountryReferences: "查看参考与样本量", heatmapNoCountryReference: "暂无选定的国家参考",
+    heatmapGlobeLabel: "遗传距离地球。拖动或按方向键旋转，使用加减键缩放。",
+    heatmapNearLabel: "较接近", heatmapFarLabel: "较远", heatmapRange: "距离色阶上限",
+    heatmapZoomOut: "缩小地图", heatmapZoomIn: "放大地图", heatmapFit: "聚焦近邻", heatmapExport: "导出 PNG",
+    heatmapShowLabels: "地名", heatmapShowGrid: "经纬网",
+    heatmapOpenProvinces: "查看省州分布", heatmapBackWorld: "返回世界地图", heatmapProvincePick: "选择省州",
+    heatmapProvinceLoading: "正在加载省州地图…", heatmapNoProvinces: "该国暂无可定位到省州的参考。",
+    heatmapProvinceMethod: "各省州按本地最接近的现代参考上色。只有能明确定位到省州的参考参与计算。",
+    heatmapChinaProvinces: "中国省级地区", heatmapChinaUnavailable: "中国省级热力数据暂不可用。",
+    heatmapChinaMethod: threshold => `省级颜色按固定参考计算。第二大民族占本省常住人口至少 ${threshold}% 时，前两大民族按普查人数归一化加权，其余省份用第一大民族。族群内按参考组标注的样本量合并。`,
+    heatmapChinaWeight: (group, weight, share) => `${group}权重 ${weight}%（普查占比 ${share}%）`,
+    heatmapChinaExternalProvince: "采用外省同族参考", heatmapChinaUnlocated: "参考未标注省份",
+    heatmapChinaCensus: "第七次全国人口普查表 1-4",
+    totalPop: "库内人群", sampleDim: "坐标维度", bestMatch: "最佳匹配",
+    pickSample: "选择样本", close: "关闭", browseLibrary: "从人群库选择",
+    populationPicker: {
+      continent: "大洲", country: "国家 / 地区",
+      allContinents: "全部大洲", allCountries: "全部国家 / 地区",
+      search: "搜索人群或地名", more: "显示更多", count: n => `匹配 ${n} 条参考群体`,
+      empty: "没有匹配的参考群体。", loading: "正在载入参考群体…", error: "参考群体加载失败，请刷新页面重试。"
+    },
+    tabLibrary: "内置人群", tabComposition: "成分换算", tabPaste: "粘贴坐标",
+    model: "成分模型", sampleName: "样本名称", sampleNamePh: "留空则自动命名",
+    generate: "生成坐标", needPercent: "至少填一项百分比",
+    estNameMofang: "23魔方估算", estNameWegene: "微基因估算",
+    load: "载入", clear: "清空", save: "保存", delete: "删除",
+    savedEmpty: "还没有保存的样本", sampleLoaded: "已载入", notEnough: "请输入一行，包含 25 个有效坐标。",
+    sampleSaved: "已保存到「已保存样本」", saveSampleError: "浏览器无法保存样本。", deleteSampleError: "浏览器无法删除已保存的样本。",
+    fit: "拟合距离", residual: "残差",
+    srcOwn: "已有 G25 坐标", srcOwnTitle: "G25 坐标", srcOwnHint: "粘贴 25 维坐标或选择文件",
+    noCoordinates: "没有 G25 坐标", srcConversion: "23魔方 / 微基因转换",
+    srcConversionHint: "填写检测报告里的成分百分比。只填你有的成分即可。",
+    conversionName: "转换结果名称",
+    conversionModels: { mofang: "23魔方 · 12 项", wegene: "微基因 · 15 项" },
+    srcEst: "祖源估算", srcEstHint: "按本人或祖先的来源人群估算",
+    accuracy: "精确度", pickPop: "选人群", empty2: "未选择",
+    selfEstimate: "本人", selfReference: "参考人群", parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
+    clearAll: "全部清空",
+    ancestorProgress: (filled, total) => `已选 ${filled} / ${total} ${total === 1 ? "个参考人群" : "位祖先"}`, fileLoad: "选择文件",
+    estName: "祖源估算"
+  },
+  en: {
+    dashboard: "Dashboard", matches: "Matches", breakdown: "Breakdown", heatmap: "Heatmap",
+    upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample",
+    sample: "Sample", noSample: "No sample loaded", loadDemo: "Load demo sample", demoLoaded: "Demo sample loaded",
+    planFree: "FREE PREVIEW", planPro: "DEVELOPER MODE",
+    developer: "Developer", developerExit: "Exit developer mode", developerCode: "Developer passcode", developerUnlock: "Unlock",
+    developerInvalid: "Incorrect passcode. Try again.", developerUnavailable: "This browser could not check the passcode.",
+    lab: "Genetic Analysis Lab", labName: "Genetic ", labAccent: "Analysis Lab",
+    tools: "Analysis tools", advanced: "Advanced workbench",
+    fitSample: "Fit current sample", distanceSample: "Compare current sample",
+    addSample: "Add a sample", sampleStorageError: "The browser could not save this sample. Paste its coordinates in the advanced workbench.",
+    matchesTitle: "Closest matches", matchesSub: "Built-in references · G25 Euclidean distance",
+    closest: "Closest", distance: "Distance", tier: "Proximity", rank: "#",
+    reportUnavailable: "Checkout for the genetic report is being set up.",
+    reportOffer: "Pay once to unlock the full matches, ancestry breakdown and heatmap for this sample.",
+    reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again",
+    reportIntro: "Use G25 coordinates or family origins to see which reference populations are closest to you. Preview your results for free.",
+    reportStart: "Get your report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report",
+    reportComplete: "Full ancestry report", reportPrice: "US$9", reportOneTime: "One-time payment",
+    reportPurchase: "Buy full report", reportContents: "What’s in the report", reportFullMatches: "Full population matches",
+    reportPayStatus: {
+      opening: "Opening Stripe…", checking: "Verifying payment…", paid: "The full report for this sample is unlocked.",
+      pending: "Stripe is still confirming your payment. Check again shortly.",
+      order: "This order could not be verified. Keep your Stripe receipt if you were charged.",
+      unavailable: "Payment verification is temporarily unavailable. Please try again.",
+      sample: "Switch back to the sample you selected when you paid.",
+      storage: "The browser could not save your payment information. Keep your Stripe receipt if you were charged."
+    },
+    breakdownTitle: "Ancestral breakdown", breakdownSub: "Choose a reference model to fit the current sample’s G25 coordinates.",
+    autoModel: "Automatic regional model", modelResolved: "Selected model", showComponents: "Show all components",
+    modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Period models",
+    legacyModel: "23Mofang legacy components", residualUnits: "G25 distance × 100",
+    autoModelMeaning: "Auto compares the primary regional references before fitting the complete selected model.",
+    breakdownMeaning: "Proportions depend on the selected references. A smaller fit distance means the reference mixture is closer to the target coordinates.",
+    referenceKinds: { ancient: "Ancient reference", modern: "Modern proxy", simulated: "Simulated proxy" },
+    noModelFit: "This model could not fit the current coordinates.",
+
+    heatmapTitle: "Genetic heatmap", heatmapLocked: "Available with the full report", heatmapSub: "Compare G25 distances by country and explore provinces with reference data",
+    heatmapUnits: "G25 distance × 100",
+    heatmapMapLabel: "World map coloured by G25 distance to each country’s fixed reference",
+    heatmapNoData: "No located reference", heatmapNoRegions: "No reference distances are available for the map.",
+    heatmapRegion: "Country or territory", heatmapChoose: "Choose a country or territory", heatmapNearest: "Closest reference",
+    heatmapReferenceCount: "Regional references", heatmapOpen: "Open the full heatmap",
+    heatmapLoading: "Loading the map…", heatmapError: "The map could not load. Switch views and try again.",
+    heatmapMethod: "Countries use fixed major-population or multi-region references. Where several groups are used, their G25 coordinates are averaged equally before calculating distance.",
+    heatmapCountryReferences: "References and sample sizes", heatmapNoCountryReference: "No country reference selected",
+    heatmapGlobeLabel: "Genetic distance globe. Drag or use the arrow keys to rotate. Use plus and minus to zoom.",
+    heatmapNearLabel: "Closer", heatmapFarLabel: "Farther", heatmapRange: "Colour scale limit",
+    heatmapZoomOut: "Zoom out", heatmapZoomIn: "Zoom in", heatmapFit: "Focus closest matches", heatmapExport: "Export PNG",
+    heatmapShowLabels: "Labels", heatmapShowGrid: "Grid",
+    heatmapOpenProvinces: "View provinces and states", heatmapBackWorld: "Back to world map", heatmapProvincePick: "Province or state",
+    heatmapProvinceLoading: "Loading provinces and states…", heatmapNoProvinces: "No references could be located to a province or state.",
+    heatmapProvinceMethod: "Each province or state is coloured by its closest local modern reference. Only references with a known province or state are included.",
+    heatmapChinaProvinces: "Chinese provinces", heatmapChinaUnavailable: "China’s provincial heatmap data is temporarily unavailable.",
+    heatmapChinaMethod: threshold => `Colours use fixed province references. When the second-largest group makes up at least ${threshold}% of residents, the two largest groups are weighted by their census counts. Other provinces use the largest group. Within each group, reference panels are weighted by their reported sample sizes.`,
+    heatmapChinaWeight: (group, weight, share) => `${group} weight ${weight}% (${share}% of census population)`,
+    heatmapChinaExternalProvince: "Same-group reference from outside the province", heatmapChinaUnlocated: "Reference province unspecified",
+    heatmapChinaCensus: "China 2020 Population Census, Table 1-4",
+    totalPop: "Populations", sampleDim: "Dimensions", bestMatch: "Best match",
+    pickSample: "Pick a sample", close: "Close", browseLibrary: "Choose from the population library",
+    populationPicker: {
+      continent: "Continent", country: "Country or region",
+      allContinents: "All continents", allCountries: "All countries and regions",
+      search: "Search populations or places", more: "Show more", count: n => `${n} matching references`,
+      empty: "No matching references.", loading: "Loading references…", error: "Could not load references. Refresh the page to try again."
+    },
+    tabLibrary: "Library", tabComposition: "From composition", tabPaste: "Paste row",
+    model: "Component model", sampleName: "Sample name", sampleNamePh: "Leave blank to auto-name",
+    generate: "Generate", needPercent: "Fill at least one percentage",
+    estNameMofang: "23Mofang estimate", estNameWegene: "WeGene estimate",
+    load: "Load", clear: "Clear", save: "Save", delete: "Delete",
+    savedEmpty: "No saved samples yet", sampleLoaded: "Loaded", notEnough: "Enter one row with 25 valid coordinates.",
+    sampleSaved: "Added to saved coordinates", saveSampleError: "The browser could not save this sample.", deleteSampleError: "The browser could not delete the saved sample.",
+    fit: "Fit distance", residual: "Residual",
+    srcOwn: "I have G25 coordinates", srcOwnTitle: "G25 coordinates", srcOwnHint: "Paste your 25 coordinates or choose a file",
+    noCoordinates: "I don’t have G25 coordinates", srcConversion: "23Mofang / WeGene conversion",
+    srcConversionHint: "Enter the ancestry percentages from your report. Fill in the components you have.",
+    conversionName: "Converted sample name",
+    conversionModels: { mofang: "23Mofang · 12 components", wegene: "WeGene · 15 components" },
+    srcEst: "Ancestry estimate", srcEstHint: "Estimate from your own or your ancestors’ origins",
+    accuracy: "Accuracy", pickPop: "Pick", empty2: "none",
+    selfEstimate: "Myself", selfReference: "Reference population", parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
+    clearAll: "Clear all",
+    ancestorProgress: (filled, total) => `${filled} of ${total} ${total === 1 ? "reference population" : "ancestors"} selected`, fileLoad: "Choose file",
+    estName: "Ancestry estimate"
+  }
+};
+
+const T = () => I18N[state.lang];
+
+const workbenchSections = new Set(["fit", "fit-active", "distance-active", "convert", "pgs"]);
+const reportHashViews = new Set(["start", "matches", "breakdown", "heatmap", "cnheat", "upload", "saved"]);
+const SIMPLE_LAB = /\/gene-lab-3(\/|$)/.test(location.pathname);
+function sectionFromHash() {
+  const section = location.hash.match(/^#workbench-(.+)$/)?.[1];
+  return workbenchSections.has(section) ? section : "";
+}
+
+function reportViewFromHash() {
+  const view = location.hash.slice(1);
+  if (view === "overview") return "dashboard";
+  if (SIMPLE_LAB && (view === "breakdown" || view === "heatmap")) return null;
+  return reportHashViews.has(view) ? view : null;
+}
+
+let workbenchSection = sectionFromHash();
+let workbenchFrame;
+const returningFromCheckout = new URLSearchParams(location.search).has("session_id");
+
+const developerSessionKey = "gl2-developer-mode";
+const savedSamplesKey = "gl2-saved";
+const developerCodeHash = "78e370b587b145920213731b7c7c725e512b3b6577c51c800218a7c764c532ae";
+const demoPrefix = "Han_Zhejiang_Hangzhou";
+const freeMatchLimit = 5;
+const freeComponentLimit = 2;
+
+function developerModeFromSession() {
+  try { return sessionStorage.getItem(developerSessionKey) === "1"; }
+  catch { return false; }
+}
+
+function readActiveSample() {
+  const sample = SJQGeneSample.read();
+  if (LS.get("gl2-seeded", false) && sample?.src === "modern_worldgenetics" && sample.name.startsWith(demoPrefix)) {
+    return { ...sample, src: "demo" };
+  }
+  return sample;
+}
+
+const state = {
+  lang: LS.get("gl2-lang", "zh"),
+  theme: LS.get("gl2-theme", "dark"),
+  developerMode: developerModeFromSession(),
+  view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : "start"),
+  sample: readActiveSample(),
+  coordinateDraft: "",
+  compositionDraft: { model: "mofang", name: "", percentages: {} },
+  estSize: LS.get("gl2-est-size", 4),
+  estimateName: "",
+  lib: [],
+  sources: [],
+  models: null,
+  results: [],
+  ancestryModels: [],
+  breakdownModel: LS.get("gl2-breakdown-model", "auto"),
+  showAllComponents: LS.get("gl2-all-components", false),
+  breakdown: null,
+  matchEra: LS.get("gl2-match-era", "modern")
+};
+
+const $ = (s) => document.querySelector(s);
+const reportCheckout = window.SJQGeneCheckout.create($('meta[name="gene-payment-api"]')?.content, () => render());
+if (returningFromCheckout) {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete("session_id");
+  history.replaceState(null, "", cleanUrl.toString());
+}
+const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked;
+const canBuyCurrentReport = () => Boolean(state.sample && state.sample.src !== "demo");
+const needsPaymentRetry = status => status === "pending" || status === "unavailable";
+const purchaseBusy = ({ ready, status }) => !ready || status === "checking" || status === "opening";
+const el = (tag, cls, html) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html !== undefined) n.innerHTML = html;
+  return n;
+};
+
+/* ---------------- data ---------------- */
+async function fetchJson(paths) {
+  for (const p of paths) {
+    try { const r = await fetch(p); if (r.ok) return await r.json(); } catch (e) {}
+  }
+  throw new Error("data not found: " + paths.join(" / "));
+}
+
+async function loadModels() {
+  state.models = await fetchJson(["assets/data/component-models.json", "../assets/data/component-models.json"]);
+}
+
+async function loadLibrary() {
+  const data = await fetchJson(["assets/data/g25-library.json", "../assets/data/g25-library.json"]);
+  state.sources = data.sources || [];
+  const flat = [];
+  const seen = new Set();
+  for (const s of state.sources) {
+    for (const row of s.rows) {
+      const name = row[0];
+      const v = row.slice(1, 26).map(Number);
+      if (v.length !== 25 || !v.every((x) => Number.isFinite(x))) continue;
+      if (seen.has(name)) continue;
+      seen.add(name);
+      flat.push({ name, v, src: s.id, srcLabel: s.label });
+    }
+  }
+  state.lib = flat;
+}
+
+async function loadAncestryModels() {
+  const data = await fetchJson(["assets/data/ancestry-models.json?v=1"]);
+  const bySource = new Map(state.sources.map(source => [source.id, new Map(source.rows.map(row => [row[0], row]))]));
+  const references = new Map(Object.entries(data.references).map(([id, ref]) => {
+    const v = bySource.get(ref.source)?.get(ref.sample)?.slice(1, 26).map(Number);
+    if (v?.length !== 25 || !v.every(Number.isFinite)) throw new Error("Invalid model reference: " + ref.sample);
+    return [id, { ...ref, v }];
+  }));
+  function resolve(id) {
+    if (!references.has(id)) throw new Error("Unknown model reference: " + id);
+    return references.get(id);
+  }
+  state.ancestryModels = data.models.map(model => ({
+    id: model.id,
+    zh: model.zh,
+    en: model.en,
+    refs: model.references.map(resolve),
+    anchors: model.anchors?.map(resolve)
+  }));
+}
+
+/* ---------------- math ---------------- */
+function distance(a, b) {
+  let s = 0;
+  for (let i = 0; i < 25; i++) { const d = a[i] - b[i]; s += d * d; }
+  return Math.sqrt(s);
+}
+
+function tierOf(d) {
+  if (d < 2.5) return { cls: "t1", zh: "非常接近", en: "Very close" };
+  if (d < 4) return { cls: "t2", zh: "接近", en: "Close" };
+  if (d < 8) return { cls: "t2", zh: "有些接近", en: "Somewhat close" };
+  if (d < 15) return { cls: "t3", zh: "有些远", en: "Somewhat distant" };
+  return { cls: "t4", zh: "远", en: "Distant" };
+}
+
+function rank() {
+  const s = state.sample;
+  if (!s) { state.results = []; return; }
+  const out = [];
+  for (const p of state.lib) {
+    if (p.name === s.name) continue;
+    out.push({ name: p.name, src: p.src, d: distance(s.v, p.v) });
+  }
+  out.sort((a, b) => a.d - b.d);
+  state.results = out;
+}
+
+function vsum(arr) { let s = 0; for (const v of arr) s += v; return s; }
+
+function fitBreakdown(sample, references) {
+  const { weights } = window.SJQG25Fit.fitVectors(sample.v, references.map(ref => ref.v), 1900);
+  const fitted = Array(25).fill(0);
+  references.forEach((ref, index) => ref.v.forEach((coord, dim) => fitted[dim] += weights[index] * coord));
+  return { weights, residual: distance(sample.v, fitted) };
+}
+
+function breakdown(sample) {
+  if (!sample || !state.ancestryModels.length) return null;
+  const preference = state.breakdownModel;
+  const previous = state.models?.mofang;
+  let model = state.ancestryModels.find(candidate => candidate.id === preference);
+  if (previous && preference === "mofang") {
+    model = {
+      id: "mofang",
+      zh: I18N.zh.legacyModel,
+      en: I18N.en.legacyModel,
+      refs: previous.items.map(([label, v]) => ({ zh: label, en: label, v }))
+    };
+  }
+  if (!model) {
+    let nearest = Infinity;
+    for (const regional of state.ancestryModels.filter(candidate => candidate.anchors)) {
+      const { residual } = fitBreakdown(sample, regional.anchors);
+      if (residual < nearest) {
+        nearest = residual;
+        model = regional;
+      }
+    }
+  }
+  if (!model) return null;
+  const { weights, residual } = fitBreakdown(sample, model.refs);
+  if (!Number.isFinite(residual)) return null;
+  const parts = model.refs.map((ref, index) => ({ ...ref, value: weights[index] }))
+    .sort((a, b) => b.value - a.value);
+  return { model, parts, residual };
+}
+
+/* ---------------- persistence ---------------- */
+function persist() {
+  LS.set("gl2-lang", state.lang);
+  LS.set("gl2-theme", state.theme);
+  LS.set("gl2-view", state.view);
+  LS.set("gl2-match-era", state.matchEra);
+  LS.set("gl2-est-size", state.estSize);
+  LS.set("gl2-breakdown-model", state.breakdownModel);
+  LS.set("gl2-all-components", state.showAllComponents);
+}
+
+function savedSamples() {
+  const records = LS.get(savedSamplesKey, []);
+  return Array.isArray(records) ? records.filter(record =>
+    typeof record?.name === "string" && Array.isArray(record.v) && record.v.length === 25 && record.v.every(Number.isFinite)
+  ) : [];
+}
+
+function saveSample(sample) {
+  const records = [{ name: sample.name, v: sample.v, ts: Date.now() }, ...savedSamples()].slice(0, 30);
+  toast(LS.set(savedSamplesKey, records) ? T().sampleSaved : T().saveSampleError);
+}
+
+/* ---------------- ui helpers ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+}
+
+function openModal(title, bodyNode) {
+  $("#modalTitle").textContent = title;
+  const body = $("#modalBody");
+  body.innerHTML = "";
+  body.appendChild(bodyNode);
+  $("#modalMask").hidden = false;
+}
+function closeModal() {
+  const mask = $("#modalMask");
+  if (mask.hidden) return;
+  mask.hidden = true;
+  if ($("#developerCode")) {
+    $("#modalBody").replaceChildren();
+    $("#developerBtn").focus();
+  }
+}
+
+function setDeveloperMode(enabled) {
+  state.developerMode = enabled;
+  try { sessionStorage.setItem(developerSessionKey, enabled ? "1" : "0"); }
+  catch {}
+  render();
+}
+
+function openDeveloperUnlock() {
+  const t = T();
+  const form = el("form");
+  const field = el("div", "field");
+  const label = el("label", null, t.developerCode);
+  label.htmlFor = "developerCode";
+  const input = el("input");
+  input.id = "developerCode";
+  input.type = "password";
+  input.inputMode = "numeric";
+  input.autocomplete = "off";
+  input.required = true;
+  input.setAttribute("aria-describedby", "developerStatus");
+  const submit = el("button", "btn primary", t.developerUnlock);
+  submit.type = "submit";
+  const message = el("p", "note-line");
+  message.id = "developerStatus";
+  message.setAttribute("role", "status");
+  field.append(label, input);
+  form.append(field, submit, message);
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    submit.disabled = true;
+    let digest;
+    try {
+      const bytes = new TextEncoder().encode(input.value.trim());
+      const buffer = await crypto.subtle.digest("SHA-256", bytes);
+      digest = Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, "0")).join("");
+    } catch {
+      message.textContent = t.developerUnavailable;
+      return;
+    } finally {
+      submit.disabled = false;
+    }
+    if (!form.isConnected) return;
+    if (digest !== developerCodeHash) {
+      input.setAttribute("aria-invalid", "true");
+      message.textContent = t.developerInvalid;
+      input.focus();
+      input.select();
+      return;
+    }
+    setDeveloperMode(true);
+    closeModal();
+  };
+
+  openModal(t.developer, form);
+  input.focus();
+}
+
+/* ---------------- top bar / sidebar ---------------- */
+function renderHeader() {
+  const t = T();
+  $("#geneLabMenu").textContent = t.lab;
+  const english = state.lang === "en";
+  $("#siteBrandText").textContent = english ? "Body Data Lab" : "身体数据实验室";
+  $("#siteProjects").textContent = english ? "Tools" : "项目";
+  $("#siteArticles").textContent = english ? "Articles" : "专栏";
+  $("#siteMenuToggle").setAttribute("aria-label", english ? "Toggle navigation" : "切换导航");
+  $("#sampleChip").title = t.pickSample;
+  $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
+  const checkout = reportCheckout.status;
+  $("#planBadge").textContent = state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
+  const orderStatus = checkout.status;
+  const payButton = $("#payReport");
+  const payStatus = $("#reportPaymentStatus");
+  const viewingReport = workbenchSection || !["start", "upload", "saved"].includes(state.view);
+  const showPayment = viewingReport && canBuyCurrentReport() && !hasFullReport();
+  payButton.hidden = !showPayment || (!workbenchSection && state.view === "dashboard");
+  payButton.disabled = purchaseBusy(checkout);
+  payButton.textContent = payButton.hidden ? "" : needsPaymentRetry(orderStatus) ? t.reportRetry : t.reportBuy;
+  payStatus.textContent = showPayment ? t.reportPayStatus[orderStatus] || (!checkout.ready ? t.reportUnavailable : "") : "";
+  payStatus.hidden = !payStatus.textContent;
+  document.querySelectorAll("[data-lab-lang]").forEach(button => {
+    const active = button.dataset.labLang === state.lang;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  $("#developerBtn").textContent = state.developerMode ? t.developerExit : t.developer;
+  document.documentElement.lang = state.lang === "zh" ? "zh" : "en";
+}
+
+function renderSidebar() {
+  const t = T();
+  const nav = $("#sidebar");
+  nav.innerHTML = "";
+  const items = SIMPLE_LAB ? [
+    ["dashboard", "▦", t.dashboard],
+    ["matches", "◎", t.matches],
+    ["cnheat", "▤", state.lang === "zh" ? "祖籍热力图" : "Ancestry heatmap"]
+  ] : [
+    ["dashboard", "▦", t.dashboard],
+    ["matches", "◎", t.matches],
+    ["breakdown", "◔", t.breakdown],
+    ["heatmap", "◍", t.heatmap],
+    ["cnheat", "▤", state.lang === "zh" ? "祖籍热力图" : "Ancestry heatmap"]
+  ];
+  nav.appendChild(el("div", "nav-cap", t.sample));
+  for (const [id, ico, label] of items) {
+    const b = el("button", "nav-item" + (!workbenchSection && state.view === id ? " active" : ""));
+    b.innerHTML = '<span class="ico">' + ico + "</span><span>" + label + "</span>";
+    b.onclick = () => showReport(id);
+    nav.appendChild(b);
+  }
+  nav.appendChild(el("div", "nav-sep"));
+  if (!SIMPLE_LAB) {
+    const demoBtn = el("button", "nav-item");
+    demoBtn.innerHTML = '<span class="ico">✦</span><span>' + t.demo + "</span>";
+    demoBtn.onclick = loadDemo;
+    nav.appendChild(demoBtn);
+  }
+
+  for (const [id, ico, label] of [["upload", "↑", t.upload], ["saved", "★", t.saved]]) {
+    const b = el("button", "nav-item" + (!workbenchSection && state.view === id ? " active" : ""));
+    b.innerHTML = '<span class="ico">' + ico + "</span><span>" + label + "</span>";
+    b.onclick = () => showReport(id);
+    nav.appendChild(b);
+  }
+  if (!SIMPLE_LAB) {
+    nav.appendChild(el("div", "nav-sep"));
+    nav.appendChild(el("div", "nav-cap", t.tools));
+    nav.appendChild(workbenchLink(t.advanced, state.sample && !workbenchFrame ? "fit-active" : "fit", "nav-item"));
+  }
+}
+
+function workbenchLink(label, section, className) {
+  const link = el("a", className + " workbench-link");
+  link.textContent = label;
+  link.href = "#workbench-" + section;
+  const advanced = section.startsWith("fit") && ["fit", "fit-active", "distance-active"].includes(workbenchSection);
+  if (className === "nav-item" && (advanced || section === workbenchSection)) {
+    link.classList.add("active");
+    link.setAttribute("aria-current", "page");
+  }
+  link.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (section.endsWith("-active") && !SJQGeneSample.write(state.sample)) {
+      toast(T().sampleStorageError);
+      return;
+    }
+    if (workbenchSection !== section) history.pushState(null, "", link.hash);
+    workbenchSection = section;
+    render();
+    syncWorkbench(true);
+    window.scrollTo(0, 0);
+  });
+  return link;
+}
+
+function reportViewHash(view) {
+  return view === "dashboard" ? "#overview" : "#" + view;
+}
+
+function showReport(view) {
+  if (workbenchSection) {
+    history.pushState(null, "", "#overview");
+    window.scrollTo(0, 0);
+  }
+  workbenchSection = "";
+  const hash = reportViewHash(view);
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+  state.view = view;
+  persist();
+  render();
+}
+
+function startReport() {
+  showReport("upload");
+  window.scrollTo(0, 0);
+  $("#reportUploadTitle").focus({ preventScroll: true });
+}
+
+function purchaseReport() {
+  if (canBuyCurrentReport()) reportCheckout.start(state.sample, state.lang);
+}
+
+function syncWorkbench(openSection = false) {
+  const api = workbenchFrame?.contentWindow?.SJQWorkbench;
+  if (!api) return;
+  api.setAppearance(document.documentElement.dataset.theme, state.lang);
+  if (openSection && workbenchSection) api.open("#" + workbenchSection);
+}
+
+function renderWorkbench() {
+  $("#workbenchTitle").textContent = T().advanced;
+  if (!workbenchFrame) {
+    workbenchFrame = el("iframe", "workbench-frame");
+    workbenchFrame.src = "../pages/gene-lab.html?embedded=1";
+    workbenchFrame.addEventListener("load", () => syncWorkbench(true));
+    $("#workbenchFrameHost").appendChild(workbenchFrame);
+  }
+  workbenchFrame.title = T().advanced;
+  syncWorkbench();
+}
+
+/* ---------------- cards ---------------- */
+function reportAccessNote() {
+  const notice = el("div", "paywall");
+  const t = T();
+  notice.appendChild(el("p", "", t.reportOffer));
+  return notice;
+}
+
+function eraOf(row) {
+  return row.src === "ancient" ? "ancient" : "modern";
+}
+
+function filteredResults() {
+  const era = state.matchEra === "ancient" ? "ancient" : "modern";
+  return state.results.filter((r) => eraOf(r) === era);
+}
+
+function eraSwitch() {
+  const t = T();
+  const opts = [
+    ["modern", t.eraModern || "现代", t.eraModernEn || "Modern"],
+    ["ancient", t.eraAncient || "古代", t.eraAncientEn || "Ancient"]
+  ];
+  const box = el("div", "era-switch");
+  opts.forEach(([value, zh, en]) => {
+    const current = state.matchEra === "ancient" ? "ancient" : "modern";
+    const b = el("button", "era-btn" + (current === value ? " active" : ""), state.lang === "en" ? en : zh);
+    b.type = "button";
+    b.onclick = () => {
+      state.matchEra = value;
+      persist();
+      render();
+    };
+    box.appendChild(b);
+  });
+  return box;
+}
+
+function matchesTable(limit) {
+  const t = T();
+  const rows = filteredResults();
+  const wrap = el("div", "table-wrap");
+  const table = el("table", "rows");
+  table.innerHTML = '<thead><tr><th class="rank">' + t.rank + "</th><th>" + t.sample +
+    '</th><th class="num">' + t.distance + "</th><th>" + t.tier + "</th></tr></thead>";
+  const tb = el("tbody");
+  rows.slice(0, limit).forEach((r, i) => {
+    const locked = !hasFullReport() && i >= freeMatchLimit;
+    const tr = el("tr", locked ? "locked-row" : "");
+    tr.appendChild(el("td", "rank", String(i + 1)));
+    if (locked) {
+      tr.setAttribute("aria-hidden", "true");
+      tr.append(el("td", "", "████████████"), el("td", "num", "—"), el("td", "", "████"));
+    } else {
+      const name = el("td");
+      name.textContent = r.name;
+      const proximity = el("td");
+      const tier = tierOf(r.d);
+      proximity.appendChild(el("span", "tier " + tier.cls, tier[state.lang]));
+      tr.append(name, el("td", "num", r.d.toFixed(3)), proximity);
+    }
+    tb.appendChild(tr);
+  });
+  table.appendChild(tb);
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function cardsRow(limit) {
+  const t = T();
+  const card = el("div", "card");
+  const head = el("div", "card-head");
+  head.innerHTML = '<h2>' + t.matchesTitle + "</h2><span class=\"sub\">" + t.matchesSub + "</span>";
+  card.appendChild(head);
+  if (!state.sample) { card.appendChild(el("div", "empty", t.noSample)); return card; }
+  card.appendChild(eraSwitch());
+  card.appendChild(matchesTable(limit));
+  return card;
+}
+
+/* ---------------- breakdown view pieces ---------------- */
+function breakdownControls(t) {
+  const controls = el("div", "breakdown-controls");
+  const label = el("label", "breakdown-model-field");
+  const title = el("span");
+  title.textContent = t.model;
+  const select = el("select");
+  select.id = "breakdownModel";
+  select.add(new Option(t.autoModel, "auto"));
+  for (const [regional, groupLabel] of [[true, t.regionalModels], [false, t.periodModels]]) {
+    const group = el("optgroup");
+    group.label = groupLabel;
+    state.ancestryModels.filter(model => Boolean(model.anchors) === regional)
+      .forEach(model => group.appendChild(new Option(model[state.lang], model.id)));
+    select.appendChild(group);
+  }
+  if (state.models?.mofang) select.add(new Option(t.legacyModel, "mofang"));
+  select.value = state.breakdownModel;
+  if (!select.value) select.value = "auto";
+  select.onchange = () => {
+    state.breakdownModel = select.value;
+    state.breakdown = breakdown(state.sample);
+    persist();
+    render();
+    $("#breakdownModel").focus({ preventScroll: true });
+  };
+  label.append(title, select);
+
+  controls.appendChild(label);
+  if (!hasFullReport()) return controls;
+
+  const showAll = el("label", "breakdown-toggle");
+  const checkbox = el("input");
+  checkbox.type = "checkbox";
+  checkbox.id = "breakdownShowAll";
+  checkbox.checked = state.showAllComponents;
+  checkbox.onchange = () => {
+    state.showAllComponents = checkbox.checked;
+    persist();
+    render();
+    $("#breakdownShowAll").focus({ preventScroll: true });
+  };
+  showAll.append(checkbox, document.createTextNode(t.showComponents));
+  controls.appendChild(showAll);
+  return controls;
+}
+
+function breakdownCard(preview) {
+  const t = T();
+  const card = el("div", "card breakdown-card");
+  const head = el("div", "card-head");
+  const heading = el("h2");
+  heading.textContent = t.breakdownTitle;
+  const fit = el("span", "sub");
+  const result = state.breakdown;
+  fit.textContent = result && hasFullReport() ? t.fit + " " + (result.residual * 100).toFixed(3) : t.breakdownSub;
+  if (result && hasFullReport()) fit.title = t.residualUnits;
+  head.append(heading, fit);
+  card.appendChild(head);
+  if (!preview && state.ancestryModels.length) card.appendChild(breakdownControls(t));
+
+  if (!result) {
+    card.appendChild(el("div", "empty", state.sample ? t.noModelFit : t.noSample));
+    return card;
+  }
+
+  const list = el("div", "bars");
+  const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
+  parts.forEach((part, index) => {
+    if (!hasFullReport() && index >= freeComponentLimit) {
+      const placeholder = el("div", "bar-row locked-component");
+      placeholder.setAttribute("aria-hidden", "true");
+      placeholder.innerHTML = '<span class="bl">████████</span><span class="bt"></span><span class="bv">—%</span>';
+      list.appendChild(placeholder);
+      return;
+    }
+    const row = el("div", "bar-row");
+    const name = el("span", "bl");
+    name.textContent = part[state.lang];
+    name.title = part[state.lang];
+    const track = el("span", "bt");
+    const bar = el("i");
+    const percentage = (part.value * 100).toFixed(1) + "%";
+    bar.style.width = percentage;
+    track.appendChild(bar);
+    const value = el("span", "bv");
+    value.textContent = percentage;
+    row.append(name, track, value);
+    list.appendChild(row);
+  });
+  card.appendChild(list);
+
+  const meta = el("p", "note-line");
+  meta.textContent = t.modelResolved + " · " + result.model[state.lang];
+  card.appendChild(meta);
+  if (!preview && hasFullReport()) {
+    const note = el("p", "note-line");
+    note.textContent = state.breakdownModel === "auto" ? t.autoModelMeaning + " " + t.breakdownMeaning : t.breakdownMeaning;
+    card.appendChild(note);
+    if (result.model.id !== "mofang") {
+      const details = el("details", "breakdown-references");
+      const summary = el("summary");
+      summary.textContent = t.modelReferences;
+      const references = el("ul");
+      for (const ref of result.model.refs) {
+        const item = el("li");
+        const display = el("strong");
+        display.textContent = ref[state.lang] + " · " + t.referenceKinds[ref.kind];
+        const sampleName = el("span");
+        sampleName.textContent = ref.sample;
+        item.append(display, sampleName);
+        references.appendChild(item);
+      }
+      details.append(summary, references);
+      card.appendChild(details);
+    }
+  }
+  return card;
+}
+
+function heatmapCard(preview = false) {
+  const t = T();
+  const card = el("div", "card heatmap-card");
+  if (preview) {
+    const head = el("div", "card-head");
+    head.append(el("h2", "", t.heatmapTitle), el("span", "sub", t.heatmapSub));
+    card.appendChild(head);
+  }
+  if (!state.sample) {
+    card.appendChild(el("p", "empty", t.noSample));
+    return card;
+  }
+  const host = el("div", "heatmap-host");
+  card.appendChild(host);
+  if (window.SJQGeneHeatmap) {
+    window.SJQGeneHeatmap.render(host, state.results, state.sample, state.lib, state.lang, t, {
+      preview, locked: !hasFullReport(), openFull: () => showReport("heatmap")
+    });
+  } else {
+    host.appendChild(el("p", "empty", t.heatmapError));
+  }
+  return card;
+}
+
+/* ---------------- views ---------------- */
+function viewDashboard(startPage = false) {
+  const t = T();
+  const wrap = el("div");
+  const hero = el("header", "report-hero");
+  const intro = el("div", "report-hero-intro");
+  const title = el("h1");
+  title.tabIndex = -1;
+  const accent = el("span");
+  accent.textContent = t.labAccent;
+  title.append(t.labName, accent);
+  const actions = el("div", "report-actions");
+  const reportReady = !startPage && canBuyCurrentReport();
+  const unlocked = hasFullReport();
+  const start = el("button", "btn primary", reportReady ? t.reportNew : t.reportStart);
+  start.type = "button";
+  start.onclick = startReport;
+  actions.append(start);
+  if (startPage || !state.sample) {
+    const example = el("button", "btn ghost", t.reportExample);
+    example.type = "button";
+    example.disabled = !state.lib.length;
+    example.onclick = loadDemo;
+    actions.append(example);
+  }
+  intro.append(title, el("p", "", t.reportIntro), actions);
+
+  const offer = el("div", "report-offer");
+  offer.append(el("h2", "", reportReady ? t.reportComplete : t.reportContents));
+  if (reportReady && !unlocked) {
+    const price = el("p", "report-price");
+    price.append(el("strong", "", t.reportPrice), el("span", "", t.reportOneTime));
+    offer.append(price);
+  }
+  const contents = el("ul", "report-offer-contents");
+  contents.append(...(SIMPLE_LAB ? [t.reportFullMatches, state.lang === "zh" ? "全国地级市祖籍热力图" : "China city ancestry heatmap"] : [t.reportFullMatches, t.breakdownTitle, t.heatmapTitle]).map(label => el("li", "", label)));
+  offer.append(contents);
+  if (reportReady && unlocked) {
+    offer.append(el("p", "report-offer-unlocked", t.reportPaid));
+  } else if (reportReady) {
+    const checkout = reportCheckout.status;
+    const buy = el("button", "btn", needsPaymentRetry(checkout.status) ? t.reportRetry : t.reportPurchase);
+    buy.id = "dashboardPayReport";
+    buy.type = "button";
+    buy.disabled = purchaseBusy(checkout);
+    buy.onclick = purchaseReport;
+    offer.append(buy);
+  }
+  hero.append(intro, offer);
+  wrap.append(hero);
+  if (startPage || !state.sample) return wrap;
+
+  const tools = el("div", "report-sample-tools");
+  if (state.sample.src === "demo") tools.append(el("span", "report-demo-label", t.reportDemoLabel));
+  const addSample = el("button", "btn", t.addSample);
+  addSample.onclick = openPicker;
+  if (SIMPLE_LAB) tools.append(addSample);
+  else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
+  wrap.append(tools);
+
+  if (SIMPLE_LAB) wrap.append(cardsRow(8));
+  else wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
+
+  return wrap;
+}
+
+function viewMatches() {
+  const t = T();
+  const wrap = el("div");
+  const head = el("div", "page-head");
+  head.innerHTML = "<h1>" + t.matches + "</h1><p>" + t.matchesSub + "</p>";
+  wrap.appendChild(head);
+  wrap.appendChild(cardsRow(hasFullReport() ? 50 : 12));
+  if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
+  return wrap;
+}
+
+function viewBreakdown() {
+  const t = T();
+  const wrap = el("div");
+  const head = el("div", "page-head");
+  head.innerHTML = "<h1>" + t.breakdownTitle + "</h1><p>" + t.breakdownSub + "</p>";
+  wrap.appendChild(head);
+  wrap.appendChild(breakdownCard(false));
+  if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
+  return wrap;
+}
+
+function viewChinaHeat() {
+  const zh = state.lang === "zh";
+  const wrap = el("div");
+  const head = el("div", "page-head");
+  head.innerHTML = "<h1>" + (zh ? "祖籍热力图" : "Ancestry heatmap") + "</h1><p>" +
+    (zh ? "用你的 G25 样本（祖源估算或粘贴坐标）对比全国 331 个地级市汉族样本：红 = 近，蓝 = 远。"
+        : "Compare your G25 sample with 331 prefecture-level Han populations: red = close, blue = far.") + "</p>";
+  wrap.appendChild(head);
+
+  if (!state.sample) {
+    const c = el("div", "card");
+    c.appendChild(el("p", "empty", zh
+      ? "还没有样本。先到「上传 / 坐标」用祖源估算（本人 / 2 位父母 / 4 位祖父母 / 8 位曾祖父母）选祖先，或粘贴 25 维 G25 坐标。"
+      : "No sample yet. Go to Upload / Coordinates: estimate from ancestors (1 / 2 / 4 / 8) or paste 25 G25 numbers."));
+    const b = el("button", "btn primary", zh ? "去上传 / 坐标 →" : "Go to Upload");
+    b.onclick = () => showReport("upload");
+    c.appendChild(b);
+    wrap.appendChild(c);
+    return wrap;
+  }
+
+  const c = el("div", "card");
+  const ch = el("div", "card-head");
+  ch.appendChild(el("h2", "", zh ? "中国各地汉族 · 地级市热力图" : "Han populations of China · cities"));
+  const sp = el("span", "sub");
+  sp.textContent = state.sample.name;
+  ch.appendChild(sp);
+  c.appendChild(ch);
+  const host = el("div", "cnheat-host");
+  c.appendChild(host);
+  wrap.appendChild(c);
+  window.SJQChinaHeat?.render(host, state.sample, state.lang);
+
+  const bar = el("div", "row-actions");
+  const b = el("button", "btn ghost", zh ? "换祖籍 / 粘贴 G25 坐标 →" : "Change sample →");
+  b.onclick = () => showReport("upload");
+  bar.appendChild(b);
+  wrap.appendChild(bar);
+  return wrap;
+}
+
+function viewHeatmap() {
+  const t = T();
+  const wrap = el("div");
+  const head = el("div", "page-head");
+  head.append(el("h1", "", t.heatmapTitle), el("p", "", t.heatmapSub));
+  wrap.appendChild(head);
+  wrap.appendChild(heatmapCard());
+  if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
+  return wrap;
+}
+
+function ancestryEstimate() {
+  const chosen = state.estSlots;
+  if (!chosen?.length || !chosen.every(Boolean)) return null;
+  const v = new Array(25).fill(0);
+  for (const sample of chosen) for (let d = 0; d < 25; d++) v[d] += sample.v[d] / chosen.length;
+  const name = state.estimateName.trim() || T().estName + " (" + chosen.length + ")";
+  return { name, v, src: "estimate" };
+}
+
+const componentLabelsEn = {
+  北汉: "Northern Han", 南汉: "Southern Han", 北方汉族: "Northern Han", 南方汉族: "Southern Han",
+  藏缅: "Tibeto-Burman", 藏族: "Tibetan", 傣: "Dai", 傣族: "Dai", 苗瑶: "Hmong–Mien",
+  朝鲜: "Korean", 韩国人: "Korean", 蒙通: "Mongolic/Tungusic", 蒙古语族群: "Mongolic", 通古斯: "Tungusic",
+  拉祜: "Lahu", 拉祜族: "Lahu", 维吾尔: "Uyghur", 维吾尔族: "Uyghur", 日本: "Japanese", 日本人: "Japanese",
+  雅库特: "Yakut", 布里亚特: "Buryat", "纳西/彝族": "Naxi/Yi", 畲族: "She", 高山族群: "Taiwan Indigenous"
+};
+
+function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "", percentages: {} }, saveLabel = "") {
+  const t = T();
+  const form = el("form", "composition-form");
+  const modelSelect = el("select");
+  modelSelect.id = prefix + "Model";
+  const modelField = el("div", "field");
+  const modelLabel = el("label", "", t.model);
+  modelLabel.htmlFor = modelSelect.id;
+  modelField.append(modelLabel, modelSelect);
+
+  const nameInput = el("input");
+  nameInput.id = prefix + "Name";
+  nameInput.type = "text";
+  nameInput.placeholder = t.sampleNamePh;
+  nameInput.value = draft.name;
+  nameInput.oninput = () => { draft.name = nameInput.value; };
+  const nameField = el("div", "field");
+  const nameLabel = el("label", "", t.conversionName);
+  nameLabel.htmlFor = nameInput.id;
+  nameField.append(nameLabel, nameInput);
+
+  const grid = el("div", "comp-grid");
+  const submit = el("button", "btn primary", actionLabel);
+  submit.type = "submit";
+  submit.value = "report";
+  const actions = el("div", saveLabel ? "row-actions" : "");
+  actions.appendChild(submit);
+  if (saveLabel) {
+    const save = el("button", "btn", saveLabel);
+    save.type = "submit";
+    save.value = "save";
+    actions.appendChild(save);
+  }
+  const message = el("p", "comp-msg");
+  message.setAttribute("role", "status");
+  form.append(modelField, nameField, grid, actions, message);
+
+  function drawComponents() {
+    const percentages = draft.percentages[draft.model] ??= [];
+    grid.replaceChildren();
+    message.textContent = "";
+    for (const [index, [sourceLabel]] of state.models[draft.model].items.entries()) {
+      const chineseName = { 北汉: "北方汉族", 南汉: "南方汉族" }[sourceLabel] || sourceLabel;
+      const name = state.lang === "en" ? componentLabelsEn[sourceLabel] || sourceLabel : chineseName;
+      const label = el("label", "comp-cell");
+      const caption = el("span", "cl", name);
+      caption.title = name;
+      const input = el("input");
+      input.type = "number";
+      input.min = "0";
+      input.step = "any";
+      input.inputMode = "decimal";
+      input.placeholder = "0";
+      input.value = percentages[index] || "";
+      input.oninput = () => { percentages[index] = input.value; };
+      label.append(caption, input);
+      grid.append(label);
+    }
+  }
+
+  function initModels() {
+    for (const [id, model] of Object.entries(state.models)) {
+      modelSelect.add(new Option(t.conversionModels[id] || model.label, id));
+    }
+    modelSelect.value = draft.model;
+    if (!modelSelect.value) draft.model = modelSelect.options[0].value;
+    modelSelect.disabled = submit.disabled = false;
+    drawComponents();
+  }
+
+  modelSelect.onchange = () => {
+    draft.model = modelSelect.value;
+    drawComponents();
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const model = state.models?.[draft.model];
+    if (!model) return;
+    const values = Array.from(grid.querySelectorAll("input"), input => Number(input.value));
+    const total = values.reduce((sum, value) => sum + value, 0);
+    if (!Number.isFinite(total) || total <= 0) {
+      message.classList.add("warn");
+      message.textContent = t.needPercent;
+      return;
+    }
+    const v = Array(25).fill(0);
+    for (const [index, [, coordinates]] of model.items.entries()) {
+      const weight = values[index] / total;
+      for (let dim = 0; dim < 25; dim++) v[dim] += weight * coordinates[dim];
+    }
+    const modelName = draft.model === "mofang" ? t.estNameMofang : t.estNameWegene;
+    const name = nameInput.value.trim() || modelName + " " + Math.round(total) + "%";
+    const sample = { name, v, src: "composition" };
+    if (event.submitter?.value === "save") saveSample(sample);
+    else loadSample(sample);
+  };
+
+  if (state.models) initModels();
+  else {
+    modelSelect.disabled = submit.disabled = true;
+    componentModelsReady.then(() => { if (form.isConnected) initModels(); }).catch(() => {});
+  }
+  return form;
+}
+
+function viewUpload() {
+  const t = T();
+  const wrap = el("div");
+  const head = el("div", "page-head");
+  const heading = el("h1", "", t.upload);
+  heading.id = "reportUploadTitle";
+  heading.tabIndex = -1;
+  head.append(heading);
+  wrap.appendChild(head);
+
+  /* --- 方案 A：自己的坐标 --- */
+  const own = el("section", "upload-source");
+  const ownTitle = el("h2", "upload-source-title", t.srcOwn);
+  ownTitle.id = "ownReportCoordinates";
+  own.setAttribute("aria-labelledby", ownTitle.id);
+  const c1 = el("div", "card");
+  const coordinateHead = el("div", "card-head");
+  coordinateHead.append(el("h3", "", t.srcOwnTitle), el("span", "sub", t.srcOwnHint));
+  c1.appendChild(coordinateHead);
+  const ta = el("textarea");
+  ta.id = "reportCoordinateDraft";
+  ta.placeholder = "Sample: 0.09,-0.44,0.03,...（25 个数字）";
+  ta.value = state.coordinateDraft;
+  ta.oninput = () => { state.coordinateDraft = ta.value; };
+  c1.appendChild(ta);
+  const bar = el("div", "row-actions");
+  const bLoad = el("button", "btn primary", t.reportStart);
+  bLoad.onclick = () => {
+    const parsed = parseG25(ta.value.trim());
+    if (!parsed) { toast(t.notEnough); return; }
+    state.coordinateDraft = "";
+    loadSample(parsed);
+  };
+  const fileBtn = el("button", "btn", t.fileLoad);
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = ".txt,.csv,text/plain";
+  fileInput.style.display = "none";
+  fileInput.onchange = () => {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      state.coordinateDraft = String(rd.result).trim();
+      const current = $("#reportCoordinateDraft");
+      if (current) current.value = state.coordinateDraft;
+    };
+    rd.readAsText(f);
+  };
+  fileBtn.onclick = () => fileInput.click();
+  const bSave = el("button", "btn", t.save);
+  bSave.onclick = () => {
+    const parsed = ta.value.trim() ? parseG25(ta.value.trim()) : null;
+    if (!parsed) { toast(t.notEnough); return; }
+    saveSample(parsed);
+  };
+  const browse = el("button", "btn ghost", t.browseLibrary);
+  browse.onclick = openPicker;
+  bar.append(bLoad, fileBtn, bSave, browse, fileInput);
+  c1.appendChild(bar);
+  own.append(ownTitle, c1);
+  wrap.append(own);
+
+  const alternatives = el("section", "upload-source");
+  const alternativeTitle = el("h2", "upload-source-title", t.noCoordinates);
+  alternativeTitle.id = "noReportCoordinates";
+  alternatives.setAttribute("aria-labelledby", alternativeTitle.id);
+  alternatives.append(alternativeTitle);
+
+  const conversion = el("div", "card upload-conversion");
+  const conversionHead = el("div", "card-head");
+  conversionHead.append(el("h3", "", "① " + t.srcConversion));
+  conversion.append(conversionHead, el("p", "note-line", t.srcConversionHint),
+    compositionForm("uploadComposition", t.reportStart, state.compositionDraft, t.save));
+  alternatives.append(conversion);
+
+  const c2 = el("div", "card");
+  const h2 = el("div", "card-head");
+  h2.append(el("h3", "", "② " + t.srcEst), el("span", "sub", t.srcEstHint));
+  c2.appendChild(h2);
+
+  const accRow = el("div", "field");
+  accRow.innerHTML = "<label>" + t.accuracy + "</label>";
+  const accSel = document.createElement("select");
+  [[1, t.selfEstimate], [2, t.parents2], [4, t.gp4], [8, t.gg8]].forEach(([n, label]) => {
+    const o = document.createElement("option");
+    o.value = String(n); o.textContent = label;
+    if (n === state.estSize) o.selected = true;
+    accSel.appendChild(o);
+  });
+  accSel.onchange = () => { state.estSize = Number(accSel.value); state.estSlots = null; persist(); render(); };
+  accRow.appendChild(accSel);
+  c2.appendChild(accRow);
+
+  if (!state.estSlots || state.estSlots.length !== state.estSize) {
+    state.estSlots = new Array(state.estSize).fill(null);
+  }
+
+  const slots = el("div", "slots");
+  state.estSlots.forEach((slot, i) => {
+    const row = el("div", "slot-row");
+    const ancestor = slotLabel(i, state.estSize);
+    const label = el("span", "sl", ancestor);
+    const val = el("span", "sv", slot ? slot.name : t.empty2);
+    if (!slot) val.classList.add("empty2");
+    const bPick = el("button", "btn ghost small", t.pickPop);
+    bPick.setAttribute("aria-label", ancestor + " · " + t.pickPop);
+    bPick.onclick = () => pickForSlot(i);
+    row.append(label, val, bPick);
+    slots.appendChild(row);
+  });
+  c2.appendChild(slots);
+
+  const chosenCount = state.estSlots.filter(Boolean).length;
+  const progress = el("p", "note-line", t.ancestorProgress(chosenCount, state.estSize));
+  progress.id = "ancestorProgress";
+  c2.appendChild(progress);
+  const sampleName = el("input");
+  sampleName.type = "text";
+  sampleName.id = "estimateSampleName";
+  sampleName.placeholder = t.sampleNamePh;
+  sampleName.value = state.estimateName;
+  sampleName.oninput = () => { state.estimateName = sampleName.value; };
+  const nameField = el("div", "field");
+  const nameLabel = el("label", "", t.sampleName);
+  nameLabel.htmlFor = sampleName.id;
+  nameField.append(nameLabel, sampleName);
+  c2.appendChild(nameField);
+  const bar2 = el("div", "row-actions");
+  const bEst = el("button", "btn primary", t.reportStart);
+  bEst.id = "generateAncestryEstimate";
+  bEst.disabled = chosenCount !== state.estSize;
+  bEst.setAttribute("aria-describedby", progress.id);
+  bEst.onclick = () => {
+    const sample = ancestryEstimate();
+    if (sample) loadSample(sample);
+  };
+  const bSaveEstimate = el("button", "btn", t.save);
+  bSaveEstimate.id = "saveAncestryEstimate";
+  bSaveEstimate.disabled = bEst.disabled;
+  bSaveEstimate.setAttribute("aria-describedby", progress.id);
+  bSaveEstimate.onclick = () => {
+    const sample = ancestryEstimate();
+    if (sample) saveSample(sample);
+  };
+  const bClear = el("button", "btn ghost", t.clearAll);
+  bClear.onclick = () => {
+    state.estSlots = new Array(state.estSize).fill(null);
+    state.estimateName = "";
+    render();
+  };
+  bar2.append(bEst, bSaveEstimate, bClear);
+  c2.appendChild(bar2);
+  alternatives.append(c2);
+  wrap.append(alternatives);
+
+  return wrap;
+}
+
+function slotLabel(i, size) {
+  if (size === 1) return T().selfReference;
+  const zh = state.lang === "zh";
+  if (size === 2) return zh ? (i === 0 ? "父系来源" : "母系来源") : (i === 0 ? "Father" : "Mother");
+  if (size === 4) {
+    const map = zh ? ["祖父", "祖母", "外祖父", "外祖母"] : ["Grandfather", "Grandmother", "Maternal grandfather", "Maternal grandmother"];
+    return map[i];
+  }
+  const map = zh
+    ? ["父·祖父", "父·祖母", "母·祖父", "母·祖母", "父·外祖父", "父·外祖母", "母·外祖父", "母·外祖母"]
+    : ["GF father", "GM father", "GF mother", "GM mother", "MGF", "MGM", "MMGF", "MMGM"];
+  return map[i];
+}
+
+function viewSaved() {
+  const t = T();
+  const samples = savedSamples();
+  const wrap = el("div");
+  const head = el("div", "page-head");
+  head.innerHTML = "<h1>" + t.saved + "</h1>";
+  wrap.appendChild(head);
+  const card = el("div", "card");
+  if (!samples.length) {
+    card.appendChild(el("div", "empty", t.savedEmpty));
+  } else {
+    const table = el("table", "rows");
+    table.innerHTML = '<thead><tr><th>' + t.sample + '</th><th class="num">' + t.sampleDim + '</th><th></th></tr></thead>';
+    const tb = el("tbody");
+    samples.forEach(s => {
+      const tr = el("tr");
+      tr.innerHTML = '<td></td><td class="num"></td><td></td>';
+      tr.cells[0].textContent = s.name;
+      tr.cells[1].textContent = s.v.length;
+      const td = tr.lastElementChild;
+      const bUse = el("button", "btn ghost small", t.load);
+      bUse.onclick = () => loadSample({ name: s.name, v: s.v, src: "saved" });
+      const bDel = el("button", "btn ghost small", t.delete);
+      bDel.onclick = () => {
+        const latest = savedSamples();
+        const index = latest.findIndex(record => record.ts === s.ts && record.name === s.name && record.v.every((v, dim) => v === s.v[dim]));
+        if (index !== -1) {
+          latest.splice(index, 1);
+          if (!LS.set(savedSamplesKey, latest)) { toast(t.deleteSampleError); return; }
+        }
+        render();
+      };
+      td.append(bUse, bDel);
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    card.appendChild(table);
+  }
+  wrap.appendChild(card);
+  return wrap;
+}
+
+/* ---------------- sample picker ---------------- */
+let populationFacetsRequest;
+
+function populationPicker(onPick, modernOnly) {
+  populationFacetsRequest ??= fetchJson(["../assets/data/g25-facets.json?v=2"]).catch(() => {
+    populationFacetsRequest = null;
+    return null;
+  });
+  const dataReady = Promise.all([libraryReady, populationFacetsRequest]).then(([, facets]) => ({ samples: state.lib, facets }));
+  return window.SJQPopulationPicker.create(dataReady, state.lang, T().populationPicker, onPick, { modernOnly: Boolean(modernOnly) });
+}
+
+function openPicker() {
+  const t = T();
+  const box = el("div");
+  const tabs = el("div", "tabs");
+  const pLib = el("div"), pComp = el("div"), pPaste = el("div");
+  const panels = { lib: pLib, comp: pComp, paste: pPaste };
+  pComp.hidden = true; pPaste.hidden = true;
+  const mk = (id, label) => {
+    const b = el("button", "tab", label);
+    b.onclick = () => {
+      Object.keys(panels).forEach((k) => { panels[k].hidden = k !== id; });
+      Array.from(tabs.children).forEach((c) => c.classList.toggle("active", c === b));
+    };
+    tabs.appendChild(b);
+    return b;
+  };
+  mk("lib", t.tabLibrary).classList.add("active");
+  mk("comp", t.tabComposition);
+  mk("paste", t.tabPaste);
+
+  const picker = populationPicker(sample => loadSample({ name: sample.name, v: sample.v.slice(), src: sample.src }));
+  pLib.append(picker);
+
+  /* 成分换算 */
+  pComp.append(compositionForm("pickerComposition", t.generate));
+
+  /* 粘贴 */
+  const ta = el("textarea");
+  ta.placeholder = "Sample: 0.09,-0.44,0.03,...（25 个数字）";
+  const bar = el("div", "row-actions");
+  const bLoad = el("button", "btn primary", t.load);
+  bLoad.onclick = () => {
+    const parsed = parseG25(ta.value.trim());
+    if (!parsed) { toast(t.notEnough); return; }
+    loadSample(parsed);
+  };
+  bar.appendChild(bLoad);
+  pPaste.append(ta, bar);
+
+  box.append(tabs, pLib, pComp, pPaste);
+  openModal(t.pickSample, box);
+  $("#modalTitle").focus();
+}
+
+/* 给祖源估算的某一栏选人群 */
+function pickForSlot(index) {
+  const t = T();
+  let activeSlot = index;
+  const title = $("#modalTitle");
+  const slotTitle = () => slotLabel(activeSlot, state.estSize) + " · " + t.pickPop;
+  const picker = populationPicker(sample => {
+    state.estSlots[activeSlot] = { name: sample.name, v: sample.v.slice() };
+    render();
+    const next = state.estSlots.findIndex(slot => !slot);
+    if (next === -1) {
+      closeModal();
+      $("#generateAncestryEstimate")?.focus();
+      return;
+    }
+    activeSlot = next;
+    title.textContent = slotTitle();
+    title.focus();
+  }, true);
+  openModal(slotTitle(), picker);
+  title.focus();
+}
+
+function loadDemo() {
+  if (!state.lib.length) return;
+  let p = state.lib.find((x) => x.name.startsWith(demoPrefix));
+  if (!p) p = state.lib.find((x) => x.src === "modern_worldgenetics") || state.lib[0];
+  loadSample({ name: p.name, v: p.v.slice(), src: "demo" });
+  toast(T().demoLoaded);
+}
+
+function randomSample() {
+  if (!state.lib.length) return;
+  const p = state.lib[Math.floor(Math.random() * state.lib.length)];
+  loadSample({ name: p.name, v: p.v.slice(), src: p.src });
+}
+
+function loadSample(s) {
+  const fromUpload = !workbenchSection && state.view === "upload";
+  const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap" || state.view === "cnheat") ? state.view : "dashboard";
+  state.sample = s;
+  LS.set("gl2-seeded", false);
+  rank();
+  state.breakdown = breakdown(s);
+  SJQGeneSample.write(s);
+  reportCheckout.sync(state.sample);
+  closeModal();
+  showReport(view);
+  if (fromUpload) {
+    window.scrollTo(0, 0);
+    $(".report-hero h1")?.focus({ preventScroll: true });
+  }
+  toast(T().sampleLoaded + ": " + s.name);
+}
+
+function parseG25(line) {
+  const input = line.trim().replace(/，/g, ",");
+  if (!input || /[\r\n]/.test(input)) return null;
+  const cells = input.split(",").map(cell => cell.trim());
+  let name = "sample";
+  let values;
+  if (cells.length === 26) {
+    [name, ...values] = cells;
+  } else {
+    const colon = input.indexOf(":");
+    if (colon >= 0) name = input.slice(0, colon).trim();
+    values = input.slice(colon + 1).trim().split(/\s*,\s*|\s+/);
+  }
+  if (values.length !== 25 || values.some(value => !value || !Number.isFinite(Number(value)))) return null;
+  return { name: name || "sample", v: values.map(Number), src: "manual" };
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  renderHeader();
+  renderSidebar();
+  const v = $("#view");
+  window.SJQGeneHeatmap?.dispose();
+  v.replaceChildren();
+  v.hidden = Boolean(workbenchSection);
+  $("#workbenchView").hidden = !workbenchSection;
+  if (workbenchSection) {
+    renderWorkbench();
+    return;
+  }
+  let node;
+  switch (state.view) {
+    case "start": node = viewDashboard(true); break;
+    case "matches": node = viewMatches(); break;
+    case "breakdown": node = viewBreakdown(); break;
+    case "heatmap": node = viewHeatmap(); break;
+    case "cnheat": node = viewChinaHeat(); break;
+    case "upload": node = viewUpload(); break;
+    case "saved": node = viewSaved(); break;
+    default: node = viewDashboard();
+  }
+  v.appendChild(node);
+}
+
+/* ---------------- events ---------------- */
+function bind() {
+  $("#payReport").onclick = purchaseReport;
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    const developerMode = developerModeFromSession();
+    if (state.developerMode !== developerMode) {
+      state.developerMode = developerMode;
+      render();
+    }
+    reportCheckout.sync(state.sample);
+  });
+  $("#sampleChip").onclick = openPicker;
+  window.addEventListener("storage", event => {
+    if (!workbenchSection && state.view === "saved" && (event.key === savedSamplesKey || event.key === null)) render();
+  });
+  $("#modalClose").onclick = closeModal;
+  $("#modalMask").addEventListener("click", (e) => { if (e.target.id === "modalMask") closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  const menuToggle = $("#siteMenuToggle");
+  menuToggle.onclick = () => {
+    const open = $("#siteMenu").classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", String(open));
+  };
+  document.querySelectorAll("[data-lab-lang]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (state.lang === button.dataset.labLang) return;
+      state.lang = button.dataset.labLang;
+      persist();
+      render();
+    });
+  });
+  $("#developerBtn").onclick = () => {
+    if (state.developerMode) setDeveloperMode(false);
+    else openDeveloperUnlock();
+  };
+  window.addEventListener("hashchange", () => {
+    workbenchSection = sectionFromHash();
+    if (!workbenchSection) state.view = reportViewFromHash() || "start";
+    render();
+    syncWorkbench(true);
+  });
+  window.addEventListener("sjq-workbench-report", () => {
+    const sample = SJQGeneSample.read();
+    if (sample) loadSample(sample);
+  });
+  document.addEventListener("click", event => {
+    if (event.target.closest("#themeToggle")) syncWorkbench();
+  });
+}
+
+/* ---------------- boot ---------------- */
+const libraryReady = loadLibrary();
+const componentModelsReady = loadModels();
+(async function boot() {
+  if (returningFromCheckout && !location.hash) history.replaceState(null, "", reportViewHash(state.view));
+  bind();
+  render();
+  reportCheckout.sync(state.sample);
+  try {
+    await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
+    if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
+    render();
+    if (!workbenchSection && ["matches", "breakdown", "heatmap"].includes(state.view) && !state.sample) {
+      loadDemo();
+    }
+  } catch (e) {
+    $("#view").innerHTML = '<div class="card"><div class="empty">数据加载失败：' + e.message + "</div></div>";
+  }
+})();

@@ -1,0 +1,583 @@
+{
+  "source": "https://www.stats.gov.cn/sj/pcsj/rkpc/7rp/zk/html/A0104.xls",
+  "minSecondShare": 10,
+  "provinces": {
+    "CN-AH": {
+      "population": 61027171,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 60594623,
+          "samples": [
+            "Han_Henan_Pingqiao_(n=10)",
+            "Han_Hubei_Wuhan_(n=5)",
+            "Han_Jiangsu_Nanjing_(n=7)"
+          ],
+          "scope": "neighbor"
+        }
+      ]
+    },
+    "CN-BJ": {
+      "population": 21893095,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 20845166,
+          "samples": [
+            "Han_Beijing_(Central/Southern_China_Profile)_(n=27)",
+            "Han_Beijing_(Northern_China_Profile)_(n=65)",
+            "Han_Beijing_(Southern_China_Profile)_(n=15)"
+          ]
+        }
+      ]
+    },
+    "CN-CQ": {
+      "population": 32054159,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 29883369,
+          "samples": [
+            "Han_Chongqing_(n=3)"
+          ]
+        }
+      ]
+    },
+    "CN-FJ": {
+      "population": 41540086,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 40418616,
+          "samples": [
+            "Han_Fujian_(n=35)"
+          ]
+        }
+      ]
+    },
+    "CN-GD": {
+      "population": 126012510,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 121260372,
+          "samples": [
+            "Han_Guangdong_(n=16)"
+          ]
+        }
+      ]
+    },
+    "CN-GS": {
+      "population": 25019831,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 22363438,
+          "samples": [
+            "Han_Gansu_Lanzhou_(n=2)"
+          ]
+        }
+      ]
+    },
+    "CN-GX": {
+      "population": 50126804,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 31318824,
+          "samples": [
+            "Han_Guangxi_Chongzuo_(n=3)",
+            "Han_Guangxi_Fusui_(n=1)",
+            "Han_Guangxi_Guigang_(n=4)",
+            "Han_Guangxi_Hechi_(n=3)",
+            "Han_Guangxi_Jingxi_(n=3)",
+            "Han_Guangxi_Laibin_(n=4)",
+            "Han_Guangxi_Tianlin_(n=3)",
+            "Han_Guangxi_Tianyang_(n=3)"
+          ]
+        },
+        {
+          "zh": "壮族",
+          "en": "Zhuang",
+          "population": 15721956,
+          "samples": [
+            "Zhuang_Guangxi_Chongzuo_(n=10)",
+            "Zhuang_Guangxi_Donglan_(n=1)",
+            "Zhuang_Guangxi_Fusui_(n=6)",
+            "Zhuang_Guangxi_Guigang_(n=11)",
+            "Zhuang_Guangxi_Guiping_(n=1)",
+            "Zhuang_Guangxi_Hechi_(n=9)",
+            "Zhuang_Guangxi_Hengzhou_(n=1)",
+            "Zhuang_Guangxi_Jinchengjiang_(n=2)",
+            "Zhuang_Guangxi_Jingxi_(n=9)",
+            "Zhuang_Guangxi_Laibin_(n=6)",
+            "Zhuang_Guangxi_Longlin_(n=3)",
+            "Zhuang_Guangxi_Luzhai_(n=1)",
+            "Zhuang_Guangxi_Qinzhou_(n=1)",
+            "Zhuang_Guangxi_Rong'an_(n=1)",
+            "Zhuang_Guangxi_Shanglin_(n=1)",
+            "Zhuang_Guangxi_Tianlin_(n=7)",
+            "Zhuang_Guangxi_Tianyang_(n=6)",
+            "Zhuang_Guangxi_Wuming_(n=2)",
+            "Zhuang_Guangxi_Wuxuan_(n=2)",
+            "Zhuang_Guangxi_Xilin_(n=2)",
+            "Zhuang_Guangxi_Xingbin_(n=3)",
+            "Zhuang_Guangxi_Yongning_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-GZ": {
+      "population": 38562148,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 24511882,
+          "samples": [
+            "Han_Guizhou_Guiyang_(n=14)"
+          ]
+        },
+        {
+          "zh": "苗族",
+          "en": "Miao",
+          "population": 4506912,
+          "samples": [
+            "Miao_Guizhou_Qiandongnan_Leishan_(n=49)",
+            "Miao_Guizhou_Qianxinan_Ceheng_(n=30)",
+            "Miao_Guizhou_Qianxinan_Wangmo_(n=16)",
+            "Miao_Guizhou_Tongren_Songtao_(n=25)"
+          ]
+        }
+      ]
+    },
+    "CN-HA": {
+      "population": 99365519,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 98210038,
+          "samples": [
+            "Han_Henan_Pingqiao_(n=10)",
+            "Han_Henan_Shangqiu_(n=1)",
+            "Han_Henan_Zhengzhou_(n=5)"
+          ]
+        }
+      ]
+    },
+    "CN-HB": {
+      "population": 57752557,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 54981458,
+          "samples": [
+            "Han_Hubei_Shiyan_(n=122)",
+            "Han_Hubei_Wuhan_(n=5)",
+            "Han_Hubei_Xianning_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-HE": {
+      "population": 74610235,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 71389092,
+          "samples": [
+            "Han_Hebei_(n=1)",
+            "Han_Hebei_Baoding_(n=1)",
+            "Han_Hebei_Handan_(n=1)",
+            "Han_Hebei_Tangshan_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-HI": {
+      "population": 10081232,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 8498241,
+          "samples": [
+            "Han_Hainan_Haikou_(n=5)"
+          ]
+        },
+        {
+          "zh": "黎族",
+          "en": "Li (Hlai)",
+          "population": 1355074,
+          "samples": [
+            "Li_(n=5)"
+          ],
+          "scope": "unlocated"
+        }
+      ]
+    },
+    "CN-HL": {
+      "population": 31850088,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 30728612,
+          "samples": [
+            "Han_Heilongjiang_Qiqihar_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-HN": {
+      "population": 66444864,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 59759648,
+          "samples": [
+            "Han_Hunan_(n=71)"
+          ]
+        }
+      ]
+    },
+    "CN-JL": {
+      "population": 24073453,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 21985839,
+          "samples": [
+            "Han_Jilin_Changchun_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-JS": {
+      "population": 84748016,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 84126802,
+          "samples": [
+            "Han_Jiangsu_Lianyungang_(n=1)",
+            "Han_Jiangsu_Nanjing_(n=7)",
+            "Han_Jiangsu_Nantong_(n=1)",
+            "Han_Jiangsu_Wuxi_(n=2)",
+            "Han_Jiangsu_Xuzhou_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-JX": {
+      "population": 45188635,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 44969369,
+          "samples": [
+            "Han_Jiangxi_Fuzhou_(n=1)",
+            "Han_Jiangxi_Nanchang_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-LN": {
+      "population": 42591407,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 36169617,
+          "samples": [
+            "Han_Liaoning_Dalian_(n=1)",
+            "Han_Liaoning_Panjin_(n=1)"
+          ]
+        },
+        {
+          "zh": "满族",
+          "en": "Manchu",
+          "population": 5085984,
+          "samples": [
+            "Manchu_Liaoning_(n=96)"
+          ]
+        }
+      ]
+    },
+    "CN-NM": {
+      "population": 24049155,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 18935537,
+          "samples": [
+            "Han_Hebei_Baoding_(n=1)",
+            "Han_Shaanxi_Yulin_(n=2)",
+            "Han_Shanxi_Taiyuan_(n=8)"
+          ],
+          "scope": "neighbor"
+        },
+        {
+          "zh": "蒙古族",
+          "en": "Mongol",
+          "population": 4247815,
+          "samples": [
+            "Mongol_Baarin_Inner_Mongolia_(n=1)",
+            "Mongol_Chakhar_Inner_Mongolia_(n=3)",
+            "Mongol_Inner_Mongolia_Baotu_(Inner_Mongolia_Profile)_(n=19)",
+            "Mongol_Inner_Mongolia_Baotu_(Outer_Mongolia_Profile)_(n=19)",
+            "Mongol_Khorchin_Inner_Mongolia_(n=6)",
+            "Mongol_Naiman_Inner_Mongolia_(n=2)",
+            "Mongol_Oirat_Olot_Inner_Mongolia_(n=5)",
+            "Mongol_Ordos_Inner_Mongolia_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-NX": {
+      "population": 7202654,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 4612964,
+          "samples": [
+            "Han_Gansu_Lanzhou_(n=2)",
+            "Han_Shaanxi_Yulin_(n=2)"
+          ],
+          "scope": "neighbor"
+        },
+        {
+          "zh": "回族",
+          "en": "Hui",
+          "population": 2523581,
+          "samples": [
+            "Hui_Ningxia_(n=2)"
+          ]
+        }
+      ]
+    },
+    "CN-QH": {
+      "population": 5923957,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 2993534,
+          "samples": [
+            "Han_Qinghai_(n=1)"
+          ]
+        },
+        {
+          "zh": "藏族",
+          "en": "Tibetan",
+          "population": 1509608,
+          "samples": [
+            "Tibetan_Gangcha_(n=19)",
+            "Tibetan_Xunhua_(n=3)"
+          ]
+        }
+      ]
+    },
+    "CN-SC": {
+      "population": 83674866,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 77986638,
+          "samples": [
+            "Han_Sichuan_Chengdu_(n=8)",
+            "Han_Sichuan_Guang'an_(n=1)",
+            "Han_Sichuan_Guangyuan_(n=3)",
+            "Han_Sichuan_Nanchong_(n=1)",
+            "Han_Sichuan_Ziyang_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-SD": {
+      "population": 101527453,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 100622494,
+          "samples": [
+            "Han_Shandong_Binzhou_(n=1)",
+            "Han_Shandong_Dezhou_(n=2)",
+            "Han_Shandong_Jinan_(n=10)",
+            "Han_Shandong_Jining_(n=1)",
+            "Han_Shandong_Linyi_(n=1)",
+            "Han_Shandong_Weifang_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-SH": {
+      "population": 24870895,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 24471085,
+          "samples": [
+            "Han_Shanghai_(n=4)"
+          ]
+        }
+      ]
+    },
+    "CN-SN": {
+      "population": 39528999,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 39306255,
+          "samples": [
+            "Han_Shaanxi_Yulin_(n=2)"
+          ]
+        }
+      ]
+    },
+    "CN-SX": {
+      "population": 34915616,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 34793761,
+          "samples": [
+            "Han_Shanxi_Jinzhong_(n=1)",
+            "Han_Shanxi_Linfen_(n=3)",
+            "Han_Shanxi_Shuozhou_(n=1)",
+            "Han_Shanxi_Taiyuan_(n=8)",
+            "Han_Shanxi_Xinzhou_(n=1)"
+          ]
+        }
+      ]
+    },
+    "CN-TJ": {
+      "population": 13866009,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 13422528,
+          "samples": [
+            "Han_Beijing_(Northern_China_Profile)_(n=65)",
+            "Han_Hebei_Tangshan_(n=1)"
+          ],
+          "scope": "neighbor"
+        }
+      ]
+    },
+    "CN-XJ": {
+      "population": 25852345,
+      "groups": [
+        {
+          "zh": "维吾尔族",
+          "en": "Uyghur",
+          "population": 11624257,
+          "samples": [
+            "Uyghur_(n=22)"
+          ],
+          "scope": "unlocated"
+        },
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 10920098,
+          "samples": [
+            "Han_Gansu_Lanzhou_(n=2)",
+            "Han_Shaanxi_Yulin_(n=2)"
+          ],
+          "scope": "neighbor"
+        }
+      ]
+    },
+    "CN-XZ": {
+      "population": 3648100,
+      "groups": [
+        {
+          "zh": "藏族",
+          "en": "Tibetan",
+          "population": 3137901,
+          "samples": [
+            "Tibetan_Chamdo_(n=12)",
+            "Tibetan_Lhasa_(n=9)",
+            "Tibetan_Nagqu_(n=8)",
+            "Tibetan_Shannan_(n=9)",
+            "Tibetan_Shigatse_(n=10)"
+          ]
+        },
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 443370,
+          "samples": [
+            "Han_Sichuan_Chengdu_(n=8)",
+            "Han_Sichuan_Guangyuan_(n=3)",
+            "Han_Yunnan_Qiubei_(n=6)"
+          ],
+          "scope": "neighbor"
+        }
+      ]
+    },
+    "CN-YN": {
+      "population": 47209277,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 31573245,
+          "samples": [
+            "Han_Yunnan_Guangnan_(n=3)",
+            "Han_Yunnan_Qiubei_(n=6)",
+            "Han_Yunnan_Wenshan_(n=5)"
+          ]
+        },
+        {
+          "zh": "彝族",
+          "en": "Yi",
+          "population": 5071002,
+          "samples": [
+            "Yi_Guizhou_Bijie_Weining_(n=41)",
+            "Yi_Sichuan_Liangshan_Yi_Zhaojue_(n=3)"
+          ],
+          "scope": "neighbor"
+        }
+      ]
+    },
+    "CN-ZJ": {
+      "population": 64567588,
+      "groups": [
+        {
+          "zh": "汉族",
+          "en": "Han",
+          "population": 62349874,
+          "samples": [
+            "Han_Zhejiang_Hangzhou_(n=6)",
+            "Han_Zhejiang_Shaoxing_(n=1)",
+            "Han_Zhejiang_Taizhou_(n=1)"
+          ]
+        }
+      ]
+    }
+  }
+}

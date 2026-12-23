@@ -1,0 +1,174 @@
+(function () {
+  'use strict';
+
+  var COLORS = ["#8B1A0F", "#B33A26", "#D96A4A", "#EBA98D", "#9FBBDB", "#5A8DC8", "#2B5C9E"];
+  var BR = [0.002, 0.005, 0.012, 0.025, 0.045, 0.070];
+  var LABELS = ["< 0.002", "0.002 – 0.005", "0.005 – 0.012", "0.012 – 0.025", "0.025 – 0.045", "0.045 – 0.070", "≥ 0.070"];
+
+  var RAD = Math.PI / 180, P1 = 25 * RAD, P2 = 47 * RAD, P0 = 35 * RAD, L0 = 105 * RAD;
+  var nA = (Math.sin(P1) + Math.sin(P2)) / 2;
+  var CA = Math.cos(P1) * Math.cos(P1) + 2 * nA * Math.sin(P1);
+  var RHO0 = Math.sqrt(CA - 2 * nA * Math.sin(P0)) / nA;
+  function albers(lon, lat) {
+    var rho = Math.sqrt(CA - 2 * nA * Math.sin(lat * RAD)) / nA, th = nA * (lon * RAD - L0);
+    return [rho * Math.sin(th), -(RHO0 - rho * Math.cos(th))];
+  }
+  function ringsOf(geom, minlat) {
+    var out = [];
+    function add(r) { var mx = -999; for (var i = 0; i < r.length; i++) if (r[i][1] > mx) mx = r[i][1]; if (mx < minlat) return; out.push(r.map(function (p) { return albers(p[0], p[1]); })); }
+    if (geom.type === "Polygon") geom.coordinates.forEach(add);
+    else if (geom.type === "MultiPolygon") geom.coordinates.forEach(function (poly) { poly.forEach(add); });
+    return out;
+  }
+
+  var PROV = {"110000":"北京","120000":"天津","310000":"上海","500000":"重庆","130000":"河北","140000":"山西",
+    "150000":"内蒙古","210000":"辽宁","220000":"吉林","230000":"黑龙江","320000":"江苏","330000":"浙江","340000":"安徽",
+    "350000":"福建","360000":"江西","370000":"山东","410000":"河南","420000":"湖北","430000":"湖南","440000":"广东",
+    "450000":"广西","460000":"海南","510000":"四川","520000":"贵州","530000":"云南","540000":"西藏","610000":"陕西",
+    "620000":"甘肃","630000":"青海","640000":"宁夏","650000":"新疆","710000":"台湾"};
+
+  var SHORT = function (n) { return n.replace(/(市|地区|盟|林区|自治州|自治县|县|州)$/, "") || n; };
+  function dist(a, b) { var s = 0; for (var i = 0; i < 25; i++) { var d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); }
+  function binOf(d) { var i = 0; while (i < BR.length && d > BR[i]) i++; return i; }
+
+  var DATA = null, LOADING = null;
+
+  function load() {
+    if (DATA) return Promise.resolve(DATA);
+    if (LOADING) return LOADING;
+    var base = "assets/data/china/";
+    LOADING = Promise.all([
+      fetch(base + "cities_g25.json").then(function (r) { if (!r.ok) throw new Error("cities " + r.status); return r.json(); }),
+      fetch(base + "geo_china_cities.json").then(function (r) { if (!r.ok) throw new Error("geo " + r.status); return r.json(); }),
+      fetch(base + "geo_china_prov.json").then(function (r) { if (!r.ok) throw new Error("prov " + r.status); return r.json(); })
+    ]).then(function (res) {
+      var D = res[0], GEO = res[1], GPROV = res[2];
+      var CITIES = D.cities, PROVALL = D.prov_all || {}, names = Object.keys(CITIES);
+      var normCity = function (s) { return s.replace(/(市|地区|盟|林区|自治州|自治县|县|州)$/, ""); };
+      var normMap = {};
+      names.forEach(function (k) { var nk = normCity(k); if (!(nk in normMap)) normMap[nk] = k; });
+      function resolveKey(geoName) {
+        if (geoName in CITIES) return geoName;
+        var g = normCity(geoName);
+        if (g in normMap) return normMap[g];
+        var best = null;
+        for (var nk in normMap) if (nk.length >= 2 && g.indexOf(nk) === 0 && (!best || nk.length > best.length)) best = nk;
+        return best ? normMap[best] : null;
+      }
+
+      var MUNI = {"110000": "北京市", "120000": "天津市", "310000": "上海市", "500000": "重庆市"};
+      var feats = [], merged = {};
+      GEO.features.forEach(function (f) {
+        var p = f.properties.prov;
+        if (MUNI[p]) { (merged[p] = merged[p] || []).push.apply(merged[p], ringsOf(f.geometry, 17.5)); return; }
+        var rs = ringsOf(f.geometry, 17.5);
+        if (rs.length) feats.push({ name: f.properties.name, prov: p, rs: rs });
+      });
+      Object.keys(merged).forEach(function (p) { feats.push({ name: MUNI[p], prov: p, rs: merged[p] }); });
+      var twFeat = null;
+      GPROV.features.forEach(function (f) { if (f.properties.name === "台湾省") twFeat = f; });
+      if (twFeat) feats.push({ name: "台湾", prov: "710000", rs: ringsOf(twFeat.geometry, 17.5) });
+
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      feats.forEach(function (f) { f.rs.forEach(function (r) { r.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); }); });
+      var W = 1000, M = 6, K = W / (x1 - x0), H = Math.round((y1 - y0) * K) + 12;
+      function T(p) { return [((p[0] - x0) * K + M).toFixed(1), (((p[1] - y0) * K) + 6).toFixed(1)]; }
+
+      feats.forEach(function (f) {
+        var d = "";
+        f.rs.forEach(function (r) { d += r.map(function (p, i) { var q = T(p); return (i ? "L" : "M") + q[0] + " " + q[1]; }).join("") + "Z"; });
+        f.d = d;
+        f.key = f.name === "台湾" ? null : resolveKey(f.name);
+        f.pname = PROV[f.prov] || f.prov || "";
+      });
+
+      DATA = { CITIES: CITIES, PROVALL: PROVALL, twfb: D.twfb || D.tw_fallback, names: names, feats: feats, W: W, H: H };
+      return DATA;
+    }).catch(function (e) { LOADING = null; throw e; });
+    return LOADING;
+  }
+
+  function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
+
+  function paint(host, data, sample) {
+    var CITIES = data.CITIES, PROVALL = data.PROVALL, names = data.names, feats = data.feats;
+    var vec = sample.v;
+    var DD = {};
+    names.forEach(function (n) { DD[n] = dist(CITIES[n].g25, vec); });
+
+    var ps = {}, pc = {};
+    names.forEach(function (n) { var p = CITIES[n].prov; ps[p] = (ps[p] || 0) + DD[n]; pc[p] = (pc[p] || 0) + 1; });
+    var provAvg = {}; Object.keys(ps).forEach(function (p) { provAvg[p] = ps[p] / pc[p]; });
+    var provAllD = {}; Object.keys(PROVALL).forEach(function (p) { provAllD[p] = dist(PROVALL[p].g25, vec); });
+
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + data.W + " " + data.H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "全国地级市遗传距离热力图");
+
+    feats.forEach(function (f) {
+      var d = null;
+      if (f.name === "台湾") d = DD[data.twfb];
+      else if (f.key) d = DD[f.key];
+      else if (f.pname && provAvg[f.pname] !== undefined) d = provAvg[f.pname];
+      else if (f.pname && provAllD[f.pname] !== undefined) d = provAllD[f.pname];
+      var path = document.createElementNS(NS, "path");
+      path.setAttribute("d", f.d);
+      path.setAttribute("fill", d === null ? "#5b6570" : COLORS[binOf(d)]);
+      path.setAttribute("class", "cnheat-path");
+      var title = document.createElementNS(NS, "title");
+      title.textContent = f.name + (d === null ? "" : " · " + d.toFixed(4));
+      path.appendChild(title);
+      svg.appendChild(path);
+    });
+
+    host.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.className = "cnheat";
+
+    var mapBox = document.createElement("div");
+    mapBox.className = "cnheat-map";
+    mapBox.appendChild(svg);
+    wrap.appendChild(mapBox);
+
+    var lg = document.createElement("div");
+    lg.className = "cnheat-legend";
+    LABELS.forEach(function (lab, i) {
+      var it = document.createElement("span");
+      it.className = "cnheat-lg";
+      it.innerHTML = '<i class="cnheat-sw" style="background:' + COLORS[i] + '"></i>' + lab;
+      lg.appendChild(it);
+    });
+    wrap.appendChild(lg);
+
+    var others = names.slice().sort(function (a, b) { return DD[a] - DD[b]; });
+    var near = others.slice(0, 4), far = others.slice(-4).reverse();
+    function fmt(list) { return list.map(function (n) { return '<b>' + SHORT(n) + '</b> ' + DD[n].toFixed(4); }).join("　·　"); }
+
+    var rank = document.createElement("div");
+    rank.className = "cnheat-ranks";
+    rank.innerHTML =
+      '<div class="cnheat-rank"><span class="cnheat-tag near">最近</span>' + fmt(near) + '</div>' +
+      '<div class="cnheat-rank"><span class="cnheat-tag far">最远</span>' + fmt(far) + '</div>';
+    wrap.appendChild(rank);
+
+    var note = document.createElement("p");
+    note.className = "note-line";
+    note.textContent = "数据：23魔方 335 市成分表 → ridge 反推 G25（地级市，331 市）· 与当前样本的 25 维欧氏距离 · 台湾按漳州。省界只是行政边界：常染成分随地理连续过渡。";
+    wrap.appendChild(note);
+
+    host.appendChild(wrap);
+  }
+
+  window.SJQChinaHeat = {
+    render: function (host, sample) {
+      if (!host || !sample || !sample.v || sample.v.length !== 25) return;
+      host.textContent = "正在加载地级市数据…";
+      load().then(function (data) {
+        if (!host.isConnected) return;
+        try { paint(host, data, sample); } catch (e) { host.textContent = "绘图失败：" + e.message; }
+      }).catch(function (e) { if (host.isConnected) host.textContent = "数据加载失败：" + e.message; });
+    }
+  };
+})();
