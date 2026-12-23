@@ -20,3 +20,11 @@ html[data-theme="light"] .cnheat-path { stroke: rgba(255, 255, 255, .85); }
 .cnheat-tag.far { color: #7fb1ff; }
 html[data-theme="light"] .cnheat-tag.near { color: #8B1A0F; }
 html[data-theme="light"] .cnheat-tag.far { color: #2B5C9E; }
+
+.cnheat-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.cnheat-hint { font-size: 12px; color: var(--muted); }
+.cnheat-zoom { display: flex; gap: 6px; }
+.cnheat-zoom-btn { width: 32px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-soft); color: var(--text); font-size: 16px; line-height: 1; cursor: pointer; }
+.cnheat-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cnheat-map svg { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.cnheat-map svg.cnheat-dragging { cursor: grabbing; }

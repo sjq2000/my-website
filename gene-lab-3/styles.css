@@ -457,3 +457,4 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 @media (max-width: 1199px) {
   .heatmap-globe-stage { height: 420px; }
 }
+.city-prov { color: var(--muted); font-weight: 400; }

@@ -347,6 +347,9 @@ function tierOf(d) {
   return { cls: "t4", zh: "远", en: "Distant" };
 }
 
+const provinceFullNames = { 北京: "北京市", 天津: "天津市", 上海: "上海市", 重庆: "重庆市", 内蒙古: "内蒙古自治区", 广西: "广西壮族自治区", 西藏: "西藏自治区", 宁夏: "宁夏回族自治区", 新疆: "新疆维吾尔自治区", 香港: "香港特别行政区", 澳门: "澳门特别行政区" };
+function provinceLabel(name) { return !name ? "" : (provinceFullNames[name] || name + "省"); }
+
 function rank() {
   const s = state.sample;
   if (!s) { state.results = []; return; }
@@ -713,7 +716,19 @@ function matchesTable(limit) {
       tr.append(el("td", "", "████████████"), el("td", "num", "—"), el("td", "", "████"));
     } else {
       const name = el("td");
-      name.textContent = r.name;
+      if (SIMPLE_LAB) {
+        const hit = state.lib.find(item => item.name === r.name);
+        const province = hit && hit.prov ? provinceLabel(hit.prov) : "";
+        if (province && province !== r.name && province !== provinceLabel(r.name)) {
+          const pv = el("span", "city-prov");
+          pv.textContent = province + " · ";
+          name.append(pv, document.createTextNode(r.name));
+        } else {
+          name.textContent = r.name;
+        }
+      } else {
+        name.textContent = r.name;
+      }
       const proximity = el("td");
       const tier = tierOf(r.d);
       proximity.appendChild(el("span", "tier " + tier.cls, tier[state.lang]));
@@ -947,7 +962,7 @@ function viewDashboard(startPage = false) {
   else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
   wrap.append(tools);
 
-  if (SIMPLE_LAB) wrap.append(cardsRow(8));
+  if (SIMPLE_LAB) wrap.append(cardsRow(8), chinaHeatCard(true));
   else wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
   return wrap;
@@ -978,6 +993,29 @@ function viewBreakdown() {
   return wrap;
 }
 
+function chinaHeatCard(withLink) {
+  const zh = state.lang === "zh";
+  const c = el("div", "card");
+  const ch = el("div", "card-head");
+  ch.appendChild(el("h2", "", zh ? "中国各地汉族 · 地级市热力图" : "Han populations of China · cities"));
+  const sp = el("span", "sub");
+  sp.textContent = state.sample.name;
+  ch.appendChild(sp);
+  c.appendChild(ch);
+  const host = el("div", "cnheat-host");
+  c.appendChild(host);
+  window.SJQChinaHeat?.render(host, state.sample, state.lang);
+  if (withLink) {
+    const bar = el("div", "row-actions");
+    const go = el("button", "btn ghost", zh ? "打开完整的祖籍热力图 →" : "Open the full heatmap page →");
+    go.type = "button";
+    go.onclick = () => showReport("cnheat");
+    bar.appendChild(go);
+    c.appendChild(bar);
+  }
+  return c;
+}
+
 function viewChinaHeat() {
   const zh = state.lang === "zh";
   const wrap = el("div");
@@ -999,17 +1037,7 @@ function viewChinaHeat() {
     return wrap;
   }
 
-  const c = el("div", "card");
-  const ch = el("div", "card-head");
-  ch.appendChild(el("h2", "", zh ? "中国各地汉族 · 地级市热力图" : "Han populations of China · cities"));
-  const sp = el("span", "sub");
-  sp.textContent = state.sample.name;
-  ch.appendChild(sp);
-  c.appendChild(ch);
-  const host = el("div", "cnheat-host");
-  c.appendChild(host);
-  wrap.appendChild(c);
-  window.SJQChinaHeat?.render(host, state.sample, state.lang);
+  wrap.appendChild(chinaHeatCard());
 
   const bar = el("div", "row-actions");
   const b = el("button", "btn ghost", zh ? "换祖籍 / 粘贴 G25 坐标 →" : "Change sample →");

@@ -106,6 +106,9 @@
     svg.setAttribute("viewBox", "0 0 " + data.W + " " + data.H);
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", "全国地级市遗传距离热力图");
+    var layer = document.createElementNS(NS, "g");
+    layer.setAttribute("class", "cnheat-layer");
+    svg.appendChild(layer);
 
     feats.forEach(function (f) {
       var d = null;
@@ -120,12 +123,111 @@
       var title = document.createElementNS(NS, "title");
       title.textContent = f.name + (d === null ? "" : " · " + d.toFixed(4));
       path.appendChild(title);
-      svg.appendChild(path);
+      layer.appendChild(path);
     });
 
     host.innerHTML = "";
     var wrap = document.createElement("div");
     wrap.className = "cnheat";
+
+    var zs = { k: 1, x: 0, y: 0 };
+    function applyZoom() {
+      layer.setAttribute("transform", "translate(" + zs.x.toFixed(2) + " " + zs.y.toFixed(2) + ") scale(" + zs.k.toFixed(4) + ")");
+    }
+    function clampZoom() {
+      if (zs.k < 1) zs.k = 1;
+      if (zs.k > 12) zs.k = 12;
+      var maxX = data.W * (1 - zs.k), maxY = data.H * (1 - zs.k);
+      if (zs.x > 0) zs.x = 0;
+      if (zs.x < maxX) zs.x = maxX;
+      if (zs.y > 0) zs.y = 0;
+      if (zs.y < maxY) zs.y = maxY;
+    }
+    function zoomAt(px, py, factor) {
+      var k2 = zs.k * factor;
+      if (k2 < 1) k2 = 1;
+      if (k2 > 12) k2 = 12;
+      if (k2 === zs.k) return;
+      zs.x = px - (px - zs.x) * (k2 / zs.k);
+      zs.y = py - (py - zs.y) * (k2 / zs.k);
+      zs.k = k2;
+      clampZoom();
+      applyZoom();
+    }
+    function svgPoint(ev) {
+      var ctm = svg.getScreenCTM();
+      if (!ctm) return null;
+      var pt = svg.createSVGPoint();
+      pt.x = ev.clientX;
+      pt.y = ev.clientY;
+      return pt.matrixTransform(ctm.inverse());
+    }
+    var drag = null;
+    svg.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      var p = svgPoint(ev);
+      if (!p) return;
+      drag = { id: ev.pointerId, px: p.x, py: p.y, x0: zs.x, y0: zs.y };
+      try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+      svg.classList.add("cnheat-dragging");
+      ev.preventDefault();
+    });
+    svg.addEventListener("pointermove", function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var p = svgPoint(ev);
+      if (!p) return;
+      zs.x = drag.x0 + p.x - drag.px;
+      zs.y = drag.y0 + p.y - drag.py;
+      clampZoom();
+      applyZoom();
+    });
+    function endDrag(ev) {
+      if (!drag || (ev && ev.pointerId !== drag.id)) return;
+      drag = null;
+      svg.classList.remove("cnheat-dragging");
+    }
+    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointercancel", endDrag);
+    svg.addEventListener("lostpointercapture", endDrag);
+    svg.addEventListener("wheel", function (ev) {
+      ev.preventDefault();
+      var p = svgPoint(ev);
+      if (!p) return;
+      var dy = ev.deltaY;
+      if (ev.deltaMode === 1) dy *= 16; else if (ev.deltaMode === 2) dy *= 400;
+      zoomAt(p.x, p.y, Math.exp(-dy * 0.0015));
+    }, { passive: false });
+    svg.addEventListener("dblclick", function (ev) {
+      var p = svgPoint(ev);
+      if (p) zoomAt(p.x, p.y, 1.8);
+    });
+
+    var zoomTools = document.createElement("div");
+    zoomTools.className = "cnheat-tools";
+    var hint = document.createElement("span");
+    hint.className = "cnheat-hint";
+    hint.textContent = "滚轮缩放 · 拖动平移 · 双击放大";
+    zoomTools.appendChild(hint);
+    var zoomBtns = document.createElement("div");
+    zoomBtns.className = "cnheat-zoom";
+    zoomBtns.setAttribute("role", "group");
+    zoomBtns.setAttribute("aria-label", "地图缩放");
+    function zoomButton(label, title, fn) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cnheat-zoom-btn";
+      b.textContent = label;
+      b.title = title;
+      b.setAttribute("aria-label", title);
+      b.addEventListener("click", fn);
+      zoomBtns.appendChild(b);
+      return b;
+    }
+    zoomButton("＋", "放大", function () { zoomAt(data.W / 2, data.H / 2, 1.5); });
+    zoomButton("－", "缩小", function () { zoomAt(data.W / 2, data.H / 2, 1 / 1.5); });
+    zoomButton("⟲", "重置视图", function () { zs.k = 1; zs.x = 0; zs.y = 0; applyZoom(); });
+    zoomTools.appendChild(zoomBtns);
+    wrap.appendChild(zoomTools);
 
     var mapBox = document.createElement("div");
     mapBox.className = "cnheat-map";
@@ -144,7 +246,7 @@
 
     var others = names.slice().sort(function (a, b) { return DD[a] - DD[b]; });
     var near = others.slice(0, 4), far = others.slice(-4).reverse();
-    function fmt(list) { return list.map(function (n) { return '<b>' + SHORT(n) + '</b> ' + DD[n].toFixed(4); }).join("　·　"); }
+    function fmt(list) { return list.map(function (n) { var pv = CITIES[n] && CITIES[n].prov ? CITIES[n].prov + " · " : ""; return '<b>' + pv + SHORT(n) + '</b> ' + DD[n].toFixed(4); }).join("　·　"); }
 
     var rank = document.createElement("div");
     rank.className = "cnheat-ranks";
