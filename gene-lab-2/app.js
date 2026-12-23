@@ -938,6 +938,9 @@ function viewHeatmap() {
   const head = el("div", "page-head");
   head.append(el("h1", "", t.heatmapTitle), el("p", "", t.heatmapSub));
   wrap.appendChild(head);
+  const cnHeat = el("p", "note-line");
+  cnHeat.innerHTML = '<a href="china-heatmap.html">全国 331 个地级市 · 祖籍城市遗传距离热力图 →</a>';
+  wrap.appendChild(cnHeat);
   wrap.appendChild(heatmapCard());
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
