@@ -184,7 +184,7 @@ const I18N = {
 const T = () => I18N[state.lang];
 
 const workbenchSections = new Set(["fit", "fit-active", "distance-active", "convert", "pgs"]);
-const reportHashViews = new Set(["start", "matches", "breakdown", "heatmap", "upload", "saved"]);
+const reportHashViews = new Set(["start", "matches", "breakdown", "heatmap", "cnheat", "upload", "saved"]);
 function sectionFromHash() {
   const section = location.hash.match(/^#workbench-(.+)$/)?.[1];
   return workbenchSections.has(section) ? section : "";
@@ -525,7 +525,8 @@ function renderSidebar() {
     ["dashboard", "▦", t.dashboard],
     ["matches", "◎", t.matches],
     ["breakdown", "◔", t.breakdown],
-    ["heatmap", "◍", t.heatmap]
+    ["heatmap", "◍", t.heatmap],
+    ["cnheat", "▤", state.lang === "zh" ? "祖籍热力图" : "Ancestry heatmap"]
   ];
   nav.appendChild(el("div", "nav-cap", t.sample));
   for (const [id, ico, label] of items) {
@@ -932,15 +933,53 @@ function viewBreakdown() {
   return wrap;
 }
 
+function viewChinaHeat() {
+  const zh = state.lang === "zh";
+  const wrap = el("div");
+  const head = el("div", "page-head");
+  head.innerHTML = "<h1>" + (zh ? "祖籍热力图" : "Ancestry heatmap") + "</h1><p>" +
+    (zh ? "用你的 G25 样本（祖源估算或粘贴坐标）对比全国 331 个地级市汉族样本：红 = 近，蓝 = 远。"
+        : "Compare your G25 sample with 331 prefecture-level Han populations: red = close, blue = far.") + "</p>";
+  wrap.appendChild(head);
+
+  if (!state.sample) {
+    const c = el("div", "card");
+    c.appendChild(el("p", "empty", zh
+      ? "还没有样本。先到「上传 / 坐标」用祖源估算（本人 / 2 位父母 / 4 位祖父母 / 8 位曾祖父母）选祖先，或粘贴 25 维 G25 坐标。"
+      : "No sample yet. Go to Upload / Coordinates: estimate from ancestors (1 / 2 / 4 / 8) or paste 25 G25 numbers."));
+    const b = el("button", "btn primary", zh ? "去上传 / 坐标 →" : "Go to Upload");
+    b.onclick = () => showReport("upload");
+    c.appendChild(b);
+    wrap.appendChild(c);
+    return wrap;
+  }
+
+  const c = el("div", "card");
+  const ch = el("div", "card-head");
+  ch.appendChild(el("h2", "", zh ? "中国各地汉族 · 地级市热力图" : "Han populations of China · cities"));
+  const sp = el("span", "sub");
+  sp.textContent = state.sample.name;
+  ch.appendChild(sp);
+  c.appendChild(ch);
+  const host = el("div", "cnheat-host");
+  c.appendChild(host);
+  wrap.appendChild(c);
+  window.SJQChinaHeat?.render(host, state.sample, state.lang);
+
+  const bar = el("div", "row-actions");
+  const b = el("button", "btn ghost", zh ? "换祖籍 / 粘贴 G25 坐标 →" : "Change sample →");
+  b.onclick = () => showReport("upload");
+  bar.appendChild(b);
+  wrap.appendChild(bar);
+  return wrap;
+}
+
 function viewHeatmap() {
   const t = T();
   const wrap = el("div");
   const head = el("div", "page-head");
   head.append(el("h1", "", t.heatmapTitle), el("p", "", t.heatmapSub));
   wrap.appendChild(head);
-  const cnHeat = el("p", "note-line");
-  cnHeat.innerHTML = '<a href="china-heatmap.html">全国 331 个地级市 · 祖籍城市遗传距离热力图 →</a>';
-  wrap.appendChild(cnHeat);
   wrap.appendChild(heatmapCard());
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
@@ -1378,7 +1417,7 @@ function randomSample() {
 
 function loadSample(s) {
   const fromUpload = !workbenchSection && state.view === "upload";
-  const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap") ? state.view : "dashboard";
+  const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap" || state.view === "cnheat") ? state.view : "dashboard";
   state.sample = s;
   LS.set("gl2-seeded", false);
   rank();
@@ -1430,6 +1469,7 @@ function render() {
     case "matches": node = viewMatches(); break;
     case "breakdown": node = viewBreakdown(); break;
     case "heatmap": node = viewHeatmap(); break;
+    case "cnheat": node = viewChinaHeat(); break;
     case "upload": node = viewUpload(); break;
     case "saved": node = viewSaved(); break;
     default: node = viewDashboard();

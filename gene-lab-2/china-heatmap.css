@@ -1,0 +1,22 @@
+/* 祖籍热力图（全国地级市）— 跟随站点深浅主题 */
+.cnheat-map {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+.cnheat-map svg { display: block; width: 100%; height: auto; }
+.cnheat-path { stroke: rgba(255, 255, 255, .42); stroke-width: .7; stroke-linejoin: round; transition: filter .15s; }
+html[data-theme="light"] .cnheat-path { stroke: rgba(255, 255, 255, .85); }
+.cnheat-path:hover { filter: brightness(1.3); }
+.cnheat-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.cnheat-lg { display: inline-flex; align-items: center; gap: 6px; }
+.cnheat-sw { display: inline-block; width: 16px; height: 11px; border-radius: 3px; }
+.cnheat-ranks { margin-top: 14px; display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.cnheat-rank { line-height: 1.9; }
+.cnheat-rank b { color: var(--text); font-weight: 600; }
+.cnheat-tag { display: inline-block; min-width: 40px; margin-right: 10px; font-size: 12px; font-weight: 700; }
+.cnheat-tag.near { color: #ff8f73; }
+.cnheat-tag.far { color: #7fb1ff; }
+html[data-theme="light"] .cnheat-tag.near { color: #8B1A0F; }
+html[data-theme="light"] .cnheat-tag.far { color: #2B5C9E; }
