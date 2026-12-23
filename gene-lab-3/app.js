@@ -657,7 +657,10 @@ function renderWorkbench() {
 function reportAccessNote() {
   const notice = el("div", "paywall");
   const t = T();
-  notice.appendChild(el("p", "", t.reportOffer));
+  const offerText = SIMPLE_LAB
+    ? (state.lang === "zh" ? "一次付款解锁当前样本的完整匹配和祖籍热力图。" : "Pay once to unlock the full matches and ancestry heatmap for this sample.")
+    : t.reportOffer;
+  notice.appendChild(el("p", "", offerText));
   return notice;
 }
 
