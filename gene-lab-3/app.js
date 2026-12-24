@@ -1042,6 +1042,10 @@ function chinaHeatCard(withLink) {
   sp.textContent = state.sample.name;
   ch.appendChild(sp);
   c.appendChild(ch);
+  if (!hasFullReport()) {
+    c.appendChild(el("p", "empty", zh ? "解锁完整报告后查看" : "Available with the full report"));
+    return c;
+  }
   const host = el("div", "cnheat-host");
   c.appendChild(host);
   window.SJQChinaHeat?.render(host, state.sample, state.lang);
@@ -1079,6 +1083,7 @@ function viewChinaHeat() {
   }
 
   wrap.appendChild(chinaHeatCard());
+  if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
 
   const bar = el("div", "row-actions");
   const b = el("button", "btn ghost", zh ? "换祖籍 / 粘贴 G25 坐标 →" : "Change sample →");
