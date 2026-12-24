@@ -232,7 +232,7 @@ const state = {
   lang: LS.get("gl2-lang", "zh"),
   theme: LS.get("gl2-theme", "dark"),
   developerMode: developerModeFromSession(),
-  view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : "start"),
+  view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : (SIMPLE_LAB ? "dashboard" : "start")),
   sample: readActiveSample(),
   coordinateDraft: "",
   compositionDraft: { model: "mofang", name: "", percentages: {} },
@@ -1617,7 +1617,7 @@ function render() {
   }
   let node;
   switch (state.view) {
-    case "start": node = viewDashboard(true); break;
+    case "start": node = viewDashboard(SIMPLE_LAB ? !state.sample : true); break;
     case "matches": node = viewMatches(); break;
     case "breakdown": node = viewBreakdown(); break;
     case "heatmap": node = viewHeatmap(); break;
@@ -1667,7 +1667,7 @@ function bind() {
   };
   window.addEventListener("hashchange", () => {
     workbenchSection = sectionFromHash();
-    if (!workbenchSection) state.view = reportViewFromHash() || "start";
+    if (!workbenchSection) state.view = reportViewFromHash() || (SIMPLE_LAB ? "dashboard" : "start");
     render();
     syncWorkbench(true);
   });
@@ -1692,9 +1692,9 @@ const componentModelsReady = loadModels();
     await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
-    const needDemo = !state.sample && !workbenchSection && (SIMPLE_LAB
-      ? ["start", "dashboard", "matches", "breakdown", "cnheat"].includes(state.view)
-      : ["matches", "breakdown", "heatmap"].includes(state.view));
+    const needDemo = !workbenchSection && (SIMPLE_LAB
+      ? (!state.sample || state.sample.src === "composition") && ["start", "dashboard", "matches", "breakdown", "cnheat"].includes(state.view)
+      : !state.sample && ["matches", "breakdown", "heatmap"].includes(state.view));
     if (needDemo) {
       loadDemo();
     }
