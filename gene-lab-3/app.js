@@ -196,7 +196,7 @@ function sectionFromHash() {
 function reportViewFromHash() {
   const view = location.hash.slice(1);
   if (view === "overview") return "dashboard";
-  if (SIMPLE_LAB && (view === "breakdown" || view === "heatmap")) return null;
+  if (SIMPLE_LAB && view === "heatmap") return null;
   return reportHashViews.has(view) ? view : null;
 }
 
@@ -277,7 +277,10 @@ async function loadModels() {
 
 async function loadLibrary() {
   if (SIMPLE_LAB) {
-    const data = await fetchJson(["assets/data/china/cities_g25.json"]);
+    const [data, g25] = await Promise.all([
+      fetchJson(["assets/data/china/cities_g25.json"]),
+      fetchJson(["assets/data/g25-library.json", "../assets/data/g25-library.json"])
+    ]);
     const flat = [];
     for (const [name, rec] of Object.entries(data.cities)) {
       flat.push({ name, v: rec.g25, src: "china_ridge", srcLabel: "全国334市_G25_ridge反推版", prov: rec.prov });
@@ -285,7 +288,19 @@ async function loadLibrary() {
     for (const [prov, rec] of Object.entries(data.prov_all || {})) {
       flat.push({ name: prov === "西藏" ? "西藏全区" : prov + "市", v: rec.g25, src: "china_ridge", srcLabel: "全国334市_G25_ridge反推版", prov });
     }
-    state.sources = [];
+    state.sources = g25.sources || [];
+    const seen = new Set(flat.map(item => item.name));
+    for (const source of state.sources) {
+      if (source.id !== "ancient") continue;
+      for (const row of source.rows) {
+        const name = row[0];
+        const v = row.slice(1, 26).map(Number);
+        if (v.length !== 25 || !v.every((x) => Number.isFinite(x))) continue;
+        if (seen.has(name)) continue;
+        seen.add(name);
+        flat.push({ name, v, src: "ancient", srcLabel: source.label });
+      }
+    }
     state.lib = flat;
     return;
   }
@@ -551,6 +566,7 @@ function renderSidebar() {
   const items = SIMPLE_LAB ? [
     ["dashboard", "▦", t.dashboard],
     ["matches", "◎", t.matches],
+    ["breakdown", "◔", t.breakdown],
     ["cnheat", "▤", state.lang === "zh" ? "祖籍热力图" : "Ancestry heatmap"]
   ] : [
     ["dashboard", "▦", t.dashboard],
@@ -660,9 +676,7 @@ function renderWorkbench() {
 function reportAccessNote() {
   const notice = el("div", "paywall");
   const t = T();
-  const offerText = SIMPLE_LAB
-    ? (state.lang === "zh" ? "一次付款解锁当前样本的完整匹配和祖籍热力图。" : "Pay once to unlock the full matches and ancestry heatmap for this sample.")
-    : t.reportOffer;
+  const offerText = t.reportOffer;
   notice.appendChild(el("p", "", offerText));
   if (SIMPLE_LAB) notice.appendChild(el("p", "report-support", t.reportSupport));
   return notice;
@@ -673,7 +687,6 @@ function eraOf(row) {
 }
 
 function filteredResults() {
-  if (SIMPLE_LAB) return state.results;
   const era = state.matchEra === "ancient" ? "ancient" : "modern";
   return state.results.filter((r) => eraOf(r) === era);
 }
@@ -704,7 +717,8 @@ function matchesTable(limit) {
   const rows = filteredResults();
   const wrap = el("div", "table-wrap");
   const table = el("table", "rows");
-  const nameHead = SIMPLE_LAB ? (state.lang === "zh" ? "地级市" : "City") : t.sample;
+  const ancient = state.matchEra === "ancient";
+  const nameHead = SIMPLE_LAB ? (ancient ? t.sample : (state.lang === "zh" ? "地级市" : "City")) : t.sample;
   table.innerHTML = '<thead><tr><th class="rank">' + t.rank + "</th><th>" + nameHead +
     '</th><th class="num">' + t.distance + "</th><th>" + t.tier + "</th></tr></thead>";
   const tb = el("tbody");
@@ -733,7 +747,7 @@ function matchesTable(limit) {
       const proximity = el("td");
       const tier = tierOf(r.d);
       proximity.appendChild(el("span", "tier " + tier.cls, tier[state.lang]));
-      tr.append(name, el("td", "num", r.d.toFixed(SIMPLE_LAB ? 4 : 3)), proximity);
+      tr.append(name, el("td", "num", r.d.toFixed(SIMPLE_LAB && state.matchEra !== "ancient" ? 4 : 3)), proximity);
     }
     tb.appendChild(tr);
   });
@@ -747,14 +761,15 @@ function cardsRow(limit) {
   const zh = state.lang === "zh";
   const card = el("div", "card");
   const head = el("div", "card-head");
-  const headTitle = SIMPLE_LAB ? (zh ? "最接近的地级市" : "Closest cities") : t.matchesTitle;
+  const ancient = state.matchEra === "ancient";
+  const headTitle = SIMPLE_LAB ? (ancient ? t.matchesTitle : (zh ? "最接近的地级市" : "Closest cities")) : t.matchesTitle;
   const headSub = SIMPLE_LAB
-    ? (zh ? "全国 335 个地级市汉族 · ridge 反推 G25 · 25 维欧氏距离" : "335 Chinese prefecture-level Han samples · ridge-inferred G25 · 25-dim Euclidean distance")
+    ? (ancient ? t.matchesSub : (zh ? "全国 335 个地级市汉族 · ridge 反推 G25 · 25 维欧氏距离" : "335 Chinese prefecture-level Han samples · ridge-inferred G25 · 25-dim Euclidean distance"))
     : t.matchesSub;
   head.innerHTML = '<h2>' + headTitle + "</h2><span class=\"sub\">" + headSub + "</span>";
   card.appendChild(head);
   if (!state.sample) { card.appendChild(el("div", "empty", t.noSample)); return card; }
-  if (!SIMPLE_LAB) card.appendChild(eraSwitch());
+  card.appendChild(eraSwitch());
   card.appendChild(matchesTable(limit));
   return card;
 }
@@ -938,7 +953,7 @@ function viewDashboard(startPage = false) {
     offer.append(price);
   }
   const contents = el("ul", "report-offer-contents");
-  contents.append(...(SIMPLE_LAB ? [t.reportFullMatches, state.lang === "zh" ? "全国地级市祖籍热力图" : "China city ancestry heatmap"] : [t.reportFullMatches, t.breakdownTitle, t.heatmapTitle]).map(label => el("li", "", label)));
+  contents.append(...(SIMPLE_LAB ? [t.reportFullMatches, t.breakdownTitle, state.lang === "zh" ? "全国地级市祖籍热力图" : "China city ancestry heatmap"] : [t.reportFullMatches, t.breakdownTitle, t.heatmapTitle]).map(label => el("li", "", label)));
   offer.append(contents);
   if (reportReady && unlocked) {
     offer.append(el("p", "report-offer-unlocked", t.reportPaid));
@@ -964,7 +979,7 @@ function viewDashboard(startPage = false) {
   else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
   wrap.append(tools);
 
-  if (SIMPLE_LAB) wrap.append(cardsRow(8), chinaHeatCard(true));
+  if (SIMPLE_LAB) wrap.append(cardsRow(8), breakdownCard(true), chinaHeatCard(true));
   else wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
   return wrap;
@@ -974,8 +989,9 @@ function viewMatches() {
   const t = T();
   const wrap = el("div");
   const head = el("div", "page-head");
+  const ancient = state.matchEra === "ancient";
   const matchesLead = SIMPLE_LAB
-    ? (state.lang === "zh" ? "基于《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge版）· 中文地级市 · 25 维欧氏距离" : "From the 334-city ridge G25 workbook · Chinese cities · 25-dim Euclidean distance")
+    ? (ancient ? t.matchesSub : (state.lang === "zh" ? "基于《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge版）· 中文地级市 · 25 维欧氏距离" : "From the 334-city ridge G25 workbook · Chinese cities · 25-dim Euclidean distance"))
     : t.matchesSub;
   head.innerHTML = "<h1>" + t.matches + "</h1><p>" + matchesLead + "</p>";
   wrap.appendChild(head);
@@ -1492,7 +1508,8 @@ function cityPicker(onPick) {
   const select = el("select");
   select.id = "cityPickProvince";
   select.append(new Option("全部省份", ""));
-  const provinces = [...new Set(state.lib.map(item => item.prov))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+  const cityItems = state.lib.filter(item => item.prov);
+  const provinces = [...new Set(cityItems.map(item => item.prov))].sort((a, b) => a.localeCompare(b, "zh-CN"));
   for (const p of provinces) select.append(new Option(p, p));
   field.append(caption, select);
   filters.append(field);
@@ -1508,7 +1525,7 @@ function cityPicker(onPick) {
   function show() {
     const term = search.value.trim().toLowerCase();
     const prov = select.value;
-    const rows = state.lib.filter(item => (!prov || item.prov === prov) && (!term || (item.name + item.prov).toLowerCase().includes(term)));
+    const rows = cityItems.filter(item => (!prov || item.prov === prov) && (!term || (item.name + item.prov).toLowerCase().includes(term)));
     list.replaceChildren();
     for (const item of rows) {
       const button = el("button", "pick-item");
@@ -1668,8 +1685,7 @@ const componentModelsReady = loadModels();
   render();
   reportCheckout.sync(state.sample);
   try {
-    if (SIMPLE_LAB) await Promise.all([libraryReady, componentModelsReady]);
-    else await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
+    await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
     if (!SIMPLE_LAB && !workbenchSection && ["matches", "breakdown", "heatmap"].includes(state.view) && !state.sample) {
