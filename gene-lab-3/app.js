@@ -653,6 +653,15 @@ function startReport() {
   $("#reportUploadTitle").focus({ preventScroll: true });
 }
 
+function reportCtaRow() {
+  const row = el("div", "report-cta-row");
+  const btn = el("button", "btn primary btn-lg", T().reportStart);
+  btn.type = "button";
+  btn.onclick = startReport;
+  row.appendChild(btn);
+  return row;
+}
+
 function purchaseReport() {
   if (canBuyCurrentReport()) reportCheckout.start(state.sample, state.lang);
 }
@@ -1006,6 +1015,7 @@ function viewMatches() {
     : t.matchesSub;
   head.innerHTML = "<h1>" + (SIMPLE_LAB ? t.distanceMatches : t.matches) + "</h1><p>" + matchesLead + "</p>";
   wrap.appendChild(head);
+  if (SIMPLE_LAB) wrap.appendChild(reportCtaRow());
   wrap.appendChild(cardsRow(hasFullReport() ? 50 : 12));
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
@@ -1017,6 +1027,7 @@ function viewBreakdown() {
   const head = el("div", "page-head");
   head.innerHTML = "<h1>" + t.breakdownTitle + "</h1><p>" + t.breakdownSub + "</p>";
   wrap.appendChild(head);
+  if (SIMPLE_LAB) wrap.appendChild(reportCtaRow());
   wrap.appendChild(breakdownCard(false));
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
@@ -1053,6 +1064,7 @@ function viewChinaHeat() {
     (zh ? "用你的 G25 样本（祖源估算或粘贴坐标）对比全国 335 条汉族样本（331 个地级市 + 上海 / 北京 / 天津 / 西藏全区）：红 = 近，蓝 = 远。"
         : "Compare your G25 sample with 335 Han references (331 prefecture-level cities plus Shanghai, Beijing, Tianjin and Tibet): red = close, blue = far.") + "</p>";
   wrap.appendChild(head);
+  if (SIMPLE_LAB) wrap.appendChild(reportCtaRow());
 
   if (!state.sample) {
     const c = el("div", "card");
