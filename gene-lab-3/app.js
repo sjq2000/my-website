@@ -93,6 +93,7 @@ const I18N = {
     clearAll: "全部清空",
     ancestorProgress: (filled, total) => `已选 ${filled} / ${total} ${total === 1 ? "个参考人群" : "位祖先"}`, fileLoad: "选择文件",
     generateReport: "生成报告", needAncestors: "请先选完所有祖先，再生成报告。",
+    distanceMatches: "距离匹配",
     estName: "祖源估算"
   },
   en: {
@@ -181,6 +182,7 @@ const I18N = {
     clearAll: "Clear all",
     ancestorProgress: (filled, total) => `${filled} of ${total} ${total === 1 ? "reference population" : "ancestors"} selected`, fileLoad: "Choose file",
     generateReport: "Generate report", needAncestors: "Select all ancestors before generating the report.",
+    distanceMatches: "Distance matches",
     estName: "Ancestry estimate"
   }
 };
@@ -558,7 +560,6 @@ function renderHeader() {
     button.setAttribute("aria-pressed", String(active));
   });
   $("#developerBtn").textContent = state.developerMode ? t.developerExit : t.developer;
-  $("#getReportBtn").textContent = t.reportStart;
   document.documentElement.lang = state.lang === "zh" ? "zh" : "en";
 }
 
@@ -568,7 +569,7 @@ function renderSidebar() {
   nav.innerHTML = "";
   const items = SIMPLE_LAB ? [
     ["dashboard", "▦", t.dashboard],
-    ["matches", "◎", t.matches],
+    ["matches", "◎", t.distanceMatches],
     ["breakdown", "◔", t.breakdown],
     ["cnheat", "▤", state.lang === "zh" ? "祖籍热力图" : "Ancestry heatmap"]
   ] : [
@@ -996,7 +997,7 @@ function viewMatches() {
   const matchesLead = SIMPLE_LAB
     ? (ancient ? t.matchesSub : (state.lang === "zh" ? "基于《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge版）· 中文地级市 · 25 维欧氏距离" : "From the 334-city ridge G25 workbook · Chinese cities · 25-dim Euclidean distance"))
     : t.matchesSub;
-  head.innerHTML = "<h1>" + t.matches + "</h1><p>" + matchesLead + "</p>";
+  head.innerHTML = "<h1>" + (SIMPLE_LAB ? t.distanceMatches : t.matches) + "</h1><p>" + matchesLead + "</p>";
   wrap.appendChild(head);
   wrap.appendChild(cardsRow(hasFullReport() ? 50 : 12));
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
@@ -1118,7 +1119,7 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
   nameField.append(nameLabel, nameInput);
 
   const grid = el("div", "comp-grid");
-  const submit = el("button", "btn primary" + (actionLabel === t.reportStart ? " btn-lg" : ""), actionLabel);
+  const submit = el("button", "btn primary" + (actionLabel === t.generateReport ? " btn-lg" : ""), actionLabel);
   submit.type = "submit";
   submit.value = "report";
   const actions = el("div", saveLabel ? "row-actions" : "");
@@ -1227,7 +1228,7 @@ function viewUpload() {
   ta.oninput = () => { state.coordinateDraft = ta.value; };
   c1.appendChild(ta);
   const bar = el("div", "row-actions");
-  const bLoad = el("button", "btn primary btn-lg", t.reportStart);
+  const bLoad = el("button", "btn primary btn-lg", t.generateReport);
   bLoad.onclick = () => {
     const parsed = parseG25(ta.value.trim());
     if (!parsed) { toast(t.notEnough); return; }
@@ -1274,7 +1275,7 @@ function viewUpload() {
   const conversionHead = el("div", "card-head");
   conversionHead.append(el("h3", "", "① " + t.srcConversion));
   conversion.append(conversionHead, el("p", "note-line", t.srcConversionHint),
-    compositionForm("uploadComposition", t.reportStart, state.compositionDraft, t.save));
+    compositionForm("uploadComposition", t.generateReport, state.compositionDraft, t.save));
   alternatives.append(conversion);
 
   const c2 = el("div", "card");
@@ -1631,7 +1632,6 @@ function render() {
 /* ---------------- events ---------------- */
 function bind() {
   $("#payReport").onclick = purchaseReport;
-  $("#getReportBtn").onclick = startReport;
   window.addEventListener("pageshow", event => {
     if (!event.persisted) return;
     const developerMode = developerModeFromSession();
