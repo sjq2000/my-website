@@ -658,7 +658,9 @@ function purchaseReport() {
 }
 
 function loadSampleAndCheckout(sample) {
+  allowDemoReplace = true;
   loadSample(sample);
+  allowDemoReplace = false;
   purchaseReport();
 }
 
@@ -984,7 +986,7 @@ function viewDashboard(startPage = false) {
   if (state.sample.src === "demo") tools.append(el("span", "report-demo-label", t.reportDemoLabel));
   const addSample = el("button", "btn", t.addSample);
   addSample.onclick = openPicker;
-  if (SIMPLE_LAB) tools.append(addSample);
+  if (SIMPLE_LAB) { if (state.sample.src !== "demo") tools.append(addSample); }
   else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
   wrap.append(tools);
 
@@ -1439,6 +1441,10 @@ function populationPicker(onPick, modernOnly) {
 }
 
 function openPicker() {
+  if (state.sample && state.sample.src === "demo") {
+    toast(state.lang === "zh" ? "示例样本固定为杭州汉族（ridge 反推），不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
+    return;
+  }
   const t = T();
   const box = el("div");
   const tabs = el("div", "tabs");
@@ -1575,7 +1581,12 @@ function randomSample() {
   loadSample({ name: p.name, v: p.v.slice(), src: p.src });
 }
 
+let allowDemoReplace = false;
 function loadSample(s) {
+  if (state.sample && state.sample.src === "demo" && s.src !== "demo" && !allowDemoReplace) {
+    toast(state.lang === "zh" ? "示例样本固定为杭州汉族（ridge 反推），不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
+    return;
+  }
   const fromUpload = !workbenchSection && state.view === "upload";
   const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap" || state.view === "cnheat") ? state.view : "dashboard";
   state.sample = s;
