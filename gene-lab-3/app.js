@@ -250,7 +250,7 @@ const state = {
 };
 
 const $ = (s) => document.querySelector(s);
-const reportCheckout = window.SJQGeneCheckout.create($('meta[name="gene-payment-api"]')?.content, () => render());
+const reportCheckout = window.SJQGeneCheckout.create($('meta[name="gene-payment-api"]')?.content, () => { autoSavePaidSample(); render(); });
 if (returningFromCheckout) {
   const cleanUrl = new URL(location.href);
   cleanUrl.searchParams.delete("session_id");
@@ -444,6 +444,15 @@ function savedSamples() {
 function saveSample(sample) {
   const records = [{ name: sample.name, v: sample.v, ts: Date.now() }, ...savedSamples()].slice(0, 30);
   toast(LS.set(savedSamplesKey, records) ? T().sampleSaved : T().saveSampleError);
+}
+
+function autoSavePaidSample() {
+  const s = state.sample;
+  if (!s || s.src === "demo") return;
+  if (!reportCheckout.status.unlocked) return;
+  const records = savedSamples();
+  if (records.some(r => r.name === s.name && r.v.every((x, i) => x === s.v[i]))) return;
+  LS.set(savedSamplesKey, [{ name: s.name, v: s.v, ts: Date.now() }, ...records].slice(0, 30));
 }
 
 /* ---------------- ui helpers ---------------- */
