@@ -526,7 +526,7 @@ function renderSidebar() {
     ["matches", "◎", t.matches],
     ["breakdown", "◔", t.breakdown],
     ["heatmap", "◍", t.heatmap],
-    ["cnheat", "▤", state.lang === "zh" ? "祖籍热力图" : "Ancestry heatmap"]
+    ["cnheat", "▤", state.lang === "zh" ? "基因热力图·中国" : "Gene heatmap · China"]
   ];
   nav.appendChild(el("div", "nav-cap", t.sample));
   for (const [id, ico, label] of items) {
@@ -937,7 +937,7 @@ function viewChinaHeat() {
   const zh = state.lang === "zh";
   const wrap = el("div");
   const head = el("div", "page-head");
-  head.innerHTML = "<h1>" + (zh ? "祖籍热力图" : "Ancestry heatmap") + "</h1><p>" +
+  head.innerHTML = "<h1>" + (zh ? "基因热力图·中国" : "Gene heatmap · China") + "</h1><p>" +
     (zh ? "用你的 G25 样本（祖源估算或粘贴坐标）对比全国 331 个地级市汉族样本：红 = 近，蓝 = 远。"
         : "Compare your G25 sample with 331 prefecture-level Han populations: red = close, blue = far.") + "</p>";
   wrap.appendChild(head);
@@ -967,7 +967,7 @@ function viewChinaHeat() {
   window.SJQChinaHeat?.render(host, state.sample, state.lang);
 
   const bar = el("div", "row-actions");
-  const b = el("button", "btn ghost", zh ? "换祖籍 / 粘贴 G25 坐标 →" : "Change sample →");
+  const b = el("button", "btn ghost", zh ? "换样本 / 粘贴 G25 坐标 →" : "Change sample →");
   b.onclick = () => showReport("upload");
   bar.appendChild(b);
   wrap.appendChild(bar);

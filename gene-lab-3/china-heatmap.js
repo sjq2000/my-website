@@ -261,7 +261,7 @@
             var url = URL.createObjectURL(blob);
             var a = document.createElement("a");
             a.href = url;
-            a.download = ("祖籍热力图-" + (sample.name || "sample")).replace(/[\\/:*?"<>|]+/g, "_") + ".png";
+            a.download = ("基因热力图·中国-" + (sample.name || "sample")).replace(/[\\/:*?"<>|]+/g, "_") + ".png";
             document.body.appendChild(a);
             a.click();
             a.remove();
