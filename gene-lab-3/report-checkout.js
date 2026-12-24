@@ -33,11 +33,13 @@
     const url = new URL(location.href);
     const sessionId = url.searchParams.get('session_id');
     if (sessionId === null) return null;
-    const pending = read(sessionStorage, checkoutKey, null);
+    let pending = read(sessionStorage, checkoutKey, null);
+    if (!pending) pending = read(localStorage, checkoutKey + '-backup', null);
     if (sessionPattern.test(sessionId) && pending && /^[a-f0-9]{64}$/.test(pending.fingerprint)) {
       try {
         recordOrder(pending.fingerprint, { ...pending, sessionId });
         sessionStorage.removeItem(checkoutKey);
+        localStorage.removeItem(checkoutKey + '-backup');
       } catch {
         return { status: 'storage' };
       }
@@ -142,6 +144,7 @@
         if (request !== generation) return;
         const reference = 'gene_' + binding;
         sessionStorage.setItem(checkoutKey, JSON.stringify({ fingerprint, salt, reference }));
+        try { localStorage.setItem(checkoutKey + '-backup', sessionStorage.getItem(checkoutKey)); } catch {}
         const destination = new URL(offers[language].checkout);
         destination.searchParams.set('client_reference_id', reference);
         destination.searchParams.set('locale', language);
