@@ -540,7 +540,6 @@ function renderHeader() {
   $("#siteProjects").textContent = english ? "Tools" : "项目";
   $("#siteArticles").textContent = english ? "Articles" : "专栏";
   $("#siteMenuToggle").setAttribute("aria-label", english ? "Toggle navigation" : "切换导航");
-  $("#sampleChip").title = t.pickSample;
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
   const checkout = reportCheckout.status;
   $("#planBadge").textContent = state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
@@ -1679,7 +1678,6 @@ function bind() {
     }
     reportCheckout.sync(state.sample);
   });
-  $("#sampleChip").onclick = openPicker;
   window.addEventListener("storage", event => {
     if (!workbenchSection && state.view === "saved" && (event.key === savedSamplesKey || event.key === null)) render();
   });
