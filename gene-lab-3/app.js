@@ -1050,14 +1050,10 @@ function chinaHeatCard(withLink) {
   sp.textContent = state.sample.name;
   ch.appendChild(sp);
   c.appendChild(ch);
-  if (!hasFullReport()) {
-    c.appendChild(el("p", "empty", zh ? "解锁完整报告后查看" : "Available with the full report"));
-    return c;
-  }
   const host = el("div", "cnheat-host");
   c.appendChild(host);
-  window.SJQChinaHeat?.render(host, state.sample, state.lang);
-  if (withLink) {
+  window.SJQChinaHeat?.render(host, state.sample, state.lang, { locked: !hasFullReport() });
+  if (withLink && hasFullReport()) {
     const bar = el("div", "row-actions");
     const go = el("button", "btn ghost", zh ? "打开完整的祖籍热力图 →" : "Open the full heatmap page →");
     go.type = "button";

@@ -90,7 +90,7 @@
 
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
 
-  function paint(host, data, sample) {
+  function paint(host, data, sample, locked, lang) {
     var CITIES = data.CITIES, PROVALL = data.PROVALL, names = data.names, feats = data.feats;
     var vec = sample.v;
     var DD = {};
@@ -314,6 +314,14 @@
     var mapBox = document.createElement("div");
     mapBox.className = "cnheat-map";
     mapBox.appendChild(svg);
+    if (locked) {
+      wrap.classList.add("is-locked");
+      svg.setAttribute("aria-hidden", "true");
+      var lockMsg = document.createElement("div");
+      lockMsg.className = "cnheat-lock";
+      lockMsg.textContent = lang === "en" ? "Available with the full report" : "解锁完整报告后查看";
+      mapBox.appendChild(lockMsg);
+    }
     wrap.appendChild(mapBox);
 
     var lg = document.createElement("div");
@@ -326,6 +334,7 @@
     });
     wrap.appendChild(lg);
 
+    if (locked) { host.appendChild(wrap); return; }
     var others = names.slice().sort(function (a, b) { return DD[a] - DD[b]; });
     var near = others.slice(0, 4), far = others.slice(-4).reverse();
     function fmt(list) { return list.map(function (n) { var pv = CITIES[n] && CITIES[n].prov ? CITIES[n].prov + " · " : ""; return '<b>' + pv + SHORT(n) + '</b> ' + DD[n].toFixed(4); }).join("　·　"); }
@@ -346,12 +355,12 @@
   }
 
   window.SJQChinaHeat = {
-    render: function (host, sample) {
+    render: function (host, sample, lang, opts) {
       if (!host || !sample || !sample.v || sample.v.length !== 25) return;
       host.textContent = "正在加载地级市数据…";
       load().then(function (data) {
         if (!host.isConnected) return;
-        try { paint(host, data, sample); } catch (e) { host.textContent = "绘图失败：" + e.message; }
+        try { paint(host, data, sample, !!(opts && opts.locked), lang); } catch (e) { host.textContent = "绘图失败：" + e.message; }
       }).catch(function (e) { if (host.isConnected) host.textContent = "数据加载失败：" + e.message; });
     }
   };
