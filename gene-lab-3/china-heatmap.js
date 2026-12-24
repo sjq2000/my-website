@@ -31,14 +31,15 @@
   function dist(a, b) { var s = 0; for (var i = 0; i < 25; i++) { var d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); }
   function binOf(d) { var i = 0; while (i < BR.length && d > BR[i]) i++; return i; }
 
-  var DATA = null, LOADING = null;
+  var CACHE = {}, PENDING = {};
 
-  function load() {
-    if (DATA) return Promise.resolve(DATA);
-    if (LOADING) return LOADING;
+  function load(scope) {
+    var sk = scope === "all" ? "all" : "han";
+    if (CACHE[sk]) return Promise.resolve(CACHE[sk]);
+    if (PENDING[sk]) return PENDING[sk];
     var base = "assets/data/china/";
-    LOADING = Promise.all([
-      fetch(base + "cities_g25.json").then(function (r) { if (!r.ok) throw new Error("cities " + r.status); return r.json(); }),
+    PENDING[sk] = Promise.all([
+      fetch(base + (sk === "all" ? "cities_g25_all.json" : "cities_g25.json")).then(function (r) { if (!r.ok) throw new Error("cities " + r.status); return r.json(); }),
       fetch(base + "geo_china_cities.json").then(function (r) { if (!r.ok) throw new Error("geo " + r.status); return r.json(); }),
       fetch(base + "geo_china_prov.json").then(function (r) { if (!r.ok) throw new Error("prov " + r.status); return r.json(); })
     ]).then(function (res) {
@@ -82,15 +83,16 @@
         f.pname = PROV[f.prov] || f.prov || "";
       });
 
-      DATA = { CITIES: CITIES, PROVALL: PROVALL, twfb: D.twfb || D.tw_fallback, names: names, feats: feats, W: W, H: H };
+      var DATA = { CITIES: CITIES, PROVALL: PROVALL, twfb: D.twfb || D.tw_fallback, names: names, feats: feats, W: W, H: H };
+      CACHE[sk] = DATA;
       return DATA;
-    }).catch(function (e) { LOADING = null; throw e; });
-    return LOADING;
+    }).catch(function (e) { PENDING[sk] = null; throw e; });
+    return PENDING[sk];
   }
 
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
 
-  function paint(host, data, sample, locked, lang) {
+  function paint(host, data, sample, locked, lang, scope) {
     var CITIES = data.CITIES, PROVALL = data.PROVALL, names = data.names, feats = data.feats;
     var vec = sample.v;
     var DD = {};
@@ -238,7 +240,7 @@
           ctx.fillRect(0, 0, c.width, c.height);
           ctx.fillStyle = fg;
           ctx.font = "700 36px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
-          ctx.fillText("中国各地汉族 · 地级市热力图", pad, 46);
+          ctx.fillText(scope === "all" ? "中国各地人群 · 地级市热力图" : "中国各地汉族 · 地级市热力图", pad, 46);
           ctx.fillStyle = muted;
           ctx.font = "400 20px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
           ctx.fillText(sample.name, pad, 76);
@@ -348,7 +350,7 @@
 
     var note = document.createElement("p");
     note.className = "note-line";
-    note.textContent = "数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 331 个地级市 + 上海 / 北京 / 天津 / 西藏全区 4 条 · 与当前样本的 25 维欧氏距离 · 台湾按漳州。省界只是行政边界：常染成分随地理连续过渡。";
+    note.textContent = scope === "all" ? "全人群模式：汉族比例 ≥80% 的地级市用 23魔方（汉族）数据，<80% 的改用微基因（340 市全人群）G25；汉族比例为 2020 年七普。与当前样本的 25 维欧氏距离 · 台湾按漳州。" : "数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 331 个地级市 + 上海 / 北京 / 天津 / 西藏全区 4 条 · 与当前样本的 25 维欧氏距离 · 台湾按漳州。省界只是行政边界：常染成分随地理连续过渡。";
     wrap.appendChild(note);
 
     host.appendChild(wrap);
@@ -358,9 +360,9 @@
     render: function (host, sample, lang, opts) {
       if (!host || !sample || !sample.v || sample.v.length !== 25) return;
       host.textContent = "正在加载地级市数据…";
-      load().then(function (data) {
+      load(opts && opts.scope).then(function (data) {
         if (!host.isConnected) return;
-        try { paint(host, data, sample, !!(opts && opts.locked), lang); } catch (e) { host.textContent = "绘图失败：" + e.message; }
+        try { paint(host, data, sample, !!(opts && opts.locked), lang, opts && opts.scope); } catch (e) { host.textContent = "绘图失败：" + e.message; }
       }).catch(function (e) { if (host.isConnected) host.textContent = "数据加载失败：" + e.message; });
     }
   };
