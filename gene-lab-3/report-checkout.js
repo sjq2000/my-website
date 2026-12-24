@@ -7,7 +7,7 @@
   const encoder = new TextEncoder();
   const prices = { zh: { amount: 1400, currency: 'cny' }, en: { amount: 900, currency: 'usd' } };
   const frontEndOffers = {
-    zh: { ...prices.zh, checkout: 'https://buy.stripe.com/4gM8wRdqR6ZbfZr8Of3ZK0f' },
+    zh: { ...prices.zh, checkout: 'https://buy.stripe.com/28E6oJ1I91ER00t8Of3ZK0j' },
     en: { ...prices.en, checkout: 'https://buy.stripe.com/28E5kF5Yp0AN8wZ6G73ZK0e' }
   };
 
