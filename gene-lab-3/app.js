@@ -1198,10 +1198,8 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
     const name = nameInput.value.trim() || modelName + " " + Math.round(total) + "%";
     const sample = { name, v, src: "composition" };
     if (event.submitter?.value === "save") saveSample(sample);
-    else {
-      loadSample(sample);
-      if (autoCheckout) purchaseReport();
-    }
+    else if (autoCheckout) loadSampleAndCheckout(sample);
+    else loadSample(sample);
   };
 
   if (state.models) initModels();
