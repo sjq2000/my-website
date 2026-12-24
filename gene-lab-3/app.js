@@ -1692,7 +1692,10 @@ const componentModelsReady = loadModels();
     await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
-    if (!SIMPLE_LAB && !workbenchSection && ["matches", "breakdown", "heatmap"].includes(state.view) && !state.sample) {
+    const needDemo = !state.sample && !workbenchSection && (SIMPLE_LAB
+      ? ["start", "dashboard", "matches", "breakdown", "cnheat"].includes(state.view)
+      : ["matches", "breakdown", "heatmap"].includes(state.view));
+    if (needDemo) {
       loadDemo();
     }
   } catch (e) {
