@@ -775,7 +775,7 @@ function cardsRow(limit) {
   const ancient = state.matchEra === "ancient";
   const headTitle = SIMPLE_LAB ? (ancient ? t.matchesTitle : (zh ? "最接近的地级市" : "Closest cities")) : t.matchesTitle;
   const headSub = SIMPLE_LAB
-    ? (ancient ? t.matchesSub : (zh ? "全国 335 个地级市汉族 · ridge 反推 G25 · 25 维欧氏距离" : "335 Chinese prefecture-level Han samples · ridge-inferred G25 · 25-dim Euclidean distance"))
+    ? (ancient ? t.matchesSub : (zh ? "全国 331 个地级市 + 上海 / 北京 / 天津 / 西藏全区 · ridge 反推 G25 · 25 维欧氏距离" : "331 prefecture-level cities + Shanghai / Beijing / Tianjin / Tibet · ridge-inferred G25 · 25-dim Euclidean distance"))
     : t.matchesSub;
   head.innerHTML = '<h2>' + headTitle + "</h2><span class=\"sub\">" + headSub + "</span>";
   card.appendChild(head);
@@ -1050,8 +1050,8 @@ function viewChinaHeat() {
   const wrap = el("div");
   const head = el("div", "page-head");
   head.innerHTML = "<h1>" + (zh ? "祖籍热力图" : "Ancestry heatmap") + "</h1><p>" +
-    (zh ? "用你的 G25 样本（祖源估算或粘贴坐标）对比全国 331 个地级市汉族样本：红 = 近，蓝 = 远。"
-        : "Compare your G25 sample with 331 prefecture-level Han populations: red = close, blue = far.") + "</p>";
+    (zh ? "用你的 G25 样本（祖源估算或粘贴坐标）对比全国 335 条汉族样本（331 个地级市 + 上海 / 北京 / 天津 / 西藏全区）：红 = 近，蓝 = 远。"
+        : "Compare your G25 sample with 335 Han references (331 prefecture-level cities plus Shanghai, Beijing, Tianjin and Tibet): red = close, blue = far.") + "</p>";
   wrap.appendChild(head);
 
   if (!state.sample) {
