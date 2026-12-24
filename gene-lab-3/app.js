@@ -25,7 +25,7 @@ const I18N = {
     reportBuy: "解锁完整报告 · ¥14", reportPaid: "已解锁", reportRetry: "重新验证付款",
     reportSupport: "如有特殊情况，没解锁报告，抖音联系@珏清TV",
     reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
-    reportStart: "获取报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
+    reportStart: "获取本人报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
     reportComplete: "完整祖源报告", reportPrice: "¥14", reportOneTime: "一次性付款",
     reportPurchase: "购买完整报告", reportContents: "报告内容", reportFullMatches: "完整人群匹配",
     reportPayStatus: {
@@ -112,7 +112,7 @@ const I18N = {
     reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again",
     reportSupport: "If you paid but the report is still locked, contact @珏清TV on Douyin.",
     reportIntro: "Use G25 coordinates or family origins to see which reference populations are closest to you. Preview your results for free.",
-    reportStart: "Get your report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report",
+    reportStart: "Get my report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report",
     reportComplete: "Full ancestry report", reportPrice: "US$9", reportOneTime: "One-time payment",
     reportPurchase: "Buy full report", reportContents: "What’s in the report", reportFullMatches: "Full population matches",
     reportPayStatus: {
@@ -232,7 +232,7 @@ const state = {
   sample: readActiveSample(),
   coordinateDraft: "",
   compositionDraft: { model: "mofang", name: "", percentages: {} },
-  estSize: LS.get("gl2-est-size", 4),
+  estSize: Number(LS.get(SIMPLE_LAB ? "gl3-est-size" : "gl2-est-size", 1)),
   estimateName: "",
   lib: [],
   sources: [],
@@ -425,7 +425,7 @@ function persist() {
   LS.set("gl2-theme", state.theme);
   LS.set("gl2-view", state.view);
   LS.set("gl2-match-era", state.matchEra);
-  LS.set("gl2-est-size", state.estSize);
+  LS.set(SIMPLE_LAB ? "gl3-est-size" : "gl2-est-size", state.estSize);
   LS.set("gl2-breakdown-model", state.breakdownModel);
   LS.set("gl2-all-components", state.showAllComponents);
 }
@@ -932,7 +932,7 @@ function viewDashboard(startPage = false) {
   const actions = el("div", "report-actions");
   const reportReady = !startPage && canBuyCurrentReport();
   const unlocked = hasFullReport();
-  const start = el("button", "btn primary", reportReady ? t.reportNew : t.reportStart);
+  const start = el("button", "btn primary" + (reportReady ? "" : " btn-lg"), reportReady ? t.reportNew : t.reportStart);
   start.type = "button";
   start.onclick = startReport;
   actions.append(start);
@@ -1115,7 +1115,7 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
   nameField.append(nameLabel, nameInput);
 
   const grid = el("div", "comp-grid");
-  const submit = el("button", "btn primary", actionLabel);
+  const submit = el("button", "btn primary" + (actionLabel === t.reportStart ? " btn-lg" : ""), actionLabel);
   submit.type = "submit";
   submit.value = "report";
   const actions = el("div", saveLabel ? "row-actions" : "");
@@ -1224,7 +1224,7 @@ function viewUpload() {
   ta.oninput = () => { state.coordinateDraft = ta.value; };
   c1.appendChild(ta);
   const bar = el("div", "row-actions");
-  const bLoad = el("button", "btn primary", t.reportStart);
+  const bLoad = el("button", "btn primary btn-lg", t.reportStart);
   bLoad.onclick = () => {
     const parsed = parseG25(ta.value.trim());
     if (!parsed) { toast(t.notEnough); return; }
@@ -1328,7 +1328,7 @@ function viewUpload() {
   nameField.append(nameLabel, sampleName);
   c2.appendChild(nameField);
   const bar2 = el("div", "row-actions");
-  const bEst = el("button", "btn primary", t.reportStart);
+  const bEst = el("button", "btn primary btn-lg", t.reportStart);
   bEst.id = "generateAncestryEstimate";
   bEst.disabled = chosenCount !== state.estSize;
   bEst.setAttribute("aria-describedby", progress.id);
