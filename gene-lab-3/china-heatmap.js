@@ -206,6 +206,77 @@
       if (p) zoomAt(p.x, p.y, 1.8);
     });
 
+    function downloadImage(btn) {
+      var light = document.documentElement.getAttribute("data-theme") === "light";
+      var rootStyle = getComputedStyle(document.documentElement);
+      function cssVar(name, fb) { var v = rootStyle.getPropertyValue(name).trim(); return v || fb; }
+      var bg = cssVar("--bg-soft", light ? "#f6f2e8" : "#0f141c");
+      var fg = cssVar("--text", light ? "#1c2430" : "#e8f1f7");
+      var muted = cssVar("--muted", light ? "#5b6675" : "#93a4b8");
+      var clone = svg.cloneNode(true);
+      clone.setAttribute("xmlns", NS);
+      clone.setAttribute("width", data.W);
+      clone.setAttribute("height", data.H);
+      var ps = clone.querySelectorAll("path");
+      for (var i = 0; i < ps.length; i++) {
+        ps[i].setAttribute("stroke", light ? "rgba(255,255,255,.85)" : "rgba(255,255,255,.42)");
+        ps[i].setAttribute("stroke-width", "0.7");
+        ps[i].setAttribute("stroke-linejoin", "round");
+      }
+      var xml = new XMLSerializer().serializeToString(clone);
+      var svgUrl = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var W = 1600, H = Math.round(data.H * W / data.W);
+          var pad = 40, head = 88, foot = 42;
+          var c = document.createElement("canvas");
+          c.width = W;
+          c.height = head + H + 66 + foot + 12;
+          var ctx = c.getContext("2d");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.fillStyle = fg;
+          ctx.font = "700 36px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
+          ctx.fillText("中国各地汉族 · 地级市热力图", pad, 46);
+          ctx.fillStyle = muted;
+          ctx.font = "400 20px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
+          ctx.fillText(sample.name, pad, 76);
+          ctx.drawImage(img, 0, head, W, H);
+          var lx = pad, ly = head + H + 26;
+          ctx.font = "400 18px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
+          for (var k = 0; k < COLORS.length; k++) {
+            ctx.fillStyle = COLORS[k];
+            ctx.fillRect(lx, ly, 22, 14);
+            ctx.fillStyle = muted;
+            ctx.fillText(LABELS[k], lx + 28, ly + 13);
+            lx += 28 + ctx.measureText(LABELS[k]).width + 20;
+          }
+          ctx.fillStyle = muted;
+          ctx.font = "400 15px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
+          ctx.fillText("数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 25 维欧氏距离 · 台湾按漳州", pad, ly + 44);
+          c.toBlob(function (blob) {
+            URL.revokeObjectURL(svgUrl);
+            if (!blob) return;
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = ("祖籍热力图-" + (sample.name || "sample")).replace(/[\\/:*?"<>|]+/g, "_") + ".png";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+            btn.textContent = "已下载";
+            setTimeout(function () { btn.textContent = "下载图片"; }, 1600);
+          }, "image/png");
+        } catch (e) {
+          URL.revokeObjectURL(svgUrl);
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(svgUrl); };
+      img.src = svgUrl;
+    }
+
     var zoomTools = document.createElement("div");
     zoomTools.className = "cnheat-tools";
     var hint = document.createElement("span");
@@ -230,6 +301,13 @@
     zoomButton("＋", "放大", function () { zoomAt(data.W / 2, data.H / 2, 1.5); });
     zoomButton("－", "缩小", function () { zoomAt(data.W / 2, data.H / 2, 1 / 1.5); });
     zoomButton("⟲", "重置视图", function () { zs.k = 1; zs.x = 0; zs.y = 0; applyZoom(); });
+    var dlBtn = document.createElement("button");
+    dlBtn.type = "button";
+    dlBtn.className = "cnheat-download-btn";
+    dlBtn.textContent = "下载图片";
+    dlBtn.title = "下载当前热力图为 PNG 图片";
+    dlBtn.addEventListener("click", function () { downloadImage(dlBtn); });
+    zoomBtns.appendChild(dlBtn);
     zoomTools.appendChild(zoomBtns);
     wrap.appendChild(zoomTools);
 

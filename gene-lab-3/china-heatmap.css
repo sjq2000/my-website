@@ -28,3 +28,7 @@ html[data-theme="light"] .cnheat-tag.far { color: #2B5C9E; }
 .cnheat-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
 .cnheat-map svg { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .cnheat-map svg.cnheat-dragging { cursor: grabbing; }
+
+.cnheat-download-btn { height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-soft); color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.cnheat-download-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cnheat-tools { flex-wrap: wrap; }
