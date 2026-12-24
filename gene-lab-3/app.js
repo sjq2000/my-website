@@ -92,6 +92,7 @@ const I18N = {
     selfEstimate: "本人", selfReference: "参考人群", parents2: "2 位父母", gp4: "4 位祖父母", gg8: "8 位曾祖父母",
     clearAll: "全部清空",
     ancestorProgress: (filled, total) => `已选 ${filled} / ${total} ${total === 1 ? "个参考人群" : "位祖先"}`, fileLoad: "选择文件",
+    generateReport: "生成报告", needAncestors: "请先选完所有祖先，再生成报告。",
     estName: "祖源估算"
   },
   en: {
@@ -179,6 +180,7 @@ const I18N = {
     selfEstimate: "Myself", selfReference: "Reference population", parents2: "2 parents", gp4: "4 grandparents", gg8: "8 great-grandparents",
     clearAll: "Clear all",
     ancestorProgress: (filled, total) => `${filled} of ${total} ${total === 1 ? "reference population" : "ancestors"} selected`, fileLoad: "Choose file",
+    generateReport: "Generate report", needAncestors: "Select all ancestors before generating the report.",
     estName: "Ancestry estimate"
   }
 };
@@ -232,7 +234,7 @@ const state = {
   sample: readActiveSample(),
   coordinateDraft: "",
   compositionDraft: { model: "mofang", name: "", percentages: {} },
-  estSize: Number(LS.get(SIMPLE_LAB ? "gl3-est-size" : "gl2-est-size", 1)),
+  estSize: LS.get("gl2-est-size", 4),
   estimateName: "",
   lib: [],
   sources: [],
@@ -425,7 +427,7 @@ function persist() {
   LS.set("gl2-theme", state.theme);
   LS.set("gl2-view", state.view);
   LS.set("gl2-match-era", state.matchEra);
-  LS.set(SIMPLE_LAB ? "gl3-est-size" : "gl2-est-size", state.estSize);
+  LS.set("gl2-est-size", state.estSize);
   LS.set("gl2-breakdown-model", state.breakdownModel);
   LS.set("gl2-all-components", state.showAllComponents);
 }
@@ -1329,21 +1331,21 @@ function viewUpload() {
   nameField.append(nameLabel, sampleName);
   c2.appendChild(nameField);
   const bar2 = el("div", "row-actions");
-  const bEst = el("button", "btn primary btn-lg", t.reportStart);
+  const bEst = el("button", "btn primary btn-lg", t.generateReport);
   bEst.id = "generateAncestryEstimate";
-  bEst.disabled = chosenCount !== state.estSize;
   bEst.setAttribute("aria-describedby", progress.id);
   bEst.onclick = () => {
     const sample = ancestryEstimate();
-    if (sample) loadSample(sample);
+    if (!sample) { toast(t.needAncestors); return; }
+    loadSample(sample);
   };
   const bSaveEstimate = el("button", "btn", t.save);
   bSaveEstimate.id = "saveAncestryEstimate";
-  bSaveEstimate.disabled = bEst.disabled;
   bSaveEstimate.setAttribute("aria-describedby", progress.id);
   bSaveEstimate.onclick = () => {
     const sample = ancestryEstimate();
-    if (sample) saveSample(sample);
+    if (!sample) { toast(t.needAncestors); return; }
+    saveSample(sample);
   };
   const bClear = el("button", "btn ghost", t.clearAll);
   bClear.onclick = () => {
