@@ -645,7 +645,6 @@ function showReport(view) {
   state.view = view;
   persist();
   render();
-  maybeAutoDemo();
 }
 
 function startReport() {
@@ -1547,13 +1546,6 @@ function cityPicker(onPick) {
   return box;
 }
 
-function maybeAutoDemo() {
-  if (state.sample || workbenchSection) return;
-  const views = SIMPLE_LAB ? ["start", "dashboard", "matches", "breakdown", "cnheat"] : ["matches", "breakdown", "heatmap"];
-  if (!views.includes(state.view)) return;
-  loadDemo();
-}
-
 function loadDemo() {
   if (!state.lib.length) return;
   if (SIMPLE_LAB) {
@@ -1677,7 +1669,6 @@ function bind() {
     workbenchSection = sectionFromHash();
     if (!workbenchSection) state.view = reportViewFromHash() || "start";
     render();
-    maybeAutoDemo();
     syncWorkbench(true);
   });
   window.addEventListener("sjq-workbench-report", () => {
@@ -1701,7 +1692,12 @@ const componentModelsReady = loadModels();
     await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);
     if (state.sample) { rank(); state.breakdown = breakdown(state.sample); }
     render();
-    maybeAutoDemo();
+    const needDemo = !state.sample && !workbenchSection && (SIMPLE_LAB
+      ? ["start", "dashboard", "matches", "breakdown", "cnheat"].includes(state.view)
+      : ["matches", "breakdown", "heatmap"].includes(state.view));
+    if (needDemo) {
+      loadDemo();
+    }
   } catch (e) {
     $("#view").innerHTML = '<div class="card"><div class="empty">数据加载失败：' + e.message + "</div></div>";
   }
