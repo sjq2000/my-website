@@ -901,14 +901,6 @@ function heatmapCard(preview = false) {
 }
 
 /* ---------------- views ---------------- */
-function labQrCard() {
-  const zh = state.lang === "zh";
-  const card = el("div", "card lab-qr-card");
-  card.innerHTML = '<img class="lab-qr-img" src="qr.png" alt="' + (zh ? "扫码打开基因实验室 3" : "Scan to open Gene Lab 3") + '" width="132" height="132" loading="lazy">' +
-    '<div class="lab-qr-text"><h2>' + (zh ? "扫码打开" : "Scan to open") + '</h2><p>' + (zh ? "手机扫一扫，直接进入基因实验室 3。" : "Scan with your phone to open Gene Lab 3.") + '</p></div>';
-  return card;
-}
-
 function viewDashboard(startPage = false) {
   const t = T();
   const wrap = el("div");
@@ -968,7 +960,7 @@ function viewDashboard(startPage = false) {
   else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
   wrap.append(tools);
 
-  if (SIMPLE_LAB) wrap.append(cardsRow(8), chinaHeatCard(true), labQrCard());
+  if (SIMPLE_LAB) wrap.append(cardsRow(8), chinaHeatCard(true));
   else wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
   return wrap;
