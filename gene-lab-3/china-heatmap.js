@@ -39,7 +39,7 @@
     if (PENDING[sk]) return PENDING[sk];
     var base = "assets/data/china/";
     PENDING[sk] = Promise.all([
-      fetch(base + (sk === "all" ? "cities_g25_all.json" : "cities_g25.json")).then(function (r) { if (!r.ok) throw new Error("cities " + r.status); return r.json(); }),
+      fetch(base + (sk === "all" ? "cities_g25_all.json?v=2" : "cities_g25.json")).then(function (r) { if (!r.ok) throw new Error("cities " + r.status); return r.json(); }),
       fetch(base + "geo_china_cities.json").then(function (r) { if (!r.ok) throw new Error("geo " + r.status); return r.json(); }),
       fetch(base + "geo_china_prov.json").then(function (r) { if (!r.ok) throw new Error("prov " + r.status); return r.json(); })
     ]).then(function (res) {
