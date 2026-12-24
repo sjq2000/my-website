@@ -22,10 +22,10 @@ const I18N = {
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
     reportUnavailable: "基因报告支付通道准备中。",
     reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
-    reportBuy: "解锁完整报告 · ¥19", reportPaid: "已解锁", reportRetry: "重新验证付款",
+    reportBuy: "解锁完整报告 · ¥14", reportPaid: "已解锁", reportRetry: "重新验证付款",
     reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
     reportStart: "获取报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
-    reportComplete: "完整祖源报告", reportPrice: "¥19", reportOneTime: "一次性付款",
+    reportComplete: "完整祖源报告", reportPrice: "¥14", reportOneTime: "一次性付款",
     reportPurchase: "购买完整报告", reportContents: "报告内容", reportFullMatches: "完整人群匹配",
     reportPayStatus: {
       opening: "正在打开 Stripe…", checking: "正在验证付款…", paid: "已解锁当前样本的完整报告。",
@@ -565,12 +565,10 @@ function renderSidebar() {
     nav.appendChild(b);
   }
   nav.appendChild(el("div", "nav-sep"));
-  if (!SIMPLE_LAB) {
-    const demoBtn = el("button", "nav-item");
-    demoBtn.innerHTML = '<span class="ico">✦</span><span>' + t.demo + "</span>";
-    demoBtn.onclick = loadDemo;
-    nav.appendChild(demoBtn);
-  }
+  const demoBtn = el("button", "nav-item");
+  demoBtn.innerHTML = '<span class="ico">✦</span><span>' + t.demo + "</span>";
+  demoBtn.onclick = loadDemo;
+  nav.appendChild(demoBtn);
 
   for (const [id, ico, label] of [["upload", "↑", t.upload], ["saved", "★", t.saved]]) {
     const b = el("button", "nav-item" + (!workbenchSection && state.view === id ? " active" : ""));
@@ -903,6 +901,14 @@ function heatmapCard(preview = false) {
 }
 
 /* ---------------- views ---------------- */
+function labQrCard() {
+  const zh = state.lang === "zh";
+  const card = el("div", "card lab-qr-card");
+  card.innerHTML = '<img class="lab-qr-img" src="qr.png" alt="' + (zh ? "扫码打开基因实验室 3" : "Scan to open Gene Lab 3") + '" width="132" height="132" loading="lazy">' +
+    '<div class="lab-qr-text"><h2>' + (zh ? "扫码打开" : "Scan to open") + '</h2><p>' + (zh ? "手机扫一扫，直接进入基因实验室 3。" : "Scan with your phone to open Gene Lab 3.") + '</p></div>';
+  return card;
+}
+
 function viewDashboard(startPage = false) {
   const t = T();
   const wrap = el("div");
@@ -920,8 +926,8 @@ function viewDashboard(startPage = false) {
   start.type = "button";
   start.onclick = startReport;
   actions.append(start);
-  if ((startPage || !state.sample) && !SIMPLE_LAB) {
-    const example = el("button", "btn ghost", t.reportExample);
+  if (startPage || !state.sample) {
+    const example = el("button", "btn ghost", SIMPLE_LAB ? t.demo : t.reportExample);
     example.type = "button";
     example.disabled = !state.lib.length;
     example.onclick = loadDemo;
@@ -962,7 +968,7 @@ function viewDashboard(startPage = false) {
   else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
   wrap.append(tools);
 
-  if (SIMPLE_LAB) wrap.append(cardsRow(8), chinaHeatCard(true));
+  if (SIMPLE_LAB) wrap.append(cardsRow(8), chinaHeatCard(true), labQrCard());
   else wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
   return wrap;
@@ -1525,6 +1531,13 @@ function cityPicker(onPick) {
 
 function loadDemo() {
   if (!state.lib.length) return;
+  if (SIMPLE_LAB) {
+    const hz = state.lib.find((x) => x.name === "杭州市");
+    if (!hz) return;
+    loadSample({ name: "杭州汉族（ridge 反推）", v: hz.v.slice(), src: "demo" });
+    toast(T().demoLoaded);
+    return;
+  }
   let p = state.lib.find((x) => x.name.startsWith(demoPrefix));
   if (!p) p = state.lib.find((x) => x.src === "modern_worldgenetics") || state.lib[0];
   loadSample({ name: p.name, v: p.v.slice(), src: "demo" });

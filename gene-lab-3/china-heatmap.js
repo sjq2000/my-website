@@ -138,16 +138,14 @@
     function clampZoom() {
       if (zs.k < MIN_K) zs.k = MIN_K;
       if (zs.k > MAX_K) zs.k = MAX_K;
-      if (zs.k < 1) {
-        zs.x = data.W * (1 - zs.k) / 2;
-        zs.y = data.H * (1 - zs.k) / 2;
-        return;
-      }
       var maxX = data.W * (1 - zs.k), maxY = data.H * (1 - zs.k);
-      if (zs.x > 0) zs.x = 0;
-      if (zs.x < maxX) zs.x = maxX;
-      if (zs.y > 0) zs.y = 0;
-      if (zs.y < maxY) zs.y = maxY;
+      var padX = data.W * 0.2, padY = data.H * 0.2;
+      var loX = Math.min(0, maxX) - padX, hiX = Math.max(0, maxX) + padX;
+      var loY = Math.min(0, maxY) - padY, hiY = Math.max(0, maxY) + padY;
+      if (zs.x < loX) zs.x = loX;
+      if (zs.x > hiX) zs.x = hiX;
+      if (zs.y < loY) zs.y = loY;
+      if (zs.y > hiY) zs.y = hiY;
     }
     function zoomAt(px, py, factor) {
       var k2 = zs.k * factor;
