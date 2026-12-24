@@ -225,6 +225,11 @@ function readActiveSample() {
   if (LS.get("gl2-seeded", false) && sample?.src === "modern_worldgenetics" && sample.name.startsWith(demoPrefix)) {
     return { ...sample, src: "demo" };
   }
+  if (sample?.src === "demo" && sample.name === "杭州汉族（ridge 反推）") {
+    const renamed = { ...sample, name: "示例样本·杭州汉族" };
+    SJQGeneSample.write(renamed);
+    return renamed;
+  }
   return sample;
 }
 
@@ -1461,7 +1466,7 @@ function populationPicker(onPick, modernOnly) {
 
 function openPicker() {
   if (state.sample && state.sample.src === "demo") {
-    toast(state.lang === "zh" ? "示例样本固定为杭州汉族（ridge 反推），不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
+    toast(state.lang === "zh" ? "示例样本·杭州汉族 固定，不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
     return;
   }
   const t = T();
@@ -1584,7 +1589,7 @@ function loadDemo() {
   if (SIMPLE_LAB) {
     const hz = state.lib.find((x) => x.name === "杭州市");
     if (!hz) return;
-    loadSample({ name: "杭州汉族（ridge 反推）", v: hz.v.slice(), src: "demo" });
+    loadSample({ name: "示例样本·杭州汉族", v: hz.v.slice(), src: "demo" });
     toast(T().demoLoaded);
     return;
   }
@@ -1603,7 +1608,7 @@ function randomSample() {
 let allowDemoReplace = false;
 function loadSample(s, stayOnPage = false) {
   if (state.sample && state.sample.src === "demo" && s.src !== "demo" && !allowDemoReplace) {
-    toast(state.lang === "zh" ? "示例样本固定为杭州汉族（ridge 反推），不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
+    toast(state.lang === "zh" ? "示例样本·杭州汉族 固定，不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
     return;
   }
   const fromUpload = !workbenchSection && state.view === "upload";
