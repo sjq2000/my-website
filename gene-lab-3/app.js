@@ -556,6 +556,7 @@ function renderHeader() {
     button.setAttribute("aria-pressed", String(active));
   });
   $("#developerBtn").textContent = state.developerMode ? t.developerExit : t.developer;
+  $("#getReportBtn").textContent = t.reportStart;
   document.documentElement.lang = state.lang === "zh" ? "zh" : "en";
 }
 
@@ -1628,6 +1629,7 @@ function render() {
 /* ---------------- events ---------------- */
 function bind() {
   $("#payReport").onclick = purchaseReport;
+  $("#getReportBtn").onclick = startReport;
   window.addEventListener("pageshow", event => {
     if (!event.persisted) return;
     const developerMode = developerModeFromSession();
