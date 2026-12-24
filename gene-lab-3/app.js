@@ -243,7 +243,7 @@ const state = {
   models: null,
   results: [],
   ancestryModels: [],
-  breakdownModel: LS.get("gl2-breakdown-model", "auto"),
+  breakdownModel: (() => { const saved = LS.get("gl2-breakdown-model", "east-eurasian"); return saved === "auto" ? "east-eurasian" : saved; })(),
   showAllComponents: LS.get("gl2-all-components", false),
   breakdown: null,
   matchEra: LS.get("gl2-match-era", "modern")
