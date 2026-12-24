@@ -657,6 +657,11 @@ function purchaseReport() {
   if (canBuyCurrentReport()) reportCheckout.start(state.sample, state.lang);
 }
 
+function loadSampleAndCheckout(sample) {
+  loadSample(sample);
+  purchaseReport();
+}
+
 function syncWorkbench(openSection = false) {
   const api = workbenchFrame?.contentWindow?.SJQWorkbench;
   if (!api) return;
@@ -1097,7 +1102,7 @@ const componentLabelsEn = {
   雅库特: "Yakut", 布里亚特: "Buryat", "纳西/彝族": "Naxi/Yi", 畲族: "She", 高山族群: "Taiwan Indigenous"
 };
 
-function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "", percentages: {} }, saveLabel = "") {
+function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "", percentages: {} }, saveLabel = "", autoCheckout = false) {
   const t = T();
   const form = el("form", "composition-form");
   const modelSelect = el("select");
@@ -1191,7 +1196,10 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
     const name = nameInput.value.trim() || modelName + " " + Math.round(total) + "%";
     const sample = { name, v, src: "composition" };
     if (event.submitter?.value === "save") saveSample(sample);
-    else loadSample(sample);
+    else {
+      loadSample(sample);
+      if (autoCheckout) purchaseReport();
+    }
   };
 
   if (state.models) initModels();
@@ -1233,7 +1241,7 @@ function viewUpload() {
     const parsed = parseG25(ta.value.trim());
     if (!parsed) { toast(t.notEnough); return; }
     state.coordinateDraft = "";
-    loadSample(parsed);
+    loadSampleAndCheckout(parsed);
   };
   const fileBtn = el("button", "btn", t.fileLoad);
   const fileInput = document.createElement("input");
@@ -1275,7 +1283,7 @@ function viewUpload() {
   const conversionHead = el("div", "card-head");
   conversionHead.append(el("h3", "", "① " + t.srcConversion));
   conversion.append(conversionHead, el("p", "note-line", t.srcConversionHint),
-    compositionForm("uploadComposition", t.generateReport, state.compositionDraft, t.save));
+    compositionForm("uploadComposition", t.generateReport, state.compositionDraft, t.save, true));
   alternatives.append(conversion);
 
   const c2 = el("div", "card");
@@ -1338,7 +1346,7 @@ function viewUpload() {
   bEst.onclick = () => {
     const sample = ancestryEstimate();
     if (!sample) { toast(t.needAncestors); return; }
-    loadSample(sample);
+    loadSampleAndCheckout(sample);
   };
   const bSaveEstimate = el("button", "btn", t.save);
   bSaveEstimate.id = "saveAncestryEstimate";
