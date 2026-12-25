@@ -824,7 +824,7 @@ function cardsRow(limit) {
   const minority = state.matchEra === "minority";
   const headTitle = SIMPLE_LAB ? (minority ? (zh ? "最接近的少数民族" : "Closest ethnic minorities") : ancient ? (zh ? "最接近的古代人群" : "Closest ancient populations") : (zh ? "最接近的地级市" : "Closest cities")) : t.matchesTitle;
   const headSub = SIMPLE_LAB
-    ? (minority ? (zh ? "本地 G25 库 · 49 个少数民族（各族参考样本均值）· 25 维欧氏距离" : "Local G25 library · 49 ethnic minority groups (mean of references) · 25-dim Euclidean distance") : ancient ? t.matchesSub : (zh ? "全国 331 个地级市 + 上海 / 北京 / 天津 / 西藏全区 · ridge 反推 G25 · 25 维欧氏距离" : "331 prefecture-level cities + Shanghai / Beijing / Tianjin / Tibet · ridge-inferred G25 · 25-dim Euclidean distance"))
+    ? (minority ? (zh ? "本地 G25 库 · 49 个少数民族（各族参考样本均值）· 25 维欧氏距离" : "Local G25 library · 49 ethnic minority groups (mean of references) · 25-dim Euclidean distance") : ancient ? t.matchesSub : (zh ? "全国 332 个地级市（含台湾）+ 上海 / 北京 / 天津 / 西藏全区 · ridge 反推 G25 · 25 维欧氏距离" : "332 prefecture-level cities (including Taiwan) + Shanghai / Beijing / Tianjin / Tibet · ridge-inferred G25 · 25-dim Euclidean distance"))
     : t.matchesSub;
   head.innerHTML = '<h2>' + headTitle + "</h2><span class=\"sub\">" + headSub + "</span>";
   card.appendChild(head);
