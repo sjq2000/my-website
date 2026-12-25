@@ -249,7 +249,7 @@ const state = {
   results: [],
   ancestryModels: [],
   breakdownModel: (() => { const saved = LS.get("gl2-breakdown-model", "east-eurasian"); return saved === "auto" ? "east-eurasian" : saved; })(),
-  heatmapScope: LS.get("gl2-heatmap-scope", "han") === "all" ? "all" : "han",
+  heatmapScope: (() => { const savedScope = LS.get("gl2-heatmap-scope", "han"); return savedScope === "all" || savedScope === "world" ? savedScope : "han"; })(),
   showAllComponents: LS.get("gl2-all-components", false),
   breakdown: null,
   matchEra: LS.get("gl2-match-era", "modern")
@@ -603,8 +603,7 @@ function renderSidebar() {
     ["dashboard", "▦", t.dashboard],
     ["matches", "◎", t.distanceMatches],
     ["breakdown", "◔", t.breakdown],
-    ["cnheat", "▤", state.lang === "zh" ? "基因热力图·中国" : "Gene heatmap · China"],
-    ["heatmap", "◍", state.lang === "zh" ? "基因热力图·世界" : "Gene heatmap · World"]
+    ["cnheat", "▤", state.lang === "zh" ? "基因热力图·中国" : "Gene heatmap · China"]
   ] : [
     ["dashboard", "▦", t.dashboard],
     ["matches", "◎", t.matches],
@@ -1077,10 +1076,12 @@ function viewBreakdown() {
 
 function chinaHeatCard(withLink) {
   const zh = state.lang === "zh";
-  const scope = state.heatmapScope === "all" ? "all" : "han";
+  const scope = state.heatmapScope === "all" ? "all" : state.heatmapScope === "world" ? "world" : "han";
   const c = el("div", "card");
   const ch = el("div", "card-head");
-  ch.appendChild(el("h2", "", scope === "all"
+  ch.appendChild(el("h2", "", scope === "world"
+    ? (zh ? "世界遗传热力图" : "World genetic heatmap")
+    : scope === "all"
     ? (zh ? "中国各地全人群 · 地级市热力图" : "All populations of China · cities")
     : (zh ? "中国各地汉族 · 地级市热力图" : "Han populations of China · cities")));
   const sp = el("span", "sub");
@@ -1090,7 +1091,7 @@ function chinaHeatCard(withLink) {
   const scopeBar = el("div", "cnheat-scope");
   scopeBar.setAttribute("role", "group");
   scopeBar.setAttribute("aria-label", zh ? "热力图数据口径" : "Heatmap population");
-  [["han", zh ? "汉族" : "Han"], ["all", zh ? "全人群" : "All populations"]].forEach(([val, label]) => {
+  [["han", zh ? "汉族" : "Han"], ["all", zh ? "全人群" : "All populations"], ["world", zh ? "世界" : "World"]].forEach(([val, label]) => {
     const b = el("button", val === scope ? "active" : "", label);
     b.type = "button";
     b.setAttribute("aria-pressed", val === scope ? "true" : "false");
@@ -1105,10 +1106,14 @@ function chinaHeatCard(withLink) {
   c.appendChild(scopeBar);
   const host = el("div", "cnheat-host");
   c.appendChild(host);
-  window.SJQChinaHeat?.render(host, state.sample, state.lang, { locked: !hasFullReport(), scope });
+  if (scope === "world") {
+    window.SJQGeneHeatmap?.render(host, state.results, state.sample, state.lib, state.lang, T(), { preview: false, locked: !hasFullReport(), openFull: () => showReport("cnheat") });
+  } else {
+    window.SJQChinaHeat?.render(host, state.sample, state.lang, { locked: !hasFullReport(), scope });
+  }
   if (withLink && hasFullReport()) {
     const bar = el("div", "row-actions");
-    const go = el("button", "btn ghost", zh ? "打开完整的基因热力图·中国 →" : "Open the full heatmap page →");
+    const go = el("button", "btn ghost", scope === "world" ? (zh ? "打开完整的世界热力图 →" : "Open the full world heatmap →") : (zh ? "打开完整的基因热力图·中国 →" : "Open the full heatmap page →"));
     go.type = "button";
     go.onclick = () => showReport("cnheat");
     bar.appendChild(go);
@@ -1121,9 +1126,10 @@ function viewChinaHeat() {
   const zh = state.lang === "zh";
   const wrap = el("div");
   const head = el("div", "page-head");
-  head.innerHTML = "<h1>" + (zh ? "基因热力图·中国" : "Gene heatmap · China") + "</h1><p>" +
-    (zh ? "用你的 G25 样本对比全国各市，可切换「汉族」和「全人群」：汉族用 23魔方 335 条；全人群按各市汉族比例，≥80% 的市用 23魔方，低于 80% 的市用微基因 340 市全人群数据。红 = 近，蓝 = 远。"
-        : "Compare your G25 sample across China. Switch between Han (23魔方, 335 references) and All populations: cities with Han share ≥80% use 23魔方, cities below 80% use WeGene 340-city all-population data. Red = close, blue = far.") + "</p>";
+  const scope = state.heatmapScope;
+  head.innerHTML = "<h1>" + (zh ? (scope === "world" ? "基因热力图·世界" : "基因热力图·中国") : (scope === "world" ? "Gene heatmap · World" : "Gene heatmap · China")) + "</h1><p>" +
+    (zh ? "用你的 G25 样本看三档热力图：汉族（23魔方 335 条）、全人群（按各市汉族比例混合 23魔方 / 微基因 340 市）、世界（本地 G25 库 · 按国家比较）。红 = 近，蓝 = 远。"
+        : "Compare your G25 sample with three heatmaps: Han (23魔方, 335 references), All populations (mixed by each city's Han share: 23魔方 / WeGene 340 cities), and World (local G25 library, by country). Red = close, blue = far.") + "</p>";
   wrap.appendChild(head);
   if (SIMPLE_LAB) wrap.appendChild(reportCtaRow());
 
