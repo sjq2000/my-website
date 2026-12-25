@@ -235,7 +235,7 @@ function readActiveSample() {
 
 const state = {
   lang: LS.get("gl2-lang", "zh"),
-  theme: LS.get("gl2-theme", "dark"),
+  theme: LS.get("gl2-theme", "light"),
   developerMode: developerModeFromSession(),
   view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : (SIMPLE_LAB ? "dashboard" : "start")),
   sample: readActiveSample(),

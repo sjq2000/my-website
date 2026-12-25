@@ -9,8 +9,11 @@
   var root = document.documentElement;
 
   function read() {
-    try { return localStorage.getItem(KEY) === "light" ? "light" : "dark"; }
-    catch (e) { return "dark"; }
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved === "light" || saved === "dark") return saved;
+    } catch (e) {}
+    return "light";
   }
 
   function apply(theme) {
