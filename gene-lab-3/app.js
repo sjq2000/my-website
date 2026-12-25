@@ -318,6 +318,17 @@ async function loadLibrary() {
       seen.add(g.name);
       flat.push({ name: g.name, v: g.g25, src: "minority", srcLabel: "本地G25库 · 少数民族" });
     }
+    for (const source of state.sources) {
+      if (source.id === "ancient") continue;
+      for (const row of source.rows) {
+        const name = row[0];
+        const v = row.slice(1, 26).map(Number);
+        if (v.length !== 25 || !v.every((x) => Number.isFinite(x))) continue;
+        if (seen.has(name)) continue;
+        seen.add(name);
+        flat.push({ name, v, src: source.id, srcLabel: source.label });
+      }
+    }
     state.lib = flat;
     return;
   }
@@ -592,7 +603,8 @@ function renderSidebar() {
     ["dashboard", "▦", t.dashboard],
     ["matches", "◎", t.distanceMatches],
     ["breakdown", "◔", t.breakdown],
-    ["cnheat", "▤", state.lang === "zh" ? "基因热力图·中国" : "Gene heatmap · China"]
+    ["cnheat", "▤", state.lang === "zh" ? "基因热力图·中国" : "Gene heatmap · China"],
+    ["heatmap", "◍", state.lang === "zh" ? "基因热力图·世界" : "Gene heatmap · World"]
   ] : [
     ["dashboard", "▦", t.dashboard],
     ["matches", "◎", t.matches],
@@ -724,7 +736,7 @@ function reportAccessNote() {
 }
 
 function eraOf(row) {
-  return row.src === "ancient" ? "ancient" : row.src === "minority" ? "minority" : "modern";
+  return row.src === "ancient" ? "ancient" : row.src === "minority" ? "minority" : row.src === "china_ridge" ? "modern" : "world";
 }
 
 function filteredResults() {
@@ -1140,10 +1152,12 @@ function viewChinaHeat() {
 
 function viewHeatmap() {
   const t = T();
+  const zh = state.lang === "zh";
   const wrap = el("div");
   const head = el("div", "page-head");
-  head.append(el("h1", "", t.heatmapTitle), el("p", "", t.heatmapSub));
+  head.append(el("h1", "", SIMPLE_LAB ? (zh ? "基因热力图·世界" : "Gene heatmap · World") : t.heatmapTitle), el("p", "", t.heatmapSub));
   wrap.appendChild(head);
+  if (SIMPLE_LAB) wrap.appendChild(reportCtaRow());
   wrap.appendChild(heatmapCard());
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
