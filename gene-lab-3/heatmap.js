@@ -10,7 +10,7 @@
   const height = 530;
   const padding = 23;
   const defaultLimit = 50;
-  const palette = [[255, 161, 84], [48, 173, 161], [51, 89, 158]];
+  const palette = [[190, 35, 30], [48, 173, 161], [51, 89, 158]];
   const globeColours = palette.map(rgb => 'rgb(' + rgb.join(',') + ')');
   const provinceFiles = new Map();
   const countrySource = 'https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-details/';
