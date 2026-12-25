@@ -277,7 +277,7 @@
           ctx.textAlign = "left";
           ctx.fillText("距离色阶上限 · " + Math.round(limit * 1000), pad, ly + 68);
           ctx.font = "400 15px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
-          ctx.fillText("数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 25 维欧氏距离 · 台湾按漳州", pad, ly + 98);
+          ctx.fillText("数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 331 个地级市", pad, ly + 98);
           c.toBlob(function (blob) {
             URL.revokeObjectURL(svgUrl);
             if (!blob) return;
@@ -405,7 +405,7 @@
 
     var note = document.createElement("p");
     note.className = "note-line";
-    note.textContent = scope === "all" ? "全人群模式：汉族比例 ≥80% 的地级市用 23魔方（汉族）数据，<80% 的改用微基因（340 市全人群）G25；汉族比例为 2020 年七普。与当前样本的 25 维欧氏距离 · 台湾按漳州。" : "数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 331 个地级市 + 上海 / 北京 / 天津 / 西藏全区 4 条 · 与当前样本的 25 维欧氏距离 · 台湾按漳州。省界只是行政边界：常染成分随地理连续过渡。";
+    note.textContent = scope === "all" ? "全人群模式：汉族比例 ≥80% 的地级市用 23魔方（汉族）数据，<80% 的改用微基因（340 市全人群）G25；汉族比例为 2020 年七普。与当前样本的 25 维欧氏距离 · 台湾按漳州。" : "数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 331 个地级市";
     wrap.appendChild(note);
 
     host.appendChild(wrap);
