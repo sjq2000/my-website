@@ -1627,7 +1627,7 @@ function randomSample() {
 
 let allowDemoReplace = false;
 function loadSample(s, stayOnPage = false) {
-  if (state.sample && state.sample.src === "demo" && s.src !== "demo" && !allowDemoReplace) {
+  if (state.sample && state.sample.src === "demo" && s.src !== "demo" && s.src !== "saved" && !allowDemoReplace) {
     toast(state.lang === "zh" ? "示例样本·杭州汉族 固定，不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
     return;
   }
