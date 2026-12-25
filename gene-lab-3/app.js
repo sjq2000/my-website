@@ -1540,7 +1540,7 @@ function openPicker() {
     tabs.appendChild(b);
     return b;
   };
-  mk("lib", SIMPLE_LAB ? "地级市 / 少数民族" : t.tabLibrary).classList.add("active");
+  mk("lib", SIMPLE_LAB ? "汉族·地级市 / 少数民族" : t.tabLibrary).classList.add("active");
   mk("comp", t.tabComposition);
   mk("paste", t.tabPaste);
 
@@ -1621,7 +1621,7 @@ function cityPicker(onPick) {
   const list = el("div", "population-results");
   let mode = "city";
   const modeBar = el("div", "era-switch");
-  const cityTab = el("button", "era-btn active", "地级市");
+  const cityTab = el("button", "era-btn active", "汉族·地级市");
   const minorityTab = el("button", "era-btn", "少数民族");
   cityTab.type = "button";
   minorityTab.type = "button";
