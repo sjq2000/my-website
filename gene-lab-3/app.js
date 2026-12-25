@@ -287,9 +287,10 @@ async function loadModels() {
 
 async function loadLibrary() {
   if (SIMPLE_LAB) {
-    const [data, g25] = await Promise.all([
+    const [data, g25, minority] = await Promise.all([
       fetchJson(["assets/data/china/cities_g25.json"]),
-      fetchJson(["assets/data/g25-library.json", "../assets/data/g25-library.json"])
+      fetchJson(["assets/data/g25-library.json", "../assets/data/g25-library.json"]),
+      fetchJson(["assets/data/minority-g25.json"])
     ]);
     const flat = [];
     for (const [name, rec] of Object.entries(data.cities)) {
@@ -310,6 +311,12 @@ async function loadLibrary() {
         seen.add(name);
         flat.push({ name, v, src: "ancient", srcLabel: source.label });
       }
+    }
+    for (const g of minority.groups || []) {
+      if (!g || typeof g.name !== "string" || !Array.isArray(g.g25) || g.g25.length !== 25) continue;
+      if (seen.has(g.name)) continue;
+      seen.add(g.name);
+      flat.push({ name: g.name, v: g.g25, src: "minority", srcLabel: "本地G25库 · 少数民族" });
     }
     state.lib = flat;
     return;
@@ -717,11 +724,11 @@ function reportAccessNote() {
 }
 
 function eraOf(row) {
-  return row.src === "ancient" ? "ancient" : "modern";
+  return row.src === "ancient" ? "ancient" : row.src === "minority" ? "minority" : "modern";
 }
 
 function filteredResults() {
-  const era = state.matchEra === "ancient" ? "ancient" : "modern";
+  const era = state.matchEra === "ancient" || state.matchEra === "minority" ? state.matchEra : "modern";
   return state.results.filter((r) => eraOf(r) === era);
 }
 
@@ -729,11 +736,12 @@ function eraSwitch() {
   const t = T();
   const opts = [
     ["modern", t.eraModern || "现代", t.eraModernEn || "Modern"],
-    ["ancient", t.eraAncient || "古代", t.eraAncientEn || "Ancient"]
+    ["ancient", t.eraAncient || "古代", t.eraAncientEn || "Ancient"],
+    ["minority", "少数民族", "Ethnic minorities"]
   ];
   const box = el("div", "era-switch");
   opts.forEach(([value, zh, en]) => {
-    const current = state.matchEra === "ancient" ? "ancient" : "modern";
+    const current = state.matchEra === "ancient" || state.matchEra === "minority" ? state.matchEra : "modern";
     const b = el("button", "era-btn" + (current === value ? " active" : ""), state.lang === "en" ? en : zh);
     b.type = "button";
     b.onclick = () => {
@@ -752,7 +760,8 @@ function matchesTable(limit) {
   const wrap = el("div", "table-wrap");
   const table = el("table", "rows");
   const ancient = state.matchEra === "ancient";
-  const nameHead = SIMPLE_LAB ? (ancient ? t.sample : (state.lang === "zh" ? "地级市" : "City")) : t.sample;
+  const minority = state.matchEra === "minority";
+  const nameHead = SIMPLE_LAB ? (minority ? (state.lang === "zh" ? "少数民族" : "Ethnic group") : ancient ? t.sample : (state.lang === "zh" ? "地级市" : "City")) : t.sample;
   table.innerHTML = '<thead><tr><th class="rank">' + t.rank + "</th><th>" + nameHead +
     '</th><th class="num">' + t.distance + "</th><th>" + t.tier + "</th></tr></thead>";
   const tb = el("tbody");
@@ -787,6 +796,11 @@ function matchesTable(limit) {
   });
   table.appendChild(tb);
   wrap.appendChild(table);
+  if (SIMPLE_LAB && state.matchEra === "minority") {
+    wrap.appendChild(el("p", "note-line", state.lang === "zh"
+      ? "本地 G25 库中有样本的 49 个少数民族（各族参考样本的等权均值）· 25 维欧氏距离。本地库没有傈僳族、怒族、独龙族、门巴族、珞巴族、基诺族的样本。"
+      : "49 ethnic minority groups with samples in the local G25 library (equal-weight mean of each group's references) · 25-dim Euclidean distance. The library has no samples for Lisu, Nu, Derung, Monpa, Lhoba or Jino."));
+  }
   return wrap;
 }
 
@@ -796,9 +810,10 @@ function cardsRow(limit) {
   const card = el("div", "card");
   const head = el("div", "card-head");
   const ancient = state.matchEra === "ancient";
-  const headTitle = SIMPLE_LAB ? (ancient ? t.matchesTitle : (zh ? "最接近的地级市" : "Closest cities")) : t.matchesTitle;
+  const minority = state.matchEra === "minority";
+  const headTitle = SIMPLE_LAB ? (minority ? (zh ? "最接近的少数民族" : "Closest ethnic minorities") : ancient ? t.matchesTitle : (zh ? "最接近的地级市" : "Closest cities")) : t.matchesTitle;
   const headSub = SIMPLE_LAB
-    ? (ancient ? t.matchesSub : (zh ? "全国 331 个地级市 + 上海 / 北京 / 天津 / 西藏全区 · ridge 反推 G25 · 25 维欧氏距离" : "331 prefecture-level cities + Shanghai / Beijing / Tianjin / Tibet · ridge-inferred G25 · 25-dim Euclidean distance"))
+    ? (minority ? (zh ? "本地 G25 库 · 49 个少数民族（各族参考样本均值）· 25 维欧氏距离" : "Local G25 library · 49 ethnic minority groups (mean of references) · 25-dim Euclidean distance") : ancient ? t.matchesSub : (zh ? "全国 331 个地级市 + 上海 / 北京 / 天津 / 西藏全区 · ridge 反推 G25 · 25 维欧氏距离" : "331 prefecture-level cities + Shanghai / Beijing / Tianjin / Tibet · ridge-inferred G25 · 25-dim Euclidean distance"))
     : t.matchesSub;
   head.innerHTML = '<h2>' + headTitle + "</h2><span class=\"sub\">" + headSub + "</span>";
   card.appendChild(head);
@@ -1024,8 +1039,9 @@ function viewMatches() {
   const wrap = el("div");
   const head = el("div", "page-head");
   const ancient = state.matchEra === "ancient";
+  const minority = state.matchEra === "minority";
   const matchesLead = SIMPLE_LAB
-    ? (ancient ? t.matchesSub : (state.lang === "zh" ? "基于《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge版）· 中文地级市 · 25 维欧氏距离" : "From the 334-city ridge G25 workbook · Chinese cities · 25-dim Euclidean distance"))
+    ? (minority ? (state.lang === "zh" ? "本地 G25 库中的 49 个少数民族参考 · 各族参考样本的等权均值 · 25 维欧氏距离" : "49 ethnic minority reference groups from the local G25 library · equal-weight mean of each group's samples · 25-dim Euclidean distance") : ancient ? t.matchesSub : (state.lang === "zh" ? "基于《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge版）· 中文地级市 · 25 维欧氏距离" : "From the 334-city ridge G25 workbook · Chinese cities · 25-dim Euclidean distance"))
     : t.matchesSub;
   head.innerHTML = "<h1>" + (SIMPLE_LAB ? t.distanceMatches : t.matches) + "</h1><p>" + matchesLead + "</p>";
   wrap.appendChild(head);
