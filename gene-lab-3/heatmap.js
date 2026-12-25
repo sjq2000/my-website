@@ -9,7 +9,7 @@
   const width = 1200;
   const height = 530;
   const padding = 23;
-  const defaultLimit = 50;
+  const defaultLimit = 0.5;
   const palette = [[190, 35, 30], [48, 173, 161], [51, 89, 158]];
   const globeColours = palette.map(rgb => 'rgb(' + rgb.join(',') + ')');
   const provinceFiles = new Map();
@@ -54,7 +54,7 @@
       if (score) {
         score.count++;
       } else {
-        scores.set(code, { name: match.name, distance: match.d * 100, count: 1 });
+        scores.set(code, { name: match.name, distance: match.d, count: 1 });
       }
     }
     return scores;
@@ -68,7 +68,7 @@
       if (!rows.length || rows.some(row => !row)) continue;
       // The fixed reference gives every selected regional group equal weight.
       const vector = sample.v.map((_, i) => rows.reduce((sum, row) => sum + row.v[i], 0) / rows.length);
-      const distance = Math.hypot(...vector.map((value, i) => value - sample.v[i])) * 100;
+      const distance = Math.hypot(...vector.map((value, i) => value - sample.v[i]));
       if (Number.isFinite(distance)) scores.push([code, { distance, references: names }]);
     }
     return new Map(scores.sort((a, b) => a[1].distance - b[1].distance));
@@ -97,7 +97,7 @@
       });
       if (!groups.length || groups.some(group => !group)) continue;
       const vector = sample.v.map((_, dimension) => groups.reduce((sum, group) => sum + group.vector[dimension] * group.weight, 0));
-      const distance = Math.hypot(...vector.map((value, dimension) => value - sample.v[dimension])) * 100;
+      const distance = Math.hypot(...vector.map((value, dimension) => value - sample.v[dimension]));
       if (Number.isFinite(distance)) scores.push([code, { distance, groups }]);
     }
     return new Map(scores.sort((a, b) => a[1].distance - b[1].distance));
@@ -162,7 +162,7 @@
   function showRegion(detail, name, score, labels, missing = labels.heatmapNoData) {
     detail.replaceChildren(
       make('strong', '', name),
-      make('span', '', score ? score.distance.toFixed(2) + ' · ' + labels.heatmapUnits : missing)
+      make('span', '', score ? score.distance.toFixed(4) + ' · ' + labels.heatmapUnits : missing)
     );
     if (score?.references) {
       const references = make('details', 'heatmap-reference-list');
@@ -627,8 +627,9 @@
     const caption = make('span');
     const slider = make('input');
     slider.type = 'range';
-    slider.min = '5';
-    slider.max = '100';
+    slider.min = '0.05';
+    slider.max = '1';
+    slider.step = '0.01';
     slider.value = String(options.limit);
     function updateLegend() {
       upper.textContent = options.limit + '+ · ' + labels.heatmapFarLabel;

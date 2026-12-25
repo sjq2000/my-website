@@ -46,7 +46,7 @@ const I18N = {
     noModelFit: "当前坐标无法用此模型进行拟合。",
 
     heatmapTitle: "遗传热力图", heatmapLocked: "解锁完整报告后查看", heatmapSub: "按国家比较 G25 距离，查看有参考数据的省级地区",
-    heatmapUnits: "G25 距离 × 100",
+    heatmapUnits: "G25 距离",
     heatmapMapLabel: "世界地图，颜色表示各国固定参考与当前样本的 G25 距离",
     heatmapNoData: "暂无可定位参考", heatmapNoRegions: "当前参考库没有可用于地图的距离。",
     heatmapRegion: "选择国家或地区", heatmapChoose: "请选择", heatmapNearest: "最接近参考",
@@ -135,7 +135,7 @@ const I18N = {
     noModelFit: "This model could not fit the current coordinates.",
 
     heatmapTitle: "Genetic heatmap", heatmapLocked: "Available with the full report", heatmapSub: "Compare G25 distances by country and explore provinces with reference data",
-    heatmapUnits: "G25 distance × 100",
+    heatmapUnits: "G25 distance",
     heatmapMapLabel: "World map coloured by G25 distance to each country’s fixed reference",
     heatmapNoData: "No located reference", heatmapNoRegions: "No reference distances are available for the map.",
     heatmapRegion: "Country or territory", heatmapChoose: "Choose a country or territory", heatmapNearest: "Closest reference",

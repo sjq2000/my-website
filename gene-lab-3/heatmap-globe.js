@@ -40,7 +40,7 @@
     vec3 heatColour(float value) {
       vec3 farColour = vec3(0.20, 0.35, 0.62);
       vec3 middleColour = vec3(0.19, 0.68, 0.63);
-      vec3 nearColour = vec3(1.0, 0.63, 0.33);
+      vec3 nearColour = vec3(0.745, 0.137, 0.118);
       if (value < 0.5) return mix(nearColour, middleColour, value * 2.0);
       return mix(middleColour, farColour, value * 2.0 - 1.0);
     }
