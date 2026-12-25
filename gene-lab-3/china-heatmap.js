@@ -5,6 +5,22 @@
   var BR = [0.002, 0.005, 0.012, 0.025, 0.045, 0.070];
   var LABELS = ["< 0.002", "0.002 – 0.005", "0.005 – 0.012", "0.012 – 0.025", "0.025 – 0.045", "0.045 – 0.070", "≥ 0.070"];
 
+  var LIMIT_KEY = "gl2-china-heat-limit";
+  var DEFAULT_LIMIT = 70;
+  function getLimitValue() {
+    try { var v = parseInt(localStorage.getItem(LIMIT_KEY), 10); if (v >= 20 && v <= 150) return v; } catch (e) {}
+    return DEFAULT_LIMIT;
+  }
+  function hexRgb(hex) { return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)]; }
+  function heatColor(d, limit) {
+    if (d === null) return "#5b6570";
+    var t = Math.max(0, Math.min(1, d / limit));
+    var pos = t * (COLORS.length - 1), i = Math.floor(pos);
+    if (i >= COLORS.length - 1) return COLORS[COLORS.length - 1];
+    var f = pos - i, a = hexRgb(COLORS[i]), b = hexRgb(COLORS[i+1]);
+    return "rgb(" + Math.round(a[0] + (b[0]-a[0])*f) + "," + Math.round(a[1] + (b[1]-a[1])*f) + "," + Math.round(a[2] + (b[2]-a[2])*f) + ")";
+  }
+
   var RAD = Math.PI / 180, P1 = 25 * RAD, P2 = 47 * RAD, P0 = 35 * RAD, L0 = 105 * RAD;
   var nA = (Math.sin(P1) + Math.sin(P2)) / 2;
   var CA = Math.cos(P1) * Math.cos(P1) + 2 * nA * Math.sin(P1);
@@ -97,6 +113,8 @@
     var vec = sample.v;
     var DD = {};
     names.forEach(function (n) { DD[n] = dist(CITIES[n].g25, vec); });
+    var limit = getLimitValue() / 1000;
+    var cells = [];
 
     var ps = {}, pc = {};
     names.forEach(function (n) { var p = CITIES[n].prov; ps[p] = (ps[p] || 0) + DD[n]; pc[p] = (pc[p] || 0) + 1; });
@@ -120,7 +138,8 @@
       else if (f.pname && provAllD[f.pname] !== undefined) d = provAllD[f.pname];
       var path = document.createElementNS(NS, "path");
       path.setAttribute("d", f.d);
-      path.setAttribute("fill", d === null ? "#5b6570" : COLORS[binOf(d)]);
+      path.setAttribute("fill", d === null ? "#5b6570" : heatColor(d, limit));
+      cells.push({ path: path, d: d });
       path.setAttribute("class", "cnheat-path");
       var title = document.createElementNS(NS, "title");
       title.textContent = f.name + (d === null ? "" : " · " + d.toFixed(4));
@@ -234,7 +253,7 @@
           var pad = 40, head = 88, foot = 42;
           var c = document.createElement("canvas");
           c.width = W;
-          c.height = head + H + 66 + foot + 12;
+          c.height = head + H + 150;
           var ctx = c.getContext("2d");
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, c.width, c.height);
@@ -245,18 +264,20 @@
           ctx.font = "400 20px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
           ctx.fillText(sample.name, pad, 76);
           ctx.drawImage(img, 0, head, W, H);
-          var lx = pad, ly = head + H + 26;
+          var ly = head + H + 26;
+          var grad = ctx.createLinearGradient(pad, 0, W - pad, 0);
+          for (var k = 0; k < COLORS.length; k++) grad.addColorStop(k / (COLORS.length - 1), COLORS[k]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(pad, ly, W - 2 * pad, 14);
           ctx.font = "400 18px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
-          for (var k = 0; k < COLORS.length; k++) {
-            ctx.fillStyle = COLORS[k];
-            ctx.fillRect(lx, ly, 22, 14);
-            ctx.fillStyle = muted;
-            ctx.fillText(LABELS[k], lx + 28, ly + 13);
-            lx += 28 + ctx.measureText(LABELS[k]).width + 20;
-          }
           ctx.fillStyle = muted;
+          ctx.fillText("0 · 较接近", pad, ly + 40);
+          ctx.textAlign = "right";
+          ctx.fillText(Math.round(limit * 1000) + "+ · 较远", W - pad, ly + 40);
+          ctx.textAlign = "left";
+          ctx.fillText("距离色阶上限 · " + Math.round(limit * 1000), pad, ly + 68);
           ctx.font = "400 15px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
-          ctx.fillText("数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 25 维欧氏距离 · 台湾按漳州", pad, ly + 44);
+          ctx.fillText("数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 25 维欧氏距离 · 台湾按漳州", pad, ly + 98);
           c.toBlob(function (blob) {
             URL.revokeObjectURL(svgUrl);
             if (!blob) return;
@@ -328,12 +349,46 @@
 
     var lg = document.createElement("div");
     lg.className = "cnheat-legend";
-    LABELS.forEach(function (lab, i) {
-      var it = document.createElement("span");
-      it.className = "cnheat-lg";
-      it.innerHTML = '<i class="cnheat-sw" style="background:' + COLORS[i] + '"></i>' + lab;
-      lg.appendChild(it);
-    });
+    var gradBar = document.createElement("div");
+    gradBar.className = "cnheat-gradient";
+    gradBar.style.background = "linear-gradient(90deg," + COLORS.join(",") + ")";
+    lg.appendChild(gradBar);
+    var scaleRow = document.createElement("div");
+    scaleRow.className = "cnheat-scale";
+    var nearLab = document.createElement("span");
+    nearLab.textContent = "0 · " + (lang === "en" ? "Closer" : "较接近");
+    var farLab = document.createElement("span");
+    scaleRow.appendChild(nearLab);
+    scaleRow.appendChild(farLab);
+    lg.appendChild(scaleRow);
+    var rangeRow = document.createElement("label");
+    rangeRow.className = "cnheat-range";
+    var rangeCap = document.createElement("span");
+    var slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "20";
+    slider.max = "150";
+    slider.step = "1";
+    slider.value = String(getLimitValue());
+    slider.setAttribute("aria-label", lang === "en" ? "Colour scale limit" : "距离色阶上限");
+    function applyLimitLabels() {
+      var lv = Number(slider.value);
+      farLab.textContent = lv + "+ · " + (lang === "en" ? "Farther" : "较远");
+      rangeCap.textContent = (lang === "en" ? "Colour scale limit · " : "距离色阶上限 · ") + lv;
+    }
+    slider.oninput = function () {
+      limit = Number(slider.value) / 1000;
+      try { localStorage.setItem(LIMIT_KEY, slider.value); } catch (e) {}
+      for (var q = 0; q < cells.length; q++) {
+        var cc = cells[q];
+        if (cc.d !== null) cc.path.setAttribute("fill", heatColor(cc.d, limit));
+      }
+      applyLimitLabels();
+    };
+    applyLimitLabels();
+    rangeRow.appendChild(rangeCap);
+    rangeRow.appendChild(slider);
+    lg.appendChild(rangeRow);
     wrap.appendChild(lg);
 
     if (locked) { host.appendChild(wrap); return; }
