@@ -22,11 +22,11 @@ const I18N = {
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
     reportUnavailable: "基因报告支付通道准备中。",
     reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
-    reportBuy: "解锁完整报告 · ¥14", reportPaid: "已解锁", reportRetry: "重新验证付款",
+    reportBuy: "解锁完整报告 · ¥24", reportPaid: "已解锁", reportRetry: "重新验证付款",
     reportSupport: "如有特殊情况，没解锁报告，抖音联系@珏清TV",
     reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
     reportStart: "获取本人报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
-    reportComplete: "完整祖源报告", reportPrice: "¥14", reportOneTime: "一次性付款",
+    reportComplete: "完整祖源报告", reportPrice: "¥24", reportOneTime: "一次性付款",
     reportPurchase: "购买完整报告", reportContents: "报告内容", reportFullMatches: "完整人群匹配",
     reportPayStatus: {
       opening: "正在打开 Stripe…", checking: "正在验证付款…", paid: "已解锁当前样本的完整报告。",
