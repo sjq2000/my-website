@@ -603,13 +603,13 @@ function renderSidebar() {
     ["dashboard", "▦", t.dashboard],
     ["matches", "◎", t.distanceMatches],
     ["breakdown", "◔", t.breakdown],
-    ["cnheat", "▤", state.lang === "zh" ? "基因热力图·中国" : "Gene heatmap · China"]
+    ["cnheat", "▤", state.lang === "zh" ? "基因热力图" : "Gene heatmap"]
   ] : [
     ["dashboard", "▦", t.dashboard],
     ["matches", "◎", t.matches],
     ["breakdown", "◔", t.breakdown],
     ["heatmap", "◍", t.heatmap],
-    ["cnheat", "▤", state.lang === "zh" ? "基因热力图·中国" : "Gene heatmap · China"]
+    ["cnheat", "▤", state.lang === "zh" ? "基因热力图" : "Gene heatmap"]
   ];
   nav.appendChild(el("div", "nav-cap", t.sample));
   for (const [id, ico, label] of items) {
@@ -1013,7 +1013,7 @@ function viewDashboard(startPage = false) {
     offer.append(price);
   }
   const contents = el("ul", "report-offer-contents");
-  contents.append(...(SIMPLE_LAB ? [t.reportFullMatches, t.breakdownTitle, state.lang === "zh" ? "基因热力图·中国" : "Gene heatmap · China"] : [t.reportFullMatches, t.breakdownTitle, t.heatmapTitle]).map(label => el("li", "", label)));
+  contents.append(...(SIMPLE_LAB ? [t.reportFullMatches, t.breakdownTitle, state.lang === "zh" ? "基因热力图" : "Gene heatmap"] : [t.reportFullMatches, t.breakdownTitle, t.heatmapTitle]).map(label => el("li", "", label)));
   offer.append(contents);
   if (reportReady && unlocked) {
     offer.append(el("p", "report-offer-unlocked", t.reportPaid));
@@ -1113,7 +1113,7 @@ function chinaHeatCard(withLink) {
   }
   if (withLink && hasFullReport()) {
     const bar = el("div", "row-actions");
-    const go = el("button", "btn ghost", scope === "world" ? (zh ? "打开完整的世界热力图 →" : "Open the full world heatmap →") : (zh ? "打开完整的基因热力图·中国 →" : "Open the full heatmap page →"));
+    const go = el("button", "btn ghost", (zh ? "打开完整的基因热力图 →" : "Open the full heatmap page →"));
     go.type = "button";
     go.onclick = () => showReport("cnheat");
     bar.appendChild(go);
@@ -1127,9 +1127,9 @@ function viewChinaHeat() {
   const wrap = el("div");
   const head = el("div", "page-head");
   const scope = state.heatmapScope;
-  head.innerHTML = "<h1>" + (zh ? (scope === "world" ? "基因热力图·世界" : "基因热力图·中国") : (scope === "world" ? "Gene heatmap · World" : "Gene heatmap · China")) + "</h1><p>" +
-    (zh ? "用你的 G25 样本看三档热力图：汉族（23魔方 335 条）、全人群（按各市汉族比例混合 23魔方 / 微基因 340 市）、世界（本地 G25 库 · 按国家比较）。红 = 近，蓝 = 远。"
-        : "Compare your G25 sample with three heatmaps: Han (23魔方, 335 references), All populations (mixed by each city's Han share: 23魔方 / WeGene 340 cities), and World (local G25 library, by country). Red = close, blue = far.") + "</p>";
+  head.innerHTML = "<h1>" + (zh ? "基因热力图" : "Gene heatmap") + "</h1><p>" +
+    (zh ? "用你的 G25 样本看三档热力图：各地汉族、全人群（包括少数民族）、全世界（本地 G25 库 ）。红 = 基因距离近，蓝 = 基因距离远。"
+        : "Use your G25 sample to view three heatmaps: Han by region, all populations (including ethnic minorities), and the world (local G25 library). Red = closer genetic distance, blue = farther genetic distance.") + "</p>";
   wrap.appendChild(head);
   if (SIMPLE_LAB) wrap.appendChild(reportCtaRow());
 
