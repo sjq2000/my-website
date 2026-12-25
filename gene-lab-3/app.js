@@ -1397,7 +1397,7 @@ function viewUpload() {
     const label = el("span", "sl", ancestor);
     const val = el("span", "sv", slot ? slot.name : t.empty2);
     if (!slot) val.classList.add("empty2");
-    const pickText = SIMPLE_LAB ? "选城市" : t.pickPop;
+    const pickText = SIMPLE_LAB ? "选城市 / 少数民族" : t.pickPop;
     const bPick = el("button", "btn ghost small", pickText);
     bPick.setAttribute("aria-label", ancestor + " · " + pickText);
     bPick.onclick = () => pickForSlot(i);
@@ -1540,7 +1540,7 @@ function openPicker() {
     tabs.appendChild(b);
     return b;
   };
-  mk("lib", SIMPLE_LAB ? "中国地级市" : t.tabLibrary).classList.add("active");
+  mk("lib", SIMPLE_LAB ? "地级市 / 少数民族" : t.tabLibrary).classList.add("active");
   mk("comp", t.tabComposition);
   mk("paste", t.tabPaste);
 
@@ -1575,7 +1575,7 @@ function pickForSlot(index) {
   const t = T();
   let activeSlot = index;
   const title = $("#modalTitle");
-  const pickLabel = SIMPLE_LAB ? "选城市" : t.pickPop;
+  const pickLabel = SIMPLE_LAB ? "选城市 / 少数民族" : t.pickPop;
   const slotTitle = () => slotLabel(activeSlot, state.estSize) + " · " + pickLabel;
   const onPick = sample => {
     state.estSlots[activeSlot] = { name: sample.name, v: sample.v.slice() };
@@ -1607,32 +1607,59 @@ function cityPicker(onPick) {
   select.id = "cityPickProvince";
   select.append(new Option("全部省份", ""));
   const cityItems = state.lib.filter(item => item.prov);
+  const minorityItems = state.lib.filter(item => item.src === "minority");
   const provinces = [...new Set(cityItems.map(item => item.prov))].sort((a, b) => a.localeCompare(b, "zh-CN"));
   for (const p of provinces) select.append(new Option(p, p));
   field.append(caption, select);
   filters.append(field);
   const search = el("input");
   search.type = "search";
-  search.placeholder = "搜索城市或省份";
-  search.setAttribute("aria-label", "搜索城市或省份");
+  search.placeholder = "搜索城市、省份或少数民族";
+  search.setAttribute("aria-label", "搜索城市、省份或少数民族");
   const status = el("p", "note-line", "");
   status.setAttribute("role", "status");
   const list = el("div", "population-results");
-  box.append(filters, search, status, list);
+  let mode = "city";
+  const modeBar = el("div", "era-switch");
+  const cityTab = el("button", "era-btn active", "地级市");
+  const minorityTab = el("button", "era-btn", "少数民族");
+  cityTab.type = "button";
+  minorityTab.type = "button";
+  cityTab.onclick = () => {
+    if (mode === "city") return;
+    mode = "city";
+    cityTab.classList.add("active");
+    minorityTab.classList.remove("active");
+    filters.hidden = false;
+    show();
+  };
+  minorityTab.onclick = () => {
+    if (mode === "minority") return;
+    mode = "minority";
+    minorityTab.classList.add("active");
+    cityTab.classList.remove("active");
+    filters.hidden = true;
+    show();
+  };
+  modeBar.append(cityTab, minorityTab);
+  box.append(modeBar, filters, search, status, list);
 
   function show() {
     const term = search.value.trim().toLowerCase();
     const prov = select.value;
-    const rows = cityItems.filter(item => (!prov || item.prov === prov) && (!term || (item.name + item.prov).toLowerCase().includes(term)));
+    const isMinority = mode === "minority";
+    const source = isMinority ? minorityItems : cityItems;
+    const rows = source.filter(item => (isMinority || !prov || item.prov === prov) &&
+      (!term || (item.name + " " + (isMinority ? "少数民族" : item.prov)).toLowerCase().includes(term)));
     list.replaceChildren();
     for (const item of rows) {
       const button = el("button", "pick-item");
       button.type = "button";
-      button.append(el("span", "nm", item.name), el("span", "src", item.prov));
+      button.append(el("span", "nm", item.name), el("span", "src", isMinority ? "少数民族" : item.prov));
       button.onclick = event => { if (event.detail <= 1) onPick(item); };
       list.append(button);
     }
-    status.textContent = rows.length ? "共 " + rows.length + " 个地级市" : "没有匹配的城市";
+    status.textContent = rows.length ? "共 " + rows.length + (isMinority ? " 个少数民族" : " 个地级市") : (isMinority ? "没有匹配的少数民族" : "没有匹配的城市");
   }
   select.onchange = show;
   search.oninput = show;
