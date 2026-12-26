@@ -252,7 +252,8 @@ const state = {
   heatmapScope: (() => { const savedScope = LS.get("gl2-heatmap-scope", "han"); return savedScope === "all" || savedScope === "world" ? savedScope : "han"; })(),
   showAllComponents: LS.get("gl2-all-components", false),
   breakdown: null,
-  matchEra: LS.get("gl2-match-era", "modern")
+  matchEra: LS.get("gl2-match-era", "modern"),
+  uploadMode: (() => { const saved = LS.get("gl2-upload-mode", "g25"); return ["g25", "composition", "estimate"].includes(saved) ? saved : "g25"; })()
 };
 
 const $ = (s) => document.querySelector(s);
@@ -1302,6 +1303,28 @@ function viewUpload() {
   head.append(heading);
   wrap.appendChild(head);
 
+  const uploadZh = state.lang === "zh";
+  const uploadMode = ["g25", "composition", "estimate"].includes(state.uploadMode) ? state.uploadMode : "g25";
+  const modeSwitch = el("div", "era-switch upload-mode-switch");
+  modeSwitch.setAttribute("role", "group");
+  modeSwitch.setAttribute("aria-label", uploadZh ? "你的数据情况" : "Your data type");
+  modeSwitch.style.flexWrap = "wrap";
+  [["g25", uploadZh ? "有G25坐标" : "I have G25 coordinates"],
+   ["composition", uploadZh ? "有23魔方/微基因数据" : "I have 23Mofang / WeGene data"],
+   ["estimate", uploadZh ? "两者都没有" : "I have neither"]].forEach(([value, label]) => {
+    const b = el("button", "era-btn" + (value === uploadMode ? " active" : ""), label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(value === uploadMode));
+    b.onclick = () => {
+      if (state.uploadMode === value) return;
+      state.uploadMode = value;
+      LS.set("gl2-upload-mode", value);
+      render();
+    };
+    modeSwitch.appendChild(b);
+  });
+  wrap.appendChild(modeSwitch);
+
   /* --- 方案 A：自己的坐标 --- */
   const own = el("section", "upload-source");
   const ownTitle = el("h2", "upload-source-title", t.srcOwn);
@@ -1353,24 +1376,18 @@ function viewUpload() {
   bar.append(bLoad, fileBtn, bSave, browse, fileInput);
   c1.appendChild(bar);
   own.append(ownTitle, c1);
-  wrap.append(own);
-
-  const alternatives = el("section", "upload-source");
-  const alternativeTitle = el("h2", "upload-source-title", t.noCoordinates);
-  alternativeTitle.id = "noReportCoordinates";
-  alternatives.setAttribute("aria-labelledby", alternativeTitle.id);
-  alternatives.append(alternativeTitle);
+  if (uploadMode === "g25") wrap.append(own);
 
   const conversion = el("div", "card upload-conversion");
   const conversionHead = el("div", "card-head");
-  conversionHead.append(el("h3", "", "① " + t.srcConversion));
+  conversionHead.append(el("h3", "", t.srcConversion));
   conversion.append(conversionHead, el("p", "note-line", t.srcConversionHint),
     compositionForm("uploadComposition", t.generateReport, state.compositionDraft, t.save, true));
-  alternatives.append(conversion);
+  if (uploadMode === "composition") { const sec = el("section", "upload-source"); sec.append(conversion); wrap.append(sec); }
 
   const c2 = el("div", "card");
   const h2 = el("div", "card-head");
-  h2.append(el("h3", "", "② " + t.srcEst), el("span", "sub", t.srcEstHint));
+  h2.append(el("h3", "", t.srcEst), el("span", "sub", t.srcEstHint));
   c2.appendChild(h2);
 
   const accRow = el("div", "field");
@@ -1446,8 +1463,7 @@ function viewUpload() {
   };
   bar2.append(bEst, bSaveEstimate, bClear);
   c2.appendChild(bar2);
-  alternatives.append(c2);
-  wrap.append(alternatives);
+  if (uploadMode === "estimate") { const sec = el("section", "upload-source"); sec.append(c2); wrap.append(sec); }
 
   return wrap;
 }
