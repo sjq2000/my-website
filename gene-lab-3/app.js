@@ -262,7 +262,7 @@ if (returningFromCheckout) {
   cleanUrl.searchParams.delete("session_id");
   history.replaceState(null, "", cleanUrl.toString());
 }
-const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked;
+const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked || state.sample?.src === "demo";
 const canBuyCurrentReport = () => Boolean(state.sample && state.sample.src !== "demo");
 const needsPaymentRetry = status => status === "pending" || status === "unavailable";
 const purchaseBusy = ({ ready, status }) => !ready || status === "checking" || status === "opening";
