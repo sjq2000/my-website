@@ -5,6 +5,17 @@
   var BR = [0.002, 0.005, 0.012, 0.025, 0.045, 0.070];
   var LABELS = ["< 0.002", "0.002 – 0.005", "0.005 – 0.012", "0.012 – 0.025", "0.025 – 0.045", "0.045 – 0.070", "≥ 0.070"];
 
+  var qrPromise = null;
+  function loadQrImage() {
+    if (!qrPromise) qrPromise = new Promise(function (resolve) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { resolve(null); };
+      im.src = "qr.png";
+    });
+    return qrPromise;
+  }
+
   var LIMIT_KEY = "gl2-china-heat-limit";
   var DEFAULT_LIMIT = 70;
   function getLimitValue() {
@@ -247,13 +258,20 @@
       var xml = new XMLSerializer().serializeToString(clone);
       var svgUrl = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
       var img = new Image();
-      img.onload = function () {
+      var imgReady = new Promise(function (resolve) {
+        img.onload = function () { resolve(true); };
+        img.onerror = function () { resolve(false); };
+        img.src = svgUrl;
+      });
+      Promise.all([imgReady, loadQrImage()]).then(function (results) {
+        if (!results[0]) { URL.revokeObjectURL(svgUrl); return; }
+        var qrImage = results[1];
         try {
           var W = 1600, H = Math.round(data.H * W / data.W);
-          var pad = 40, head = 88, foot = 42;
+          var pad = 40, head = 88;
           var c = document.createElement("canvas");
           c.width = W;
-          c.height = head + H + 150;
+          c.height = head + H + 268;
           var ctx = c.getContext("2d");
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, c.width, c.height);
@@ -278,6 +296,17 @@
           ctx.fillText("距离色阶上限 · " + Math.round(limit * 1000), pad, ly + 68);
           ctx.font = "400 15px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
           ctx.fillText("数据：《全国334市_G25_ridge反推版.xlsx》G25 坐标（ridge 版）· 332 个地级市（含台湾）", pad, ly + 98);
+          if (qrImage) {
+            var qrSize = 108;
+            ctx.drawImage(qrImage, W - pad - qrSize, ly + 116, qrSize, qrSize);
+            ctx.font = "600 24px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
+            ctx.fillStyle = fg;
+            ctx.fillText("扫码打开 · 基因实验室", pad, ly + 160);
+            ctx.font = "400 19px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
+            ctx.fillStyle = muted;
+            ctx.fillText("sjqlab.top/gene-lab-3/", pad, ly + 194);
+            ctx.fillText("看你的基因热力图", pad, ly + 224);
+          }
           c.toBlob(function (blob) {
             URL.revokeObjectURL(svgUrl);
             if (!blob) return;
@@ -295,9 +324,7 @@
         } catch (e) {
           URL.revokeObjectURL(svgUrl);
         }
-      };
-      img.onerror = function () { URL.revokeObjectURL(svgUrl); };
-      img.src = svgUrl;
+      });
     }
 
     var zoomTools = document.createElement("div");

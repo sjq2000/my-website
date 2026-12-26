@@ -12,6 +12,17 @@
   const defaultLimit = 0.5;
   const palette = [[190, 35, 30], [48, 173, 161], [51, 89, 158]];
   const globeColours = palette.map(rgb => 'rgb(' + rgb.join(',') + ')');
+
+  let qrPromise = null;
+  function loadQrImage() {
+    if (!qrPromise) qrPromise = new Promise(resolve => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = 'qr.png';
+    });
+    return qrPromise;
+  }
   const provinceFiles = new Map();
   const countrySource = 'https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-details/';
   const detailedCountrySource = 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-details/';
@@ -246,18 +257,18 @@
     return note;
   }
 
-  function exportMap(map, limit, labels) {
+  async function exportMap(map, limit, labels) {
     const output = document.createElement('canvas');
     const scale = Math.max(1, map.width / 900);
     const width = map.width / scale;
     output.width = map.width;
-    output.height = map.height + Math.round(62 * scale);
+    output.height = map.height + Math.round(146 * scale);
     const context = output.getContext('2d');
     context.drawImage(map, 0, 0);
     context.translate(0, map.height);
     context.scale(scale, scale);
     context.fillStyle = '#101e2c';
-    context.fillRect(0, 0, width, 62);
+    context.fillRect(0, 0, width, 146);
     const gradient = context.createLinearGradient(14, 0, width - 14, 0);
     globeColours.forEach((colour, index) => gradient.addColorStop(index / 2, colour));
     context.fillStyle = gradient;
@@ -269,6 +280,19 @@
     context.fillText(limit + '+ · ' + labels.heatmapFarLabel, width - 14, 34);
     context.textAlign = 'left';
     context.fillText(labels.heatmapUnits + ' · SJQ Lab · Natural Earth', 14, 51, width - 28);
+    context.fillStyle = 'rgba(255,255,255,.14)';
+    context.fillRect(14, 62, width - 28, 1);
+    const qrImage = await loadQrImage();
+    const zh = String(labels.heatmapUnits || '').includes('距离');
+    const qrSize = 68;
+    if (qrImage) context.drawImage(qrImage, width - 14 - qrSize, 70, qrSize, qrSize);
+    context.fillStyle = '#e8f1f7';
+    context.font = '600 16px system-ui, sans-serif';
+    context.fillText(zh ? '扫码打开 · 基因实验室' : 'Scan to open · Gene Lab', 14, 94);
+    context.font = '13px system-ui, sans-serif';
+    context.fillStyle = '#b9c7d4';
+    context.fillText('sjqlab.top/gene-lab-3/', 14, 116);
+    context.fillText(zh ? '看你的基因热力图' : 'View your genetic heatmap', 14, 138);
     output.toBlob(blob => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
