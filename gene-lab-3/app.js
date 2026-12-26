@@ -1394,8 +1394,8 @@ function viewUpload() {
     : "Calculate G25 coordinates from the hometowns of multiple ancestors (4 or 8 recommended)."));
 
   const accRow = el("div", "field");
-  accRow.innerHTML = "<label>" + t.accuracy + "</label>";
   const accSel = document.createElement("select");
+  accSel.setAttribute("aria-label", t.accuracy);
   [[1, t.selfEstimate], [2, t.parents2], [4, t.gp4], [8, t.gg8]].forEach(([n, label]) => {
     const o = document.createElement("option");
     o.value = String(n); o.textContent = label;
