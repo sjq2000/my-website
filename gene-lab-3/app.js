@@ -1390,8 +1390,8 @@ function viewUpload() {
   h2.append(el("h3", "", t.srcEst), el("span", "sub", t.srcEstHint));
   c2.appendChild(h2);
   c2.appendChild(el("p", "note-line upload-estimate-note", state.lang === "zh"
-    ? "简单原理：把每栏所选人群的 G25 坐标加起来求平均，得到估算坐标；不是遗传模拟。"
-    : "Simple principle: add the G25 coordinates of the populations chosen in each slot and divide by the number of slots. This is an estimate, not a genetic simulation."));
+    ? "通过多位祖先（推荐4位或8位）的籍贯信息，计算G25坐标"
+    : "Calculate G25 coordinates from the hometowns of multiple ancestors (4 or 8 recommended)."));
 
   const accRow = el("div", "field");
   accRow.innerHTML = "<label>" + t.accuracy + "</label>";
