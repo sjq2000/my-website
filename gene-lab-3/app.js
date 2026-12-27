@@ -268,7 +268,7 @@ if (returningFromCheckout) {
   cleanUrl.searchParams.delete("session_id");
   history.replaceState(null, "", cleanUrl.toString());
 }
-const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked || state.sample?.src === "demo";
+const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked || state.sample?.src === "demo" || Boolean(window.SJQMembership?.isUnlocked());
 const canBuyCurrentReport = () => Boolean(state.sample && state.sample.src !== "demo");
 const needsPaymentRetry = status => status === "pending" || status === "unavailable";
 const purchaseBusy = ({ ready, status }) => !ready || status === "checking" || status === "opening";
@@ -574,6 +574,7 @@ function openDeveloperUnlock() {
 /* ---------------- top bar / sidebar ---------------- */
 function renderHeader() {
   const t = T();
+  window.SJQMembership?.refreshHeader(state.lang, render);
   $("#geneLabMenu").textContent = t.lab;
   const english = state.lang === "en";
   $("#siteBrandText").textContent = english ? "Body Data Lab" : "身体数据实验室";
@@ -582,7 +583,7 @@ function renderHeader() {
   $("#siteMenuToggle").setAttribute("aria-label", english ? "Toggle navigation" : "切换导航");
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
   const checkout = reportCheckout.status;
-  $("#planBadge").textContent = state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
+  $("#planBadge").textContent = window.SJQMembership?.isUnlocked() ? (state.lang === "zh" ? "半年会员" : "6-month pass") : state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
   const orderStatus = checkout.status;
   const payButton = $("#payReport");
   const payStatus = $("#reportPaymentStatus");
@@ -742,8 +743,15 @@ function reportCtaRow() {
   return row;
 }
 
-function purchaseReport() {
-  if (canBuyCurrentReport()) reportCheckout.start(state.sample, state.lang);
+async function purchaseReport() {
+  if (!canBuyCurrentReport()) return;
+  if (!window.SJQMembership) { reportCheckout.start(state.sample, state.lang); return; }
+  try {
+    if (await window.SJQMembership.ensure() || reportCheckout.status.unlocked) { render(); return; }
+    window.SJQMembership.open(state.lang, () => reportCheckout.start(state.sample, state.lang), render);
+  } catch {
+    toast(state.lang === "zh" ? "会员状态暂时无法验证，请稍后重试。" : "Unable to verify membership. Please try again.");
+  }
 }
 
 function loadSampleAndCheckout(sample) {
@@ -1926,6 +1934,7 @@ const componentModelsReady = loadModels();
   if (returningFromCheckout && !location.hash) history.replaceState(null, "", reportViewHash(state.view));
   bind();
   render();
+  window.SJQMembership?.start(render);
   reportCheckout.sync(state.sample);
   try {
     await Promise.all([libraryReady.then(loadAncestryModels), componentModelsReady]);

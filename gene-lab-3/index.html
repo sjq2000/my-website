@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="gene-payment-api" content="https://gene-lab-checkout.sjqlab.workers.dev">
+<meta name="gene-membership-api" content="https://gene-lab-checkout.sjqlab.workers.dev">
 <title>基因实验室 3 · 基因热力图</title>
 <link rel="stylesheet" href="nav.css?v=20">
 <link rel="stylesheet" href="styles.css?v=53">
+<link rel="stylesheet" href="membership.css?v=1">
 <link rel="stylesheet" href="china-heatmap.css?v=8">
 <link rel="stylesheet" href="../assets/theme-light.css?v=17">
 <script src="../assets/theme.js?v=18"></script>
@@ -51,6 +53,7 @@
       </div>
       <div class="lab-toolbar-actions">
         <span class="plan-badge" id="planBadge">免费预览</span>
+        <button class="btn ghost" id="membershipAccount" type="button" hidden></button>
         <button class="btn primary" id="payReport" type="button" hidden disabled></button>
         <button class="btn ghost" id="newReportCheckout" type="button" hidden disabled></button>
         <button class="btn ghost" id="developerBtn" type="button">开发者</button>
@@ -84,8 +87,9 @@
 <script src="heatmap-globe.js?v=8"></script>
 <script src="heatmap.js?v=18"></script>
 <script src="report-checkout.js?v=10"></script>
+<script src="membership.js?v=1"></script>
 <script src="population-picker.js?v=7"></script>
 <script src="china-heatmap.js?v=16"></script>
-<script src="app.js?v=115"></script>
+<script src="app.js?v=116"></script>
 </body>
 </html>
