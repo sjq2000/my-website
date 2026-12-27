@@ -6,6 +6,7 @@
   analyticsUrl.searchParams.set('v', 'mobile-checkout-fix-1');
   const translations = {
     "身体素质实验室": "Physical Fitness Lab",
+    "基因实验室2": "Genetic Lab 2",
     "集中使用身高预测、体测、体脂、睾酮、增肌潜力和生理年龄计算与评估工具。": "Access height prediction, fitness, body fat, testosterone, muscle potential and biological age tools.",
     "实验室概览": "Lab Overview",
     "身体指标": "Body Metrics",

@@ -62,7 +62,7 @@ for slug, *_ in TOOLS:
     html = re.sub(r'\s*<link rel="stylesheet" href="../assets/body-lab.css[^"]*">', "", html)
     html = re.sub(r'\s*<link rel="stylesheet" href="../gene-lab-3/nav.css[^"]*">', "", html)
     html = re.sub(r'\s*<script src="../assets/body-lab-nav.js[^"]*" defer></script>', "", html)
-    html = re.sub(r'../assets/i18n.js(?:\?[^"]*)?', '../assets/i18n.js?v=body-lab-1', html)
+    html = re.sub(r'../assets/i18n.js(?:\?[^"]*)?', '../assets/i18n.js?v=nav-2', html)
     html = html.replace("</head>", '  <link rel="stylesheet" href="../gene-lab-3/nav.css?v=20">\n  <link rel="stylesheet" href="../assets/body-lab.css?v=2">\n  <script src="../assets/body-lab-nav.js?v=1" defer></script>\n</head>', 1)
     file.write_text(html, encoding="utf-8")
 
@@ -94,7 +94,7 @@ hub = f'''<!doctype html>
 {cards}
   </div>
 </main>
-<script src="../assets/i18n.js?v=body-lab-1"></script>
+<script src="../assets/i18n.js?v=nav-2"></script>
 </body>
 </html>
 '''
