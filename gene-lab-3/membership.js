@@ -95,18 +95,24 @@
       if (!/^\d{6}$/.test(input.value.trim())) { message(tr('请输入六位验证码。', 'Enter six digits.')); return; }
       const result = await call('verify-code', { challenge, code: input.value.trim() }, false);
       saveToken(result.token); accept(result); redraw();
-      if (mode === 'join' && !active()) checkout(); else account();
+      if (mode === 'join' && !active()) {
+        try { await goCheckout(); }
+        catch { checkout(); message(tr('支付页面暂时无法打开，请重试。', 'Unable to open checkout. Please retry.')); }
+      } else account();
     });
     button(body, tr('重新输入邮箱', 'Use another email'), 'btn ghost', () => emailStep(mode)); errorLine(body); input.focus();
+  }
+  async function goCheckout() {
+    const result = await call('create-checkout', { lang });
+    const url = new URL(result.url);
+    if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('checkout');
+    location.assign(url.href);
   }
   function checkout() {
     const body = shell(tr('确认半年会员', 'Confirm 6-month pass'));
     node(body, 'p', passPrice() + tr(' 一次付款，6个月内不限次数生成报告。', ' once for unlimited reports for 6 months.'));
     button(body, tr('前往 Stripe 支付', 'Continue to Stripe'), 'btn primary', async () => {
-      const result = await call('create-checkout', { lang });
-      const url = new URL(result.url);
-      if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('checkout');
-      location.assign(url.href);
+      await goCheckout();
     });
     button(body, tr('返回方案', 'Back to plans'), 'btn ghost', plans); errorLine(body);
   }
