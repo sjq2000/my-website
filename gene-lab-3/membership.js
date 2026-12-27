@@ -57,7 +57,7 @@
   }
   function errorLine(body) { node(body, 'p', '', 'membership-error').setAttribute('role', 'status'); }
   const singlePrice = () => tr('¥29', 'US$9');
-  const passPrice = () => tr('¥99', 'US$29');
+  const passPrice = () => tr('¥69', 'US$29');
   let singleAction = () => {};
   function plans() {
     const body = shell(tr('选择报告方案', 'Choose a report plan'));
