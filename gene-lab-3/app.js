@@ -9,7 +9,9 @@ const LS = {
 const I18N = {
   zh: {
     dashboard: "总览", matches: "匹配", breakdown: "成分拆解", heatmap: "热力图",
-    upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本",
+    upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本", special: "特殊分析",
+    specialIntro: "Chip Data Studio · 芯片原始数据本地分析：Y 父系、mtDNA 母系、12 项基础性状。数据在你的浏览器本地解析。",
+    specialOpen: "在新窗口打开 Chip Data Studio ↗",
     sample: "样本", noSample: "未载入样本", loadDemo: "载入示例样本", demoLoaded: "已载入示例样本",
     planFree: "免费预览", planPro: "开发者模式",
     developer: "开发者", developerExit: "退出开发者模式", developerCode: "开发者口令", developerUnlock: "解锁",
@@ -98,7 +100,9 @@ const I18N = {
   },
   en: {
     dashboard: "Dashboard", matches: "Matches", breakdown: "Breakdown", heatmap: "Heatmap",
-    upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample",
+    upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample", special: "Special analysis",
+    specialIntro: "Chip Data Studio · local analysis of raw chip data: Y paternal haplogroup, mtDNA maternal haplogroup and 12 basic traits. Data is parsed locally in your browser.",
+    specialOpen: "Open Chip Data Studio in a new window ↗",
     sample: "Sample", noSample: "No sample loaded", loadDemo: "Load demo sample", demoLoaded: "Demo sample loaded",
     planFree: "FREE PREVIEW", planPro: "DEVELOPER MODE",
     developer: "Developer", developerExit: "Exit developer mode", developerCode: "Developer passcode", developerUnlock: "Unlock",
@@ -190,7 +194,7 @@ const I18N = {
 const T = () => I18N[state.lang];
 
 const workbenchSections = new Set(["fit", "fit-active", "distance-active", "convert", "pgs"]);
-const reportHashViews = new Set(["start", "matches", "breakdown", "heatmap", "cnheat", "upload", "saved"]);
+const reportHashViews = new Set(["start", "matches", "breakdown", "heatmap", "cnheat", "upload", "saved", "special"]);
 const SIMPLE_LAB = /\/gene-lab-3(\/|$)/.test(location.pathname);
 function sectionFromHash() {
   const section = location.hash.match(/^#workbench-(.+)$/)?.[1];
@@ -581,7 +585,7 @@ function renderHeader() {
   const orderStatus = checkout.status;
   const payButton = $("#payReport");
   const payStatus = $("#reportPaymentStatus");
-  const viewingReport = workbenchSection || !["start", "upload", "saved"].includes(state.view);
+  const viewingReport = workbenchSection || !["start", "upload", "saved", "special"].includes(state.view);
   const showPayment = viewingReport && canBuyCurrentReport() && !hasFullReport();
   payButton.hidden = !showPayment || (!workbenchSection && state.view === "dashboard");
   payButton.disabled = purchaseBusy(checkout);
@@ -632,6 +636,11 @@ function renderSidebar() {
     b.onclick = () => showReport(id);
     nav.appendChild(b);
   }
+  nav.appendChild(el("div", "nav-sep"));
+  const specialBtn = el("button", "nav-item" + (!workbenchSection && state.view === "special" ? " active" : ""));
+  specialBtn.innerHTML = '<span class="ico">✧</span><span>' + t.special + "</span>";
+  specialBtn.onclick = () => showReport("special");
+  nav.appendChild(specialBtn);
   if (!SIMPLE_LAB) {
     nav.appendChild(el("div", "nav-sep"));
     nav.appendChild(el("div", "nav-cap", t.tools));
@@ -1295,6 +1304,34 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
   return form;
 }
 
+function viewSpecial() {
+  const t = T();
+  const wrap = el("div", "special-view");
+  const head = el("div", "page-head");
+  head.append(el("h1", "", t.special));
+  head.append(el("p", "", t.specialIntro));
+  wrap.appendChild(head);
+
+  const bar = el("div", "row-actions special-actions");
+  const open = el("a", "btn ghost", t.specialOpen);
+  open.href = "https://mothdna.github.io/Chip_Data_Studio/";
+  open.target = "_blank";
+  open.rel = "noopener noreferrer";
+  const src = el("a", "btn ghost", "GitHub · Mothdna/Chip_Data_Studio");
+  src.href = "https://github.com/Mothdna/Chip_Data_Studio";
+  src.target = "_blank";
+  src.rel = "noopener noreferrer";
+  bar.append(open, src);
+  wrap.appendChild(bar);
+
+  const frame = el("iframe", "workbench-frame special-frame");
+  frame.src = "https://mothdna.github.io/Chip_Data_Studio/";
+  frame.title = "Chip Data Studio";
+  frame.setAttribute("allow", "clipboard-read; clipboard-write");
+  wrap.appendChild(frame);
+  return wrap;
+}
+
 function viewUpload() {
   const t = T();
   const wrap = el("div");
@@ -1775,6 +1812,7 @@ function render() {
     case "cnheat": node = viewChinaHeat(); break;
     case "upload": node = viewUpload(); break;
     case "saved": node = viewSaved(); break;
+    case "special": node = viewSpecial(); break;
     default: node = viewDashboard();
   }
   v.appendChild(node);
