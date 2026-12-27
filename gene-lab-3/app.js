@@ -242,7 +242,7 @@ const state = {
   theme: LS.get("gl2-theme", "light"),
   developerMode: developerModeFromSession(),
   view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : (SIMPLE_LAB ? "dashboard" : "start")),
-  navOpen: (() => { const saved = LS.get("gl2-nav-open", null); if (typeof saved === "boolean") return saved; return !(window.matchMedia && window.matchMedia("(max-width: 760px)").matches); })(),
+  navOpen: (() => { const saved = LS.get("gl2-nav-open", null); return typeof saved === "boolean" ? saved : true; })(),
   sample: readActiveSample(),
   coordinateDraft: "",
   compositionDraft: { model: "mofang", name: "", percentages: {} },
