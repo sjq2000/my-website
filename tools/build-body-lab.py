@@ -22,14 +22,23 @@ def icon(path):
     return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{path}"/></svg>'
 
 def header():
-    return '''<nav class="body-lab-nav" aria-label="主导航">
-  <a class="nav-brand" href="../index.html"><span class="brand-mark">SJQ</span><span>身体素质实验室</span></a>
-  <div class="body-lab-top-links">
-    <a href="../index.html">首页</a>
-    <a class="active" href="../body-lab/index.html">身体素质实验室</a>
-    <a href="../gene-lab-3/index.html">基因实验室</a>
-    <a href="../pages/column.html">专栏</a>
-  </div>
+    return '''<nav class="site-nav">
+  <a href="../index.html" class="nav-brand"><span class="brand-mark">SJQ</span><span class="brand-text">身体数据实验室</span></a>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="siteMenu" aria-label="打开导航">☰</button>
+  <ul class="nav-links" id="siteMenu">
+    <li><a href="../index.html">首页</a></li>
+    <li class="nav-dropdown">
+      <a href="../body-lab/index.html" class="active">项目</a>
+      <div class="nav-dropdown-menu">
+        <a href="../body-lab/index.html" class="active">身体素质实验室</a>
+        <a href="../gene-lab-2/index.html#start">基因分析实验室</a>
+        <a href="../gene-lab-3/index.html">基因实验室2</a>
+        <a href="../pages/private-service.html">私人分析服务</a>
+        <a href="../support.html">支持宋珏清</a>
+      </div>
+    </li>
+    <li><a href="../pages/column.html">专栏</a></li>
+  </ul>
 </nav>'''
 
 def sidebar(active):
@@ -51,8 +60,10 @@ for slug, *_ in TOOLS:
     assert count == 1, file
     html = re.sub(r'<body(?:\s+class="body-lab-page")?>', '<body class="body-lab-page">', html, count=1)
     html = re.sub(r'\s*<link rel="stylesheet" href="../assets/body-lab.css[^"]*">', "", html)
+    html = re.sub(r'\s*<link rel="stylesheet" href="../gene-lab-3/nav.css[^"]*">', "", html)
+    html = re.sub(r'\s*<script src="../assets/body-lab-nav.js[^"]*" defer></script>', "", html)
     html = re.sub(r'../assets/i18n.js(?:\?[^"]*)?', '../assets/i18n.js?v=body-lab-1', html)
-    html = html.replace("</head>", '  <link rel="stylesheet" href="../assets/body-lab.css?v=1">\n</head>', 1)
+    html = html.replace("</head>", '  <link rel="stylesheet" href="../gene-lab-3/nav.css?v=20">\n  <link rel="stylesheet" href="../assets/body-lab.css?v=2">\n  <script src="../assets/body-lab-nav.js?v=1" defer></script>\n</head>', 1)
     file.write_text(html, encoding="utf-8")
 
 cards = "\n".join(
@@ -66,7 +77,9 @@ hub = f'''<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>身体素质实验室 · SJQ Lab</title>
   <link rel="stylesheet" href="../assets/theme-light.css">
-  <link rel="stylesheet" href="../assets/body-lab.css?v=1">
+  <link rel="stylesheet" href="../gene-lab-3/nav.css?v=20">
+  <link rel="stylesheet" href="../assets/body-lab.css?v=2">
+  <script src="../assets/body-lab-nav.js?v=1" defer></script>
   <script src="../assets/theme.js"></script>
 </head>
 <body class="body-lab-page">
