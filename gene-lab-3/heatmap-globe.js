@@ -222,7 +222,8 @@
       return nextPaths;
     }
 
-    paths = uploadMap(geography.features, Math.min(points.length ? 2048 : 1024, textureLimit), baseTexture, heatTexture);
+    const narrowScreen = !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
+    paths = uploadMap(geography.features, Math.min(points.length ? (narrowScreen ? 2048 : 4096) : 1024, textureLimit), baseTexture, heatTexture);
 
     let lon = points[0]?.lon ?? 105;
     let lat = points[0]?.lat ?? 32;
@@ -243,7 +244,7 @@
         const land = gl.createTexture();
         const distances = gl.createTexture();
         try {
-          const detailedPaths = uploadMap(detail.features, Math.min(4096, textureLimit), land, distances);
+          const detailedPaths = uploadMap(detail.features, Math.min(narrowScreen ? 4096 : 8192, textureLimit), land, distances);
           if (gl.getError() !== gl.NO_ERROR) throw new Error('Detailed textures could not be uploaded');
           gl.deleteTexture(baseTexture);
           gl.deleteTexture(heatTexture);
@@ -270,11 +271,11 @@
       });
     }
 
-    function draw(options) {
+    function draw(options, resolutionOverride) {
       const { limit, labels, grid, selected } = options;
-      if (magnification >= 1.6) requestDetail(options);
+      if (magnification >= 0.75) requestDetail(options);
       const rect = canvas.getBoundingClientRect();
-      const resolution = Math.min(2, window.devicePixelRatio || 1);
+      const resolution = resolutionOverride || Math.min(3, Math.max(2, window.devicePixelRatio || 1));
       const width = Math.max(1, Math.round(rect.width * resolution));
       const height = Math.max(1, Math.round(rect.height * resolution));
       if (canvas.width !== width || canvas.height !== height) {
@@ -391,11 +392,13 @@
       move, zoom, focus, fit, pick,
       draw: requestDraw,
       snapshot(options) {
-        draw(options);
+        const displayResolution = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+        draw(options, Math.min(4, Math.max(2, displayResolution * 2)));
         const output = makeCanvas(canvas.width, canvas.height);
         const context = output.getContext('2d');
         context.drawImage(canvas, 0, 0);
         context.drawImage(overlay, 0, 0);
+        draw(options);
         return output;
       },
       dispose() {
