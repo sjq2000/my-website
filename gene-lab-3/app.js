@@ -1313,7 +1313,7 @@ function viewSpecial() {
   wrap.appendChild(head);
 
   const frame = el("iframe", "workbench-frame special-frame");
-  frame.src = "special/index.html";
+  frame.src = "special/index.html?v=118";
   frame.title = state.lang === "zh" ? "芯片数据工作室" : "Chip Data Studio";
   frame.setAttribute("allow", "clipboard-read; clipboard-write");
   wrap.appendChild(frame);
