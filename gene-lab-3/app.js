@@ -242,6 +242,7 @@ const state = {
   theme: LS.get("gl2-theme", "light"),
   developerMode: developerModeFromSession(),
   view: reportViewFromHash() || (returningFromCheckout ? LS.get("gl2-view", "dashboard") : (SIMPLE_LAB ? "dashboard" : "start")),
+  navOpen: (() => { const saved = LS.get("gl2-nav-open", null); if (typeof saved === "boolean") return saved; return !(window.matchMedia && window.matchMedia("(max-width: 760px)").matches); })(),
   sample: readActiveSample(),
   coordinateDraft: "",
   compositionDraft: { model: "mofang", name: "", percentages: {} },
@@ -617,12 +618,42 @@ function renderSidebar() {
     ["heatmap", "◍", t.heatmap],
     ["cnheat", "▤", state.lang === "zh" ? "基因热力图" : "Gene heatmap"]
   ];
+  if (SIMPLE_LAB && ["matches", "breakdown", "cnheat"].includes(state.view)) state.navOpen = true;
   nav.appendChild(el("div", "nav-cap", t.sample));
-  for (const [id, ico, label] of items) {
-    const b = el("button", "nav-item" + (!workbenchSection && state.view === id ? " active" : ""));
-    b.innerHTML = '<span class="ico">' + ico + "</span><span>" + label + "</span>";
-    b.onclick = () => showReport(id);
-    nav.appendChild(b);
+  if (SIMPLE_LAB) {
+    const overview = el("details", "nav-group");
+    overview.open = Boolean(state.navOpen);
+    const summary = el("summary", "nav-item" + (!workbenchSection && state.view === "dashboard" ? " active" : ""));
+    summary.innerHTML = '<span class="ico">▦</span><span>' + t.dashboard + '</span><span class="nav-chev" aria-hidden="true">⌄</span>';
+    summary.onclick = event => {
+      if (state.view !== "dashboard") {
+        event.preventDefault();
+        state.navOpen = true;
+        LS.set("gl2-nav-open", true);
+        showReport("dashboard");
+      }
+    };
+    overview.addEventListener("toggle", () => {
+      state.navOpen = overview.open;
+      LS.set("gl2-nav-open", state.navOpen);
+    });
+    overview.appendChild(summary);
+    const children = el("div", "nav-children");
+    for (const [id, ico, label] of items.slice(1)) {
+      const b = el("button", "nav-item nav-child" + (!workbenchSection && state.view === id ? " active" : ""));
+      b.innerHTML = '<span class="ico">' + ico + "</span><span>" + label + "</span>";
+      b.onclick = () => showReport(id);
+      children.appendChild(b);
+    }
+    overview.appendChild(children);
+    nav.appendChild(overview);
+  } else {
+    for (const [id, ico, label] of items) {
+      const b = el("button", "nav-item" + (!workbenchSection && state.view === id ? " active" : ""));
+      b.innerHTML = '<span class="ico">' + ico + "</span><span>" + label + "</span>";
+      b.onclick = () => showReport(id);
+      nav.appendChild(b);
+    }
   }
   nav.appendChild(el("div", "nav-sep"));
   const demoBtn = el("button", "nav-item");

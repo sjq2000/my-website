@@ -115,6 +115,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nav-sep { height: 1px; background: var(--line); margin: 10px 6px; }
 .nav-cap { font-size: 10.5px; letter-spacing: .9px; text-transform: uppercase; color: var(--dim); padding: 6px 12px; }
 
+.nav-group { margin-bottom: 4px; }
+.nav-group > summary { list-style: none; cursor: pointer; }
+.nav-group > summary::-webkit-details-marker { display: none; }
+.nav-group > summary .nav-chev { margin-left: auto; font-size: 12px; opacity: .65; transition: transform .15s ease; }
+.nav-group:not([open]) > summary .nav-chev { transform: rotate(-90deg); }
+.nav-children { margin: 0 0 4px 12px; padding-left: 8px; border-left: 1px solid var(--line); }
+.nav-children .nav-item { padding: 7px 10px; font-size: 12.5px; }
+
 .view { flex: 1; min-width: 0; padding: 22px 26px 60px; }
 
 /* ---------------- generic ---------------- */
@@ -340,6 +348,9 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
   .sidebar { position: static; display: flex; flex-wrap: wrap; gap: 4px; width: auto; min-height: 0; padding: 8px; }
   .sidebar .nav-cap, .sidebar .nav-sep { display: none; }
   .sidebar .nav-item { width: auto; padding: 5px 8px; }
+  .nav-group[open] { flex-basis: 100%; }
+  .nav-children { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 4px 6px; padding-left: 8px; }
+  .nav-children .nav-item { width: auto; padding: 5px 8px; }
   .view { padding: 16px 12px; }
   .lab-toolbar, .lab-toolbar-actions { gap: 6px; }
   .sample-chip { min-width: 0; padding-inline: 8px; }
