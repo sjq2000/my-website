@@ -9,7 +9,7 @@ const LS = {
 const I18N = {
   zh: {
     dashboard: "总览", matches: "匹配", breakdown: "成分拆解", heatmap: "热力图",
-    upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本", special: "特殊分析",
+    upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本", special: "高级分析",
     specialIntro: "芯片数据工作室 · 芯片原始数据本地分析：Y 父系、mtDNA 母系、12 项基础性状。数据在你的浏览器本地解析。",
     specialOpen: "在新窗口打开 芯片数据工作室 ↗",
     sample: "样本", noSample: "未载入样本", loadDemo: "载入示例样本", demoLoaded: "已载入示例样本",
@@ -100,7 +100,7 @@ const I18N = {
   },
   en: {
     dashboard: "Dashboard", matches: "Matches", breakdown: "Breakdown", heatmap: "Heatmap",
-    upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample", special: "Special analysis",
+    upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample", special: "Advanced analysis",
     specialIntro: "Chip Data Studio · local analysis of raw chip data: Y paternal haplogroup, mtDNA maternal haplogroup and 12 basic traits. Data is parsed locally in your browser.",
     specialOpen: "Open Chip Data Studio in a new window ↗",
     sample: "Sample", noSample: "No sample loaded", loadDemo: "Load demo sample", demoLoaded: "Demo sample loaded",
