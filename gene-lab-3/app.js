@@ -10,8 +10,8 @@ const I18N = {
   zh: {
     dashboard: "总览", matches: "匹配", breakdown: "成分拆解", heatmap: "热力图",
     upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本", special: "特殊分析",
-    specialIntro: "Chip Data Studio · 芯片原始数据本地分析：Y 父系、mtDNA 母系、12 项基础性状。数据在你的浏览器本地解析。",
-    specialOpen: "在新窗口打开 Chip Data Studio ↗",
+    specialIntro: "芯片数据工作室 · 芯片原始数据本地分析：Y 父系、mtDNA 母系、12 项基础性状。数据在你的浏览器本地解析。",
+    specialOpen: "在新窗口打开 芯片数据工作室 ↗",
     sample: "样本", noSample: "未载入样本", loadDemo: "载入示例样本", demoLoaded: "已载入示例样本",
     planFree: "免费预览", planPro: "开发者模式",
     developer: "开发者", developerExit: "退出开发者模式", developerCode: "开发者口令", developerUnlock: "解锁",
@@ -1314,10 +1314,10 @@ function viewSpecial() {
 
   const bar = el("div", "row-actions special-actions");
   const open = el("a", "btn ghost", t.specialOpen);
-  open.href = "https://mothdna.github.io/Chip_Data_Studio/";
+  open.href = "special/index.html";
   open.target = "_blank";
   open.rel = "noopener noreferrer";
-  const src = el("a", "btn ghost", "GitHub · Mothdna/Chip_Data_Studio");
+  const src = el("a", "btn ghost", state.lang === "zh" ? "源码来源：GitHub ↗" : "Source: GitHub ↗");
   src.href = "https://github.com/Mothdna/Chip_Data_Studio";
   src.target = "_blank";
   src.rel = "noopener noreferrer";
@@ -1325,8 +1325,8 @@ function viewSpecial() {
   wrap.appendChild(bar);
 
   const frame = el("iframe", "workbench-frame special-frame");
-  frame.src = "https://mothdna.github.io/Chip_Data_Studio/";
-  frame.title = "Chip Data Studio";
+  frame.src = "special/index.html";
+  frame.title = state.lang === "zh" ? "芯片数据工作室" : "Chip Data Studio";
   frame.setAttribute("allow", "clipboard-read; clipboard-write");
   wrap.appendChild(frame);
   return wrap;
