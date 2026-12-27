@@ -42,7 +42,7 @@
   }
 
   function load(locked) {
-    geographyRequest ??= loadJson('assets/data/heatmap-geography.json?v=4').catch(error => {
+    geographyRequest ??= loadJson('assets/data/heatmap-geography.json?v=6').catch(error => {
       geographyRequest = null;
       throw error;
     });
@@ -131,9 +131,16 @@
     const features = [];
     const anchors = {};
     const names = new Map();
+    /* Bounding-box midpoints fall outside these concave provinces. */
+    const anchorOverrides = {
+      "CN-GD": [113.43, 23.37],
+      "CN-GS": [102.95, 37.64],
+      "CN-NM": [113.91, 44.08],
+      "CN-SN": [108.86, 35.18]
+    };
     for (const [code, en, zh, polygons] of geography.features) {
       features.push([code, polygons]);
-      anchors[code] = provinceCenter(polygons);
+      anchors[code] = anchorOverrides[code] || provinceCenter(polygons);
       names.set(code, { en, zh });
     }
     return { features, anchors, names, references, scores: scoreChinaProvinces(sample, library, references) };
