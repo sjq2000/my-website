@@ -579,6 +579,7 @@ function renderHeader() {
   const english = state.lang === "en";
   $("#siteBrandText").textContent = english ? "Body Data Lab" : "身体数据实验室";
   $("#siteProjects").textContent = english ? "Tools" : "项目";
+  $("#bodyLabMenu").textContent = english ? "Physical Fitness Lab" : "身体素质实验室";
   $("#siteArticles").textContent = english ? "Articles" : "专栏";
   $("#siteMenuToggle").setAttribute("aria-label", english ? "Toggle navigation" : "切换导航");
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;

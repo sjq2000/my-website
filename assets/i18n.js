@@ -5,6 +5,14 @@
   const analyticsUrl = new URL('analytics.js', document.currentScript.src);
   analyticsUrl.searchParams.set('v', 'mobile-checkout-fix-1');
   const translations = {
+    "身体素质实验室": "Physical Fitness Lab",
+    "集中使用身高预测、体测、体脂、睾酮、增肌潜力和生理年龄计算与评估工具。": "Access height prediction, fitness, body fat, testosterone, muscle potential and biological age tools.",
+    "实验室概览": "Lab Overview",
+    "身体指标": "Body Metrics",
+    "选择身体指标，进行计算与评估。": "Choose a body metric to calculate or assess.",
+    "输入体测成绩，对比中国男大学生的体质数据。": "Compare fitness scores with data for Chinese male university students.",
+    "输入睾酮值，查看同龄百分位和评估结果。": "Enter a testosterone result to view its age-adjusted percentile and assessment.",
+    "根据身体数据估算自然训练状态下的增肌潜力。": "Estimate natural muscle-building potential from body measurements.",
     "【SJQ】身体数据实验室": "SJQ Body Data Lab",
     "身体数据实验室": "Body Data Lab",
     "首页": "Home",
