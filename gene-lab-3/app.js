@@ -1312,18 +1312,6 @@ function viewSpecial() {
   head.append(el("p", "", t.specialIntro));
   wrap.appendChild(head);
 
-  const bar = el("div", "row-actions special-actions");
-  const open = el("a", "btn ghost", t.specialOpen);
-  open.href = "special/index.html";
-  open.target = "_blank";
-  open.rel = "noopener noreferrer";
-  const src = el("a", "btn ghost", state.lang === "zh" ? "源码来源：GitHub ↗" : "Source: GitHub ↗");
-  src.href = "https://github.com/Mothdna/Chip_Data_Studio";
-  src.target = "_blank";
-  src.rel = "noopener noreferrer";
-  bar.append(open, src);
-  wrap.appendChild(bar);
-
   const frame = el("iframe", "workbench-frame special-frame");
   frame.src = "special/index.html";
   frame.title = state.lang === "zh" ? "芯片数据工作室" : "Chip Data Studio";
