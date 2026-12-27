@@ -288,10 +288,11 @@ async function loadModels() {
 
 async function loadLibrary() {
   if (SIMPLE_LAB) {
-    const [data, g25, minority] = await Promise.all([
+    const [data, g25, minority, ancientZh] = await Promise.all([
       fetchJson(["assets/data/china/cities_g25.json"]),
       fetchJson(["assets/data/g25-library.json", "../assets/data/g25-library.json"]),
-      fetchJson(["assets/data/minority-g25.json"])
+      fetchJson(["assets/data/minority-g25.json"]),
+      fetchJson(["assets/data/ancient-zh.json"])
     ]);
     const flat = [];
     for (const [name, rec] of Object.entries(data.cities)) {
@@ -310,7 +311,7 @@ async function loadLibrary() {
         if (v.length !== 25 || !v.every((x) => Number.isFinite(x))) continue;
         if (seen.has(name)) continue;
         seen.add(name);
-        flat.push({ name, v, src: "ancient", srcLabel: source.label });
+        flat.push({ name, v, src: "ancient", srcLabel: source.label, zh: ancientZh[name] });
       }
     }
     for (const g of minority.groups || []) {
@@ -402,7 +403,7 @@ function rank() {
   const out = [];
   for (const p of state.lib) {
     if (p.name === s.name) continue;
-    out.push({ name: p.name, src: p.src, d: distance(s.v, p.v) });
+    out.push({ name: p.name, src: p.src, d: distance(s.v, p.v), zh: p.zh });
   }
   out.sort((a, b) => a.d - b.d);
   state.results = out;
@@ -786,18 +787,19 @@ function matchesTable(limit) {
       tr.append(el("td", "", "████████████"), el("td", "num", "—"), el("td", "", "████"));
     } else {
       const name = el("td");
+      const displayName = state.lang === "zh" && r.zh ? r.zh : r.name;
       if (SIMPLE_LAB) {
         const hit = state.lib.find(item => item.name === r.name);
         const province = hit && hit.prov ? provinceLabel(hit.prov) : "";
         if (province && province !== r.name && province !== provinceLabel(r.name)) {
           const pv = el("span", "city-prov");
           pv.textContent = province + " · ";
-          name.append(pv, document.createTextNode(r.name));
+          name.append(pv, document.createTextNode(displayName));
         } else {
-          name.textContent = r.name;
+          name.textContent = displayName;
         }
       } else {
-        name.textContent = r.name;
+        name.textContent = displayName;
       }
       const proximity = el("td");
       const tier = tierOf(r.d);
