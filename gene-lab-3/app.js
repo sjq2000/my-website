@@ -24,7 +24,7 @@ const I18N = {
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
     reportUnavailable: "基因报告支付通道准备中。",
     reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
-    reportBuy: "解锁完整报告 · ¥29", reportPaid: "已解锁", reportRetry: "重新验证付款",
+    reportBuy: "解锁完整报告 · ¥29", reportPaid: "已解锁", reportRetry: "重新验证付款", reportNewCheckout: "重新付款",
     reportSupport: "如有特殊情况，没解锁报告，抖音联系@珏清TV",
     reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
     reportStart: "获取本人报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
@@ -115,7 +115,7 @@ const I18N = {
     closest: "Closest", distance: "Distance", tier: "Proximity", rank: "#",
     reportUnavailable: "Checkout for the genetic report is being set up.",
     reportOffer: "Pay once to unlock the full matches, ancestry breakdown and heatmap for this sample.",
-    reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again",
+    reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again", reportNewCheckout: "Pay again with a new checkout",
     reportSupport: "If you paid but the report is still locked, contact @珏清TV on Douyin.",
     reportIntro: "Use G25 coordinates or family origins to see which reference populations are closest to you. Preview your results for free.",
     reportStart: "Get my report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report",
@@ -591,6 +591,12 @@ function renderHeader() {
   payButton.hidden = !showPayment || (!workbenchSection && state.view === "dashboard");
   payButton.disabled = purchaseBusy(checkout);
   payButton.textContent = payButton.hidden ? "" : needsPaymentRetry(orderStatus) ? t.reportRetry : t.reportBuy;
+  const newButton = $("#newReportCheckout");
+  if (newButton) {
+    newButton.hidden = !showPayment || (!workbenchSection && state.view === "dashboard") || orderStatus !== "pending";
+    newButton.disabled = purchaseBusy(checkout);
+    newButton.textContent = t.reportNewCheckout;
+  }
   payStatus.textContent = showPayment ? t.reportPayStatus[orderStatus] || (!checkout.ready ? t.reportUnavailable : "") : "";
   payStatus.hidden = !payStatus.textContent;
   document.querySelectorAll("[data-lab-lang]").forEach(button => {
@@ -1084,6 +1090,14 @@ function viewDashboard(startPage = false) {
     buy.disabled = purchaseBusy(checkout);
     buy.onclick = purchaseReport;
     offer.append(buy);
+    if (checkout.status === "pending") {
+      const again = el("button", "btn ghost", t.reportNewCheckout);
+      again.type = "button";
+      again.style.marginTop = "8px";
+      again.disabled = purchaseBusy(checkout);
+      again.onclick = () => reportCheckout.restart(state.sample, state.lang);
+      offer.append(again);
+    }
   }
   if (SIMPLE_LAB) offer.append(el("p", "report-support", t.reportSupport));
   hero.append(intro, offer);
@@ -1856,6 +1870,8 @@ function render() {
 /* ---------------- events ---------------- */
 function bind() {
   $("#payReport").onclick = purchaseReport;
+  const newReportCheckoutButton = $("#newReportCheckout");
+  if (newReportCheckoutButton) newReportCheckoutButton.onclick = () => { if (canBuyCurrentReport()) reportCheckout.restart(state.sample, state.lang); };
   window.addEventListener("pageshow", event => {
     if (!event.persisted) return;
     const developerMode = developerModeFromSession();

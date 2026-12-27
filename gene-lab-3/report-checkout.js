@@ -164,12 +164,8 @@
       if (request === generation) publish({ unlocked: false, status: verifyOutcome(verified.response, verified.result) });
     }
 
-    async function start(sample, language) {
-      if (!sample || !endpoint || checkoutStatus.unlocked || checkoutStatus.status === 'opening' || checkoutStatus.status === 'checking') return;
-      if (checkoutStatus.status === 'pending' || checkoutStatus.status === 'unavailable') {
-        await sync(sample);
-        if (checkoutStatus.unlocked || checkoutStatus.status === 'pending' || checkoutStatus.status === 'unavailable' || checkoutStatus.status === 'checking') return;
-      }
+    async function openCheckout(sample, language) {
+      clearReturnSession();
       const request = ++generation;
       publish({ unlocked: false, status: 'opening' });
       try {
@@ -188,7 +184,24 @@
       }
     }
 
-    return { get status() { return checkoutStatus; }, sync, start };
+    async function start(sample, language) {
+      if (!sample || !endpoint || checkoutStatus.unlocked || checkoutStatus.status === 'opening' || checkoutStatus.status === 'checking') return;
+      if (checkoutStatus.status === 'pending' || checkoutStatus.status === 'unavailable') {
+        await sync(sample);
+        if (checkoutStatus.unlocked || checkoutStatus.status === 'pending' || checkoutStatus.status === 'unavailable' || checkoutStatus.status === 'checking') return;
+      }
+      await openCheckout(sample, language);
+    }
+
+    // Explicit escape hatch for an abandoned unpaid Checkout. It is only exposed
+    // as a separate button after verification has shown status === 'pending';
+    // normal retry/sync and paid orders stay untouched.
+    async function restart(sample, language) {
+      if (!sample || !endpoint || checkoutStatus.unlocked || checkoutStatus.status === 'opening' || checkoutStatus.status === 'checking') return;
+      await openCheckout(sample, language);
+    }
+
+    return { get status() { return checkoutStatus; }, sync, start, restart };
   }
 
   window.SJQGeneCheckout = Object.freeze({ create });
