@@ -858,7 +858,7 @@ function matchesTable(limit) {
   return wrap;
 }
 
-function cardsRow(limit) {
+function cardsRow(limit, withLink = false) {
   const t = T();
   const zh = state.lang === "zh";
   const card = el("div", "card");
@@ -874,6 +874,14 @@ function cardsRow(limit) {
   if (!state.sample) { card.appendChild(el("div", "empty", t.noSample)); return card; }
   card.appendChild(eraSwitch());
   card.appendChild(matchesTable(limit));
+  if (withLink && hasFullReport()) {
+    const bar = el("div", "row-actions");
+    const go = el("button", "btn ghost", zh ? "打开完整的匹配排名 →" : "Open the full match ranking →");
+    go.type = "button";
+    go.onclick = () => showReport("matches");
+    bar.appendChild(go);
+    card.appendChild(bar);
+  }
   return card;
 }
 
@@ -994,6 +1002,14 @@ function breakdownCard(preview) {
       card.appendChild(details);
     }
   }
+  if (preview && SIMPLE_LAB && hasFullReport()) {
+    const bar = el("div", "row-actions");
+    const go = el("button", "btn ghost", state.lang === "zh" ? "打开完整的成分拆解 →" : "Open the full ancestry breakdown →");
+    go.type = "button";
+    go.onclick = () => showReport("breakdown");
+    bar.appendChild(go);
+    card.appendChild(bar);
+  }
   return card;
 }
 
@@ -1082,7 +1098,7 @@ function viewDashboard(startPage = false) {
   else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
   wrap.append(tools);
 
-  if (SIMPLE_LAB) wrap.append(cardsRow(8), breakdownCard(true), chinaHeatCard(true));
+  if (SIMPLE_LAB) wrap.append(cardsRow(8, true), breakdownCard(true), chinaHeatCard(true));
   else wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
   return wrap;
