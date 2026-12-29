@@ -7,7 +7,7 @@
   var CITY_URL = "assets/data/china/geo_china_cities.json";
   var UI_KEY = "gl3-ancestry-map-ui";
   var LIMIT_KEY = "gl3-ancestry-map-limits";
-  var COLORS = ["#EEDCAB", "#E9B665", "#D98647", "#B34A28", "#7C1A12"];
+  var COLORS = ["#8B1A0F", "#B33A26", "#D96A4A", "#EBA98D", "#9FBBDB", "#5A8DC8", "#2B5C9E"];
   var PIE_COLORS = [
     "#3B82F6", "#EF4444", "#F59E0B", "#10B981", "#8B5CF6", "#EC4899",
     "#14B8A6", "#F97316", "#6366F1", "#84CC16", "#06B6D4", "#A855F7",
@@ -365,8 +365,8 @@
     head.append(
       el("h1", "", zh ? "父系 · 母系 · 常染成分地图" : "Paternal, maternal & ancestry maps"),
       el("p", "", zh
-        ? "父系 Y、母系 mtDNA 按省级看；常染成分按地级市看。切换支系或成分，颜色越深比例越高。"
-        : "Paternal Y and maternal mtDNA by province; autosomal ancestry by prefecture. Choose a lineage or component; darker means a higher percentage.")
+        ? "父系 Y、母系 mtDNA 按省级看；常染成分按地级市看。切换支系或成分，颜色由红到蓝表示比例由低到高。"
+        : "Paternal Y and maternal mtDNA by province; autosomal ancestry by prefecture. Choose a lineage or component; red to blue means low to high.")
     );
     wrap.appendChild(head);
 
@@ -553,7 +553,7 @@
       var observed = current.observed || scale;
       var note = observed.max === observed.min
         ? (zh ? "该指标所有地区数值相同。" : "All regions have the same value for this metric.")
-        : (zh ? "颜色越深，比例越高；灰色 = 暂无数据。" : "Darker means a higher share; grey means no data.");
+        : (zh ? "红 → 蓝：红 = 0%，蓝 = 色阶上限；灰色 = 暂无数据。" : "Red → blue: red = 0%, blue = the colour limit; grey = no data.");
       var hasLowSample = minSample && ds.ranks.some(function (r) {
         return Number.isFinite(r.sample) && r.sample < minSample;
       });
@@ -849,7 +849,7 @@
           ctx.textAlign = "right";
           ctx.fillText(fmtPct(current.scale.max), W - pad, ly + 46);
           ctx.textAlign = "left";
-          ctx.fillText(zh ? "颜色越深，比例越高；灰色 = 暂无数据" : "Darker means a higher share; grey means no data", pad, ly + 80);
+          ctx.fillText(zh ? "红 → 蓝：红 = 0%，蓝 = 色阶上限；灰色 = 暂无数据" : "Red → blue: red = 0%, blue = the colour limit; grey = no data", pad, ly + 80);
           if (qrImage) {
             var qrSize = 108;
             ctx.drawImage(qrImage, W - pad - qrSize, ly + 110, qrSize, qrSize);
@@ -898,6 +898,7 @@
         var path = document.createElementNS(NS, "path");
         path.setAttribute("d", f.d);
         path.setAttribute("class", "amap-path" + (value === null ? " missing" : "") + (lowSample ? " low-sample" : ""));
+        path.__amapCode = f.code;
         if (value === null) {
           path.setAttribute("fill", MISSING_FILL);
           path.setAttribute("fill-opacity", "0.30");
@@ -958,13 +959,25 @@
         if (ev.pointerType === "mouse" && ev.button !== 0) return;
         var p = svgPoint(ev);
         if (!p) return;
-        drag = { id: ev.pointerId, px: p.x, py: p.y, x0: zs.x, y0: zs.y };
+        var startPath = null, node = ev.target;
+        while (node && node !== svg) {
+          if (node.classList && node.classList.contains("amap-path")) {
+            startPath = node;
+            break;
+          }
+          node = node.parentNode;
+        }
+        drag = {
+          id: ev.pointerId, px: p.x, py: p.y, x0: zs.x, y0: zs.y,
+          startPath: startPath, startX: ev.clientX, startY: ev.clientY, moved: false
+        };
         try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
         svg.classList.add("dragging");
         ev.preventDefault();
       });
       svg.addEventListener("pointermove", function (ev) {
         if (!drag || ev.pointerId !== drag.id) return;
+        if (Math.abs(ev.clientX - drag.startX) > 8 || Math.abs(ev.clientY - drag.startY) > 8) drag.moved = true;
         var p = svgPoint(ev);
         if (!p) return;
         zs.x = drag.x0 + p.x - drag.px;
@@ -974,6 +987,9 @@
       });
       function endDrag(ev) {
         if (!drag || (ev && ev.pointerId !== drag.id)) return;
+        if (ev && ev.type === "pointerup" && !drag.moved && drag.startPath && drag.startPath.__amapCode) {
+          selectArea(drag.startPath.__amapCode);
+        }
         drag = null;
         svg.classList.remove("dragging");
       }
@@ -995,7 +1011,7 @@
       });
 
       var tools = el("div", "amap-tools");
-      tools.appendChild(el("span", "amap-hint", zh ? "滚轮缩放 · 拖动平移 · 双击放大" : "Scroll to zoom · drag to pan · double-click to zoom"));
+      tools.appendChild(el("span", "amap-hint", zh ? "点击地区查看 · 滚轮缩放 · 拖动平移 · 双击放大" : "Click a region · scroll to zoom · drag to pan · double-click to zoom"));
       var zoomWrap = el("div", "amap-zoom");
       zoomWrap.setAttribute("role", "group");
       zoomWrap.setAttribute("aria-label", zh ? "地图缩放" : "Map zoom");
