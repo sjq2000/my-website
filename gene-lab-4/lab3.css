@@ -1,0 +1,16 @@
+/* 基因实验室3：独立的数据地图页面 */
+.lab3-page {
+  min-height: calc(100dvh - var(--site-nav-height));
+  padding: 22px 26px 60px;
+}
+.lab3-main { max-width: 1500px; margin: 0 auto; }
+.lab3-kicker {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 8px; color: var(--text);
+  font-size: 18px; font-weight: 800; letter-spacing: .2px;
+}
+.lab3-kicker::before { content: "◈"; color: var(--accent); font-size: 15px; }
+@media (max-width: 760px) {
+  .lab3-page { padding: 16px 12px 48px; }
+  .lab3-kicker { margin-bottom: 4px; font-size: 17px; }
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="基因实验室3：父系 Y、母系 mtDNA 按省级，常染成分按地级市的人群遗传地图。">
+<title>基因实验室3 · 父系母系常染地图</title>
+<link rel="stylesheet" href="nav.css?v=20">
+<link rel="stylesheet" href="styles.css?v=53">
+<link rel="stylesheet" href="ancestry-map.css?v=1">
+<link rel="stylesheet" href="lab3.css?v=1">
+<link rel="stylesheet" href="../assets/theme-light.css?v=17">
+<script src="../assets/theme.js?v=18"></script>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="../index.html" class="nav-brand"><span class="brand-mark">SJQ</span><span class="brand-text" id="siteBrandText">身体数据实验室</span></a>
+  <button class="menu-toggle" id="siteMenuToggle" type="button" aria-expanded="false" aria-controls="siteMenu" aria-label="打开导航">☰</button>
+  <ul class="nav-links" id="siteMenu">
+    <li><a href="../index.html">Home</a></li>
+    <li class="nav-dropdown">
+      <a href="../body-lab/index.html" class="active" id="siteProjects">项目</a>
+      <div class="nav-dropdown-menu">
+        <a href="../body-lab/index.html" id="bodyLabMenu">身体素质实验室</a>
+        <a href="../gene-lab-2/index.html#start" id="geneLabMenu">基因分析实验室</a>
+        <a href="../gene-lab-3/index.html">基因实验室2</a>
+        <a href="index.html" class="active" aria-current="page">基因实验室3</a>
+        <a href="../pages/private-service.html">私人分析服务</a>
+        <a href="../support.html">支持宋珏清</a>
+      </div>
+    </li>
+    <li><a href="../pages/column.html" id="siteArticles">专栏</a></li>
+  </ul>
+  <div class="sjq-language-switcher" role="group" aria-label="Language">
+    <button type="button" data-lab-lang="zh" aria-pressed="true" class="active">中文</button>
+    <span aria-hidden="true">|</span>
+    <button type="button" data-lab-lang="en" aria-pressed="false">EN</button>
+  </div>
+</nav>
+
+<div class="lab3-page">
+  <main class="lab3-main">
+    <div class="lab3-kicker"><span id="lab3Kicker">基因实验室3</span></div>
+    <div id="ancestryMap"></div>
+  </main>
+</div>
+
+<script src="ancestry-map.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var langKey = 'gl3-maps-lang';
+  var lang = 'zh';
+  try {
+    var saved = localStorage.getItem(langKey);
+    if (saved === 'en' || saved === 'zh') lang = saved;
+  } catch (e) {}
+  var host = document.getElementById('ancestryMap');
+  function updateButtons() {
+    document.querySelectorAll('[data-lab-lang]').forEach(function (b) {
+      var active = b.dataset.labLang === lang;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+  function applyLang(next) {
+    lang = next === 'en' ? 'en' : 'zh';
+    try { localStorage.setItem(langKey, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    document.title = lang === 'en' ? 'Gene Lab 3 · Ancestry maps' : '基因实验室3 · 父系母系常染地图';
+    var kicker = document.getElementById('lab3Kicker');
+    if (kicker) kicker.textContent = lang === 'en' ? 'Gene Lab 3' : '基因实验室3';
+    var brand = document.getElementById('siteBrandText');
+    if (brand) brand.textContent = lang === 'en' ? 'Body Data Lab' : '身体数据实验室';
+    var projects = document.getElementById('siteProjects');
+    if (projects) projects.textContent = lang === 'en' ? 'Projects' : '项目';
+    var articles = document.getElementById('siteArticles');
+    if (articles) articles.textContent = lang === 'en' ? 'Articles' : '专栏';
+    updateButtons();
+    window.dispatchEvent(new Event('sjq-language-change'));
+    if (window.SJQAncestryMap) window.SJQAncestryMap.render(host, lang);
+  }
+  document.querySelectorAll('[data-lab-lang]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.labLang !== lang) applyLang(b.dataset.labLang);
+    });
+  });
+  var menu = document.getElementById('siteMenu');
+  var toggle = document.getElementById('siteMenuToggle');
+  if (menu && toggle) {
+    toggle.addEventListener('click', function () {
+      var open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+  }
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>

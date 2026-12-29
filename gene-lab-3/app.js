@@ -10,7 +10,6 @@ const I18N = {
   zh: {
     dashboard: "总览", matches: "匹配", breakdown: "成分拆解", heatmap: "热力图",
     upload: "上传 / 坐标", saved: "已保存样本", demo: "示例样本", special: "高级分析",
-    populationMaps: "父系母系常染地图",
     specialIntro: "芯片数据工作室 · 芯片原始数据本地分析：Y 父系、mtDNA 母系、12 项基础性状。数据在你的浏览器本地解析。",
     specialOpen: "在新窗口打开 芯片数据工作室 ↗",
     sample: "样本", noSample: "未载入样本", loadDemo: "载入示例样本", demoLoaded: "已载入示例样本",
@@ -102,7 +101,6 @@ const I18N = {
   en: {
     dashboard: "Dashboard", matches: "Matches", breakdown: "Breakdown", heatmap: "Heatmap",
     upload: "Upload / Coordinates", saved: "Saved coordinates", demo: "Demo sample", special: "Advanced analysis",
-    populationMaps: "Population maps",
     specialIntro: "Chip Data Studio · local analysis of raw chip data: Y paternal haplogroup, mtDNA maternal haplogroup and 12 basic traits. Data is parsed locally in your browser.",
     specialOpen: "Open Chip Data Studio in a new window ↗",
     sample: "Sample", noSample: "No sample loaded", loadDemo: "Load demo sample", demoLoaded: "Demo sample loaded",
@@ -196,7 +194,7 @@ const I18N = {
 const T = () => I18N[state.lang];
 
 const workbenchSections = new Set(["fit", "fit-active", "distance-active", "convert", "pgs"]);
-const reportHashViews = new Set(["start", "matches", "breakdown", "heatmap", "cnheat", "upload", "saved", "special", "ancestrymap"]);
+const reportHashViews = new Set(["start", "matches", "breakdown", "heatmap", "cnheat", "upload", "saved", "special"]);
 const SIMPLE_LAB = /\/gene-lab-3(\/|$)/.test(location.pathname);
 function sectionFromHash() {
   const section = location.hash.match(/^#workbench-(.+)$/)?.[1];
@@ -590,7 +588,7 @@ function renderHeader() {
   const orderStatus = checkout.status;
   const payButton = $("#payReport");
   const payStatus = $("#reportPaymentStatus");
-  const viewingReport = workbenchSection || !["start", "upload", "saved", "special", "ancestrymap"].includes(state.view);
+  const viewingReport = workbenchSection || !["start", "upload", "saved", "special"].includes(state.view);
   const showPayment = viewingReport && canBuyCurrentReport() && !hasFullReport();
   payButton.hidden = !showPayment || (!workbenchSection && state.view === "dashboard");
   payButton.disabled = purchaseBusy(checkout);
@@ -664,13 +662,6 @@ function renderSidebar() {
       b.onclick = () => showReport(id);
       nav.appendChild(b);
     }
-  }
-  if (SIMPLE_LAB) {
-    nav.appendChild(el("div", "nav-sep"));
-    const mapBtn = el("button", "nav-item" + (!workbenchSection && state.view === "ancestrymap" ? " active" : ""));
-    mapBtn.innerHTML = '<span class="ico">◈</span><span>' + t.populationMaps + "</span>";
-    mapBtn.onclick = () => showReport("ancestrymap");
-    nav.appendChild(mapBtn);
   }
   nav.appendChild(el("div", "nav-sep"));
   const demoBtn = el("button", "nav-item");
@@ -1399,10 +1390,6 @@ function viewSpecial() {
   return wrap;
 }
 
-function viewAncestryMap() {
-  return el("div", "ancestry-map-view");
-}
-
 function viewUpload() {
   const t = T();
   const wrap = el("div");
@@ -1884,11 +1871,9 @@ function render() {
     case "upload": node = viewUpload(); break;
     case "saved": node = viewSaved(); break;
     case "special": node = viewSpecial(); break;
-    case "ancestrymap": node = viewAncestryMap(); break;
     default: node = viewDashboard();
   }
   v.appendChild(node);
-  if (state.view === "ancestrymap") window.SJQAncestryMap?.render(node, state.lang);
 }
 
 /* ---------------- events ---------------- */
