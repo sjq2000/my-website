@@ -7,7 +7,7 @@
   var CITY_URL = "assets/data/china/geo_china_cities.json";
   var UI_KEY = "gl3-ancestry-map-ui";
   var LIMIT_KEY = "gl3-ancestry-map-limits";
-  var COLORS = ["#8B1A0F", "#B33A26", "#D96A4A", "#EBA98D", "#9FBBDB", "#5A8DC8", "#2B5C9E"];
+  var COLORS = ["#2B5C9E", "#5A8DC8", "#9FBBDB", "#EBA98D", "#D96A4A", "#E33A28", "#FF0000"];
   var PIE_COLORS = [
     "#3B82F6", "#EF4444", "#F59E0B", "#10B981", "#8B5CF6", "#EC4899",
     "#14B8A6", "#F97316", "#6366F1", "#84CC16", "#06B6D4", "#A855F7",
@@ -365,8 +365,8 @@
     head.append(
       el("h1", "", zh ? "父系 · 母系 · 常染成分地图" : "Paternal, maternal & ancestry maps"),
       el("p", "", zh
-        ? "父系 Y、母系 mtDNA 按省级看；常染成分按地级市看。切换支系或成分，颜色由红到蓝表示比例由低到高。"
-        : "Paternal Y and maternal mtDNA by province; autosomal ancestry by prefecture. Choose a lineage or component; red to blue means low to high.")
+        ? "父系 Y、母系 mtDNA 按省级看；常染成分按地级市看。切换支系或成分，颜色由蓝到红表示比例由低到高，红色为高值。"
+        : "Paternal Y and maternal mtDNA by province; autosomal ancestry by prefecture. Choose a lineage or component; blue to red means low to high, with red for high values.")
     );
     wrap.appendChild(head);
 
@@ -553,7 +553,7 @@
       var observed = current.observed || scale;
       var note = observed.max === observed.min
         ? (zh ? "该指标所有地区数值相同。" : "All regions have the same value for this metric.")
-        : (zh ? "红 → 蓝：红 = 0%，蓝 = 色阶上限；灰色 = 暂无数据。" : "Red → blue: red = 0%, blue = the colour limit; grey = no data.");
+        : (zh ? "蓝 → 红：蓝 = 最低值，红 = 色阶上限；灰色 = 暂无数据。" : "Blue → red: blue = the lowest value, red = the colour limit; grey = no data.");
       var hasLowSample = minSample && ds.ranks.some(function (r) {
         return Number.isFinite(r.sample) && r.sample < minSample;
       });
@@ -566,7 +566,7 @@
       var limit = scale.max;
       legendEl.innerHTML =
         '<div class="amap-gradient" style="background:linear-gradient(90deg,' + COLORS.join(",") + ')"></div>' +
-        '<div class="amap-scale"><span>0%</span><span class="amap-limit-value">' + fmtPct(limit) + '</span></div>' +
+        '<div class="amap-scale"><span>' + fmtPct(scale.min) + '</span><span class="amap-limit-value">' + fmtPct(limit) + '</span></div>' +
         '<label class="amap-range"><span>' + (zh ? "色阶上限" : "Colour limit") + '</span>' +
         '<input type="range" min="' + conf.min + '" max="' + conf.max + '" step="' + conf.step +
         '" value="' + limit + '" aria-label="' + (zh ? "色阶上限" : "Colour limit") + '">' +
@@ -584,14 +584,14 @@
             var area = current.ds.areas[code];
             if (!area) return;
             var value = area.values[current.metric];
-            if (Number.isFinite(value)) path.setAttribute("fill", colorAt(value, 0, v));
+            if (Number.isFinite(value)) path.setAttribute("fill", colorAt(value, current.scale.min, v));
           });
           var lv = legendEl.querySelector(".amap-limit-value");
           var ll = legendEl.querySelector(".amap-limit-label");
           if (lv) lv.textContent = fmtPct(v);
           if (ll) ll.textContent = fmtPct(v);
           var cr = coverageEl.querySelector(".amap-color-range");
-          if (cr) cr.textContent = "0% – " + fmtPct(v);
+          if (cr) cr.textContent = fmtPct(current.scale.min) + " – " + fmtPct(v);
           saveLimit(current.limitKey, v);
         };
       }
@@ -609,7 +609,8 @@
       coverageEl.innerHTML =
         '<div>' + (zh ? "有数据 " : "Data available for ") + count + " / " + map.features.length + " " + label + '</div>' +
         '<div>' + (zh ? "色阶 " : "Colour scale ") +
-        '<span class="amap-color-range">0% – ' + fmtPct(current ? current.scale.max : 0) + '</span></div>';
+        '<span class="amap-color-range">' + fmtPct(current ? current.scale.min : 0) + ' – ' +
+        fmtPct(current ? current.scale.max : 0) + '</span></div>';
     }
 
     function createRankGroup(title, rows, key) {
@@ -845,11 +846,11 @@
           ctx.fillRect(pad, ly, W - 2 * pad, 16);
           ctx.fillStyle = muted;
           ctx.font = "400 20px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
-          ctx.fillText("0%", pad, ly + 46);
+          ctx.fillText(fmtPct(current.scale.min), pad, ly + 46);
           ctx.textAlign = "right";
           ctx.fillText(fmtPct(current.scale.max), W - pad, ly + 46);
           ctx.textAlign = "left";
-          ctx.fillText(zh ? "红 → 蓝：红 = 0%，蓝 = 色阶上限；灰色 = 暂无数据" : "Red → blue: red = 0%, blue = the colour limit; grey = no data", pad, ly + 80);
+          ctx.fillText(zh ? "蓝 → 红：蓝 = 最低值，红 = 色阶上限；灰色 = 暂无数据" : "Blue → red: blue = the lowest value, red = the colour limit; grey = no data", pad, ly + 80);
           if (qrImage) {
             var qrSize = 108;
             ctx.drawImage(qrImage, W - pad - qrSize, ly + 110, qrSize, qrSize);
@@ -1051,11 +1052,18 @@
       var limitKey = ui.tab === "y"
         ? "y|" + ui.yScope + "|" + metric.key
         : ui.tab === "mt" ? "mt|" + metric.key : "auto|" + ui.autoSource + "|" + metric.key;
-      var limitConf = limitConfigFor(range.max);
+      var baseConf = limitConfigFor(range.max);
+      var colorMin = Math.max(0, range.min);
+      var step = baseConf.step;
+      var sliderMax = colorMin + Math.floor((baseConf.max - colorMin) / step + 1e-9) * step;
+      if (sliderMax < colorMin) sliderMax = colorMin + step;
+      var fallbackLimit = colorMin + Math.ceil((baseConf.fallback - colorMin) / step - 1e-9) * step;
+      if (fallbackLimit > sliderMax) fallbackLimit = sliderMax;
+      var limitConf = { min: colorMin, max: sliderMax, step: step, fallback: fallbackLimit };
       var limit = limitStore[limitKey];
       if (!Number.isFinite(limit)) limit = limitConf.fallback;
       limit = Math.min(limitConf.max, Math.max(limitConf.min, limit));
-      var scale = { min: 0, max: limit };
+      var scale = { min: colorMin, max: limit };
       current = {
         ds: def.ds,
         map: map,
