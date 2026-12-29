@@ -202,7 +202,7 @@ const returningFromCheckout = new URLSearchParams(location.search).has("session_
 
 const developerSessionKey = "gl2-developer-mode";
 const savedSamplesKey = "gl2-saved";
-const developerCodeHash = "78e370b587b145920213731b7c7c725e512b3b6577c51c800218a7c764c532ae";
+const developerCodeHash = "4d03379df7384f230598324fcfecd1c5010a454832755a24f39cbef9c6d0f5e2";
 const demoPrefix = "Han_Zhejiang_Hangzhou";
 const freeMatchLimit = 5;
 const freeComponentLimit = 2;
@@ -443,7 +443,7 @@ function openDeveloperUnlock() {
   const input = el("input");
   input.id = "developerCode";
   input.type = "password";
-  input.inputMode = "numeric";
+  input.inputMode = "decimal";
   input.autocomplete = "off";
   input.required = true;
   input.setAttribute("aria-describedby", "developerStatus");
