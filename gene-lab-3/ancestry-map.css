@@ -1,0 +1,135 @@
+/* 人群基因地图：父系 Y / 母系 mtDNA 分省，常染成分分地级市 */
+.amap-wrap { display: grid; gap: 14px; }
+
+.amap-tabs {
+  display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%;
+  padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+}
+.amap-tab {
+  padding: 8px 17px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--muted); font-size: 13.5px; white-space: nowrap;
+}
+.amap-tab:hover { color: var(--text); background: var(--bg-soft); }
+.amap-tab.active { color: #04121a; background: var(--accent); font-weight: 700; }
+html[data-theme="light"] .amap-tab.active { color: #fff; }
+
+.amap-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.amap-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.amap-group > span { flex: 0 0 auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.amap-seg {
+  display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--bg-soft);
+}
+.amap-seg-btn {
+  padding: 5px 12px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: 12.5px;
+}
+.amap-seg-btn.active { background: var(--accent); color: #04121a; font-weight: 700; }
+html[data-theme="light"] .amap-seg-btn.active { color: #fff; }
+.amap-field { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.amap-field > span { flex: 0 0 auto; white-space: nowrap; }
+.amap-field select {
+  min-width: 180px; max-width: 340px; padding: 7px 32px 7px 10px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg-soft); color: var(--text); font-size: 13px;
+}
+.amap-unit { font-size: 12px; color: var(--dim); white-space: nowrap; }
+
+.amap-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 320px);
+  gap: 14px; align-items: start;
+}
+.amap-card { padding: 16px; }
+.amap-side { padding: 16px; }
+.amap-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.amap-card-head h2 { font-size: 18px; line-height: 1.35; }
+.amap-card-sub { margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+
+.amap-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-bottom: 8px; }
+.amap-hint { font-size: 12px; color: var(--muted); }
+.amap-zoom { display: flex; flex-wrap: wrap; gap: 6px; }
+.amap-toolbtn {
+  height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg-soft); color: var(--text); font-size: 12px; white-space: nowrap;
+}
+.amap-toolbtn:hover { border-color: var(--accent); color: var(--accent); }
+.amap-iconbtn { width: 32px; padding: 0; font-size: 16px; line-height: 1; }
+
+.amap-mapbox {
+  position: relative; overflow: hidden; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--bg-soft);
+}
+.amap-mapbox svg {
+  display: block; width: 100%; height: auto; touch-action: none;
+  cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.amap-mapbox svg.dragging { cursor: grabbing; }
+.amap-path {
+  stroke: rgba(255, 255, 255, .45); stroke-width: .7; stroke-linejoin: round;
+  cursor: pointer; transition: filter .12s;
+}
+html[data-theme="light"] .amap-path { stroke: rgba(255, 255, 255, .9); }
+.amap-path:hover { filter: brightness(1.15); }
+.amap-path.selected { stroke: var(--accent); stroke-width: 1.8; }
+.amap-path.low-sample { stroke-dasharray: 2 1.6; }
+.amap-path.missing { stroke: rgba(255, 255, 255, .2); }
+html[data-theme="light"] .amap-path.missing { stroke: rgba(255, 255, 255, .55); }
+
+.amap-legend { margin-top: 12px; }
+.amap-gradient { height: 10px; margin: 5px 0 5px; border-radius: 5px; }
+.amap-scale { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+.amap-legend-note { margin-top: 4px; color: var(--dim); font-size: 11.5px; }
+
+.amap-ranks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.amap-rank-group h3 { margin-bottom: 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.amap-rank-list { display: grid; }
+.amap-rank-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 4px 0; border: 0; border-bottom: 1px dashed var(--line);
+  background: transparent; color: var(--muted); font-size: 12.5px; text-align: left;
+}
+.amap-rank-item:hover, .amap-rank-item.active { color: var(--text); }
+.amap-rank-item .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amap-rank-item b { flex: 0 0 auto; color: var(--text); font-weight: 600; }
+
+.amap-side h2 { margin-bottom: 8px; font-size: 16px; }
+.amap-coverage { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.8; }
+.amap-detail-empty { padding: 14px 0; color: var(--dim); font-size: 13px; }
+.amap-detail-name { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.amap-detail-prov { margin-top: 2px; color: var(--muted); font-size: 12px; }
+.amap-detail-note { margin-top: 6px; color: var(--dim); font-size: 11.5px; }
+.amap-detail-meta { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.amap-detail-main { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 4px; }
+.amap-detail-main b { color: var(--accent); font-size: 28px; line-height: 1.2; }
+.amap-detail-main span { color: var(--muted); font-size: 12px; }
+.amap-chip-group { margin-top: 12px; }
+.amap-chip-group h3 { margin-bottom: 5px; color: var(--dim); font-size: 11.5px; font-weight: 600; }
+.amap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.amap-chip {
+  display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 8px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft);
+  color: var(--muted); font-size: 11.5px;
+}
+.amap-chip b { color: var(--text); font-weight: 600; }
+.amap-chip.current { border-color: var(--line-strong); background: var(--panel-2); color: var(--text); }
+
+.amap-sources {
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg-soft); color: var(--muted); font-size: 12px; line-height: 1.8;
+}
+.amap-sources strong { color: var(--text); }
+.amap-sources ul { margin: 5px 0 0 18px; }
+.amap-sources li { margin: 2px 0; }
+.amap-loading { padding: 28px; color: var(--muted); }
+
+@media (max-width: 980px) {
+  .amap-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .amap-tabs { width: 100%; }
+  .amap-tab { flex: 1; padding: 8px 6px; }
+  .amap-field { max-width: 100%; }
+  .amap-field select { min-width: 0; max-width: 100%; }
+  .amap-card-head { flex-wrap: wrap; }
+  .amap-ranks { grid-template-columns: 1fr; gap: 10px; }
+}
