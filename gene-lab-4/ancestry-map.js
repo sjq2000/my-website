@@ -6,7 +6,14 @@
   var PROV_URL = "assets/data/china/geo_china_prov.json";
   var CITY_URL = "assets/data/china/geo_china_cities.json";
   var UI_KEY = "gl3-ancestry-map-ui";
+  var LIMIT_KEY = "gl3-ancestry-map-limits";
   var COLORS = ["#EEDCAB", "#E9B665", "#D98647", "#B34A28", "#7C1A12"];
+  var PIE_COLORS = [
+    "#3B82F6", "#EF4444", "#F59E0B", "#10B981", "#8B5CF6", "#EC4899",
+    "#14B8A6", "#F97316", "#6366F1", "#84CC16", "#06B6D4", "#A855F7",
+    "#E11D48", "#D97706", "#0EA5E9", "#22C55E", "#7C3AED", "#DB2777",
+    "#0891B2", "#CA8A04", "#4F46E5", "#65A30D", "#BE185D", "#64748B"
+  ];
   var MISSING_FILL = "#8d99a6";
   var TABS = [
     { id: "y", zh: "父系 Y", en: "Paternal Y" },
@@ -32,6 +39,7 @@
   var pending = null;
   var qrPromise = null;
   var ui = readUI();
+  var limitStore = readLimits();
 
   function el(tag, cls, html) {
     var n = document.createElement(tag);
@@ -67,6 +75,20 @@
     try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {}
   }
 
+  function readLimits() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(LIMIT_KEY) || "{}");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveLimit(key, value) {
+    limitStore[key] = value;
+    try { localStorage.setItem(LIMIT_KEY, JSON.stringify(limitStore)); } catch (e) {}
+  }
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c];
@@ -90,6 +112,28 @@
 
   function fmtInt(v) {
     return Number.isFinite(v) ? String(Math.round(v)) : "";
+  }
+
+  function limitStepFor(maxValue) {
+    var m = Number.isFinite(maxValue) ? Math.max(0, maxValue) : 0;
+    if (m <= 0) return 0.1;
+    if (m < 0.1) return 0.01;
+    if (m < 1) return 0.05;
+    if (m < 10) return 0.5;
+    return 1;
+  }
+
+  function limitCeil(value, step) {
+    return Math.ceil((value - step * 1e-6) / step) * step;
+  }
+
+  function limitConfigFor(maxValue) {
+    var m = Number.isFinite(maxValue) ? Math.max(0, maxValue) : 0;
+    if (m <= 0) return { min: 0.1, max: 1, step: 0.1, fallback: 1 };
+    var step = limitStepFor(m);
+    var top = Math.min(100, Math.max(step * 2, limitCeil(m * 1.5, step)));
+    var fallback = Math.min(top, Math.max(step, limitCeil(m, step)));
+    return { min: step, max: top, step: step, fallback: fallback };
   }
 
   function hexRgb(hex) {
@@ -266,7 +310,7 @@
         var im = new Image();
         im.onload = function () { resolve(im); };
         im.onerror = function () { resolve(null); };
-        im.src = "qr.png";
+        im.src = "qr.png?v=2";
       });
     }
     return qrPromise;
@@ -506,7 +550,8 @@
     }
 
     function renderLegend(metric, scale, ds, minSample) {
-      var note = scale.max === scale.min
+      var observed = current.observed || scale;
+      var note = observed.max === observed.min
         ? (zh ? "该指标所有地区数值相同。" : "All regions have the same value for this metric.")
         : (zh ? "颜色越深，比例越高；灰色 = 暂无数据。" : "Darker means a higher share; grey means no data.");
       var hasLowSample = minSample && ds.ranks.some(function (r) {
@@ -517,10 +562,39 @@
           ? " 低样本（n<30）颜色淡化，不参与色阶和排名。"
           : " Low-sample regions (n<30) are faded and excluded from the scale and rankings.";
       }
+      var conf = current.limitConf;
+      var limit = scale.max;
       legendEl.innerHTML =
         '<div class="amap-gradient" style="background:linear-gradient(90deg,' + COLORS.join(",") + ')"></div>' +
-        '<div class="amap-scale"><span>' + fmtPct(scale.min) + '</span><span>' + fmtPct(scale.max) + '</span></div>' +
+        '<div class="amap-scale"><span>0%</span><span class="amap-limit-value">' + fmtPct(limit) + '</span></div>' +
+        '<label class="amap-range"><span>' + (zh ? "色阶上限" : "Colour limit") + '</span>' +
+        '<input type="range" min="' + conf.min + '" max="' + conf.max + '" step="' + conf.step +
+        '" value="' + limit + '" aria-label="' + (zh ? "色阶上限" : "Colour limit") + '">' +
+        '<b class="amap-limit-label">' + fmtPct(limit) + '</b></label>' +
         '<div class="amap-legend-note">' + esc(note) + '</div>';
+      var slider = legendEl.querySelector('input[type="range"]');
+      if (slider) {
+        slider.oninput = function () {
+          var v = Number(slider.value);
+          if (!Number.isFinite(v) || v <= 0) return;
+          current.limit = v;
+          current.scale.max = v;
+          Object.keys(current.paths).forEach(function (code) {
+            var path = current.paths[code];
+            var area = current.ds.areas[code];
+            if (!area) return;
+            var value = area.values[current.metric];
+            if (Number.isFinite(value)) path.setAttribute("fill", colorAt(value, 0, v));
+          });
+          var lv = legendEl.querySelector(".amap-limit-value");
+          var ll = legendEl.querySelector(".amap-limit-label");
+          if (lv) lv.textContent = fmtPct(v);
+          if (ll) ll.textContent = fmtPct(v);
+          var cr = coverageEl.querySelector(".amap-color-range");
+          if (cr) cr.textContent = "0% – " + fmtPct(v);
+          saveLimit(current.limitKey, v);
+        };
+      }
     }
 
     function renderCoverage(ds, map, metric) {
@@ -534,8 +608,8 @@
         : (zh ? "个省级地区" : "province-level regions");
       coverageEl.innerHTML =
         '<div>' + (zh ? "有数据 " : "Data available for ") + count + " / " + map.features.length + " " + label + '</div>' +
-        '<div>' + (zh ? "颜色范围 " : "Colour range ") +
-        fmtPct(current ? current.scale.min : 0) + " – " + fmtPct(current ? current.scale.max : 0) + '</div>';
+        '<div>' + (zh ? "色阶 " : "Colour scale ") +
+        '<span class="amap-color-range">0% – ' + fmtPct(current ? current.scale.max : 0) + '</span></div>';
     }
 
     function createRankGroup(title, rows, key) {
@@ -575,6 +649,84 @@
       });
     }
 
+    function pieItems(area) {
+      var keys;
+      if (ui.tab === "y") keys = ["NO", "C", "D", "Q", "R", "OTHER"];
+      else if (ui.tab === "mt") keys = ["M7M10", "D", "C", "G", "Z", "E", "Q", "Nstar", "A", "B", "F", "R", "H", "Nother"];
+      else keys = current.ds.metrics.map(function (m) { return m.key; });
+      var index = {};
+      current.ds.metrics.forEach(function (m, i) { index[m.key] = i; });
+      var items = [];
+      keys.forEach(function (key) {
+        var m = metricOf(current.ds, key);
+        var value = area.values[key];
+        if (Number.isFinite(value) && value > 0) {
+          items.push({
+            key: key,
+            label: m.label[lang] || m.label.zh,
+            value: value,
+            color: PIE_COLORS[(index[key] || 0) % PIE_COLORS.length]
+          });
+        }
+      });
+      items.sort(function (a, b) { return b.value - a.value; });
+      return items;
+    }
+
+    function pieCaption(total) {
+      if (ui.tab === "y") {
+        return zh
+          ? "饼图为可相加的一级大类（零值不显示）；N、O、C 下游细分见下方。"
+          : "Pie uses additive major groups (zeros hidden); N/O/C subclades are below.";
+      }
+      if (ui.tab === "mt") {
+        return zh
+          ? "饼图为 M / N 下游各类（零值不显示）；M大支、N大支合计见下方。"
+          : "Pie uses M/N sub-haplogroups (zeros hidden); macro totals are below.";
+      }
+      var text = zh ? "饼图为该地区所列成分（零值不显示）。" : "Pie uses the listed components for this region (zeros hidden).";
+      if (Math.abs(total - 100) > 0.5) {
+        text += zh
+          ? " 所列合计 " + fmtPct(total) + "，按相对比例绘制。"
+          : " Listed sum " + fmtPct(total) + "; slices are normalised.";
+      }
+      return text;
+    }
+
+    function renderPieHtml(area) {
+      var items = pieItems(area);
+      var total = items.reduce(function (s, it) { return s + it.value; }, 0);
+      if (!(total > 0)) {
+        return '<div class="amap-pie-empty">' + (zh ? "该地区没有可绘制的成分。" : "No components to plot for this region.") + '</div>';
+      }
+      var r = 68, C = 2 * Math.PI * r, offset = 0, shapes = "";
+      items.forEach(function (it) {
+        var frac = it.value / total;
+        var dash = C * frac;
+        shapes += '<circle class="amap-pie-slice" cx="100" cy="100" r="' + r +
+          '" stroke="' + it.color + '" stroke-dasharray="' + dash.toFixed(3) + ' ' +
+          Math.max(0, C - dash).toFixed(3) + '" stroke-dashoffset="' + (-offset * C).toFixed(3) + '"></circle>';
+        offset += frac;
+      });
+      var legend = items.map(function (it) {
+        return '<div class="amap-pie-item' + (it.key === current.metric ? " current" : "") + '">' +
+          '<span class="amap-pie-dot" style="background:' + it.color + '"></span>' +
+          '<span class="nm" title="' + esc(it.label) + '">' + esc(it.label) + '</span>' +
+          '<b>' + fmtPct(it.value) + '</b></div>';
+      }).join("");
+      return '<div class="amap-pie-block">' +
+        '<svg class="amap-pie" viewBox="0 0 200 200" role="img" aria-label="' +
+        esc(zh ? "成分构成饼图" : "Composition pie chart") + '">' +
+        '<circle class="amap-pie-track" cx="100" cy="100" r="' + r + '"></circle>' +
+        '<g transform="rotate(-90 100 100)">' + shapes + '</g>' +
+        '<text class="amap-pie-value" x="100" y="96" text-anchor="middle">' + esc(fmtPct(total)) + '</text>' +
+        '<text class="amap-pie-label" x="100" y="118" text-anchor="middle">' +
+        esc(zh ? "所列合计" : "Listed total") + '</text></svg>' +
+        '<div class="amap-pie-legend">' + legend + '</div>' +
+        '<div class="amap-pie-caption">' + esc(pieCaption(total)) + '</div>' +
+        '</div>';
+    }
+
     function renderDetail() {
       if (!current) return;
       if (!current.selectedCode) {
@@ -602,6 +754,7 @@
       if (meta.length) html += '<div class="amap-detail-meta">' + esc(meta.join(" · ")) + '</div>';
       html += '<div class="amap-detail-main"><b>' + fmtPct(area.values[current.metric]) + '</b><span>' +
         esc(current.metricLabel) + '</span></div>';
+      html += '<div class="amap-pie-title">' + (zh ? "成分构成" : "Composition") + '</div>' + renderPieHtml(area);
 
       var groups = {};
       var order = [];
@@ -692,7 +845,7 @@
           ctx.fillRect(pad, ly, W - 2 * pad, 16);
           ctx.fillStyle = muted;
           ctx.font = "400 20px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
-          ctx.fillText(fmtPct(current.scale.min), pad, ly + 46);
+          ctx.fillText("0%", pad, ly + 46);
           ctx.textAlign = "right";
           ctx.fillText(fmtPct(current.scale.max), W - pad, ly + 46);
           ctx.textAlign = "left";
@@ -702,10 +855,10 @@
             ctx.drawImage(qrImage, W - pad - qrSize, ly + 110, qrSize, qrSize);
             ctx.font = "600 24px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
             ctx.fillStyle = fg;
-            ctx.fillText(zh ? "扫码打开 · 基因实验室" : "Scan · Gene Lab", pad, ly + 152);
+            ctx.fillText(zh ? "扫码打开 · 基因实验室3" : "Scan · Gene Lab 3", pad, ly + 152);
             ctx.font = "400 19px 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif";
             ctx.fillStyle = muted;
-            ctx.fillText("sjqlab.top/gene-lab-3/", pad, ly + 186);
+            ctx.fillText("sjqlab.top/gene-lab-4/", pad, ly + 186);
             ctx.fillText(zh ? "看你的父系 / 母系 / 常染地图" : "Explore the ancestry maps", pad, ly + 218);
           }
           c.toBlob(function (blob) {
@@ -876,15 +1029,27 @@
       else if (ui.tab === "mt") ui.mtMetric = metric.key;
       else ui.autoMetrics[ui.autoSource] = metric.key;
       var minSample = ((ui.tab === "y" && ui.yScope === "han") || ui.tab === "mt") ? 30 : 0;
-      var scale = scaleOf(def.ds, metric.key, minSample);
+      var range = scaleOf(def.ds, metric.key, minSample);
       var sorted = sortedRanks(def.ds, metric.key, minSample);
       var map = maps[def.level];
+      var limitKey = ui.tab === "y"
+        ? "y|" + ui.yScope + "|" + metric.key
+        : ui.tab === "mt" ? "mt|" + metric.key : "auto|" + ui.autoSource + "|" + metric.key;
+      var limitConf = limitConfigFor(range.max);
+      var limit = limitStore[limitKey];
+      if (!Number.isFinite(limit)) limit = limitConf.fallback;
+      limit = Math.min(limitConf.max, Math.max(limitConf.min, limit));
+      var scale = { min: 0, max: limit };
       current = {
         ds: def.ds,
         map: map,
         metric: metric.key,
         metricLabel: metric.label[lang] || metric.label.zh,
         scale: scale,
+        observed: range,
+        limit: limit,
+        limitConf: limitConf,
+        limitKey: limitKey,
         title: "",
         subtitle: "",
         svg: null,
