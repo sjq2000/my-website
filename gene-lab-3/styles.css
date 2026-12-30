@@ -146,6 +146,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .report-price strong { color: var(--text); font-size: 34px; line-height: 1.25; }
 .report-offer-contents { margin: 9px 0 12px; padding-inline-start: 17px; color: var(--muted); font-size: 13px; }
 .report-offer-contents li::marker { color: var(--accent); }
+.report-slogan { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
 .report-offer button { width: 100%; border-color: var(--line-strong); font-weight: 700; }
 .report-offer button:not(:disabled):hover { border-color: var(--accent); }
 .report-offer button:disabled { opacity: .6; cursor: default; }

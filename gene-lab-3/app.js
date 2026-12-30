@@ -16,7 +16,7 @@ const I18N = {
     planFree: "免费预览", planPro: "开发者模式",
     developer: "开发者", developerExit: "退出开发者模式", developerCode: "开发者口令", developerUnlock: "解锁",
     developerInvalid: "口令错误，请重试。", developerUnavailable: "当前浏览器无法校验口令。",
-    lab: "基因分析实验室", labName: "基因", labAccent: "分析实验室",
+    lab: "基因实验室1·外国", labName: "基因", labAccent: "分析实验室",
     tools: "分析工具", advanced: "高级工作台",
     fitSample: "用当前样本拟合", distanceSample: "用当前样本比距离",
     addSample: "添加样本", sampleStorageError: "浏览器无法保存当前样本，请在高级工作台粘贴坐标。",
@@ -24,6 +24,7 @@ const I18N = {
     closest: "最接近", distance: "距离", tier: "接近度", rank: "#",
     reportUnavailable: "基因报告支付通道准备中。",
     reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
+    reportSlogan: "致力于做全中国第一的分子人类学网站——参考数据与分析模型持续更新，让每一份报告更完整、更准确。",
     reportBuy: "解锁完整报告 · ¥29", reportPaid: "已解锁", reportRetry: "重新验证付款", reportNewCheckout: "重新付款",
     reportSupport: "如有特殊情况，没解锁报告，抖音联系@珏清TV",
     reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
@@ -136,7 +137,7 @@ const I18N = {
     planFree: "FREE PREVIEW", planPro: "DEVELOPER MODE",
     developer: "Developer", developerExit: "Exit developer mode", developerCode: "Developer passcode", developerUnlock: "Unlock",
     developerInvalid: "Incorrect passcode. Try again.", developerUnavailable: "This browser could not check the passcode.",
-    lab: "Genetic Analysis Lab", labName: "Genetic ", labAccent: "Analysis Lab",
+    lab: "Gene Lab 1 · International", labName: "Genetic ", labAccent: "Analysis Lab",
     tools: "Analysis tools", advanced: "Advanced workbench",
     fitSample: "Fit current sample", distanceSample: "Compare current sample",
     addSample: "Add a sample", sampleStorageError: "The browser could not save this sample. Paste its coordinates in the advanced workbench.",
@@ -144,6 +145,7 @@ const I18N = {
     closest: "Closest", distance: "Distance", tier: "Proximity", rank: "#",
     reportUnavailable: "Checkout for the genetic report is being set up.",
     reportOffer: "Pay once to unlock the full matches, ancestry breakdown and heatmap for this sample.",
+    reportSlogan: "Committed to building China’s #1 molecular anthropology website — reference data and analytical models are continuously updated, making every report more complete and accurate.",
     reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again", reportNewCheckout: "Pay again with a new checkout",
     reportSupport: "If you paid but the report is still locked, contact @珏清TV on Douyin.",
     reportIntro: "Use G25 coordinates or family origins to see which reference populations are closest to you. Preview your results for free.",
@@ -1960,6 +1962,7 @@ function viewDashboard(startPage = false) {
     offer.append(el("p", "report-offer-unlocked", t.reportPaid));
   } else if (reportReady) {
     const checkout = reportCheckout.status;
+    offer.append(el("p", "report-slogan", t.reportSlogan));
     const buy = el("button", "btn", needsPaymentRetry(checkout.status) ? t.reportRetry : t.reportPurchase);
     buy.id = "dashboardPayReport";
     buy.type = "button";
