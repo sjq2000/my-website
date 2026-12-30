@@ -2,7 +2,7 @@
   "use strict";
 
   var NS = "http://www.w3.org/2000/svg";
-  var DATA_URL = "assets/data/ancestrymap/maps.json?v=2";
+  var DATA_URL = "assets/data/ancestrymap/maps.json?v=3";
   var PROV_URL = "assets/data/china/geo_china_prov.json";
   var CITY_URL = "assets/data/china/geo_china_cities.json";
   var UI_KEY = "gl3-ancestry-map-ui";
@@ -653,7 +653,7 @@
     function pieItems(area) {
       var keys;
       if (ui.tab === "y") keys = ["NO", "C", "D", "Q", "R", "OTHER"];
-      else if (ui.tab === "mt") keys = ["D", "C", "G", "Z", "E", "Q", "M7M10", "Nstar", "A", "B", "F", "R", "H", "Nother"];
+      else if (ui.tab === "mt") keys = ["M7", "D", "C", "G", "Z", "E", "Q", "M7M10", "Nstar", "A", "B", "F", "R", "H", "Nother"];
       else keys = current.ds.metrics.map(function (m) { return m.key; });
       var index = {};
       current.ds.metrics.forEach(function (m, i) { index[m.key] = i; });
@@ -682,8 +682,8 @@
       }
       if (ui.tab === "mt") {
         return zh
-          ? "饼图为 M / N 下游各类（零值不显示）。M其他=M大支−D−C−G−Z−E−Q；N其他=N大支−N*−A−B−F−R−H。C/Z 属 M8，E 属 M9，源表均单列。"
-          : "Pie uses M/N sub-haplogroups (zeros hidden). M other = M total − D−C−G−Z−E−Q; N other = N total − N*−A−B−F−R−H. C/Z sit under M8; E under M9.";
+          ? "饼图为 M / N 下游各类（零值不显示）。M其他=M大支−M7−D−C−G−Z−E−Q；N其他=N大支−N*−A−B−F−R−H。C/Z 属 M8，E 属 M9，源表均单列。"
+          : "Pie uses M/N sub-haplogroups (zeros hidden). M other = M total − M7−D−C−G−Z−E−Q; N other = N total − N*−A−B−F−R−H. C/Z sit under M8; E under M9.";
       }
       var text = zh ? "饼图为该地区所列成分（零值不显示）。" : "Pie uses the listed components for this region (zeros hidden).";
       if (Math.abs(total - 100) > 0.5) {
