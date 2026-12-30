@@ -61,6 +61,7 @@
   let singleAction = () => {};
   function plans() {
     const body = shell(tr('选择报告方案', 'Choose a report plan'));
+    node(body, 'p', tr('致力于做全中国第一的分子人类学网站——参考数据与分析模型持续更新，让每一份报告更完整、更准确。', 'Committed to building China’s #1 molecular anthropology website — reference data and analytical models are continuously updated, making every report more complete and accurate.'), 'membership-note');
     const grid = node(body, 'div', '', 'membership-plans');
     const single = node(grid, 'section', '', 'membership-card');
     node(single, 'h3', tr('普通版', 'Single report')); node(single, 'p', singlePrice(), 'membership-price');

@@ -2181,7 +2181,8 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
   }
   const message = el("p", "comp-msg");
   message.setAttribute("role", "status");
-  form.append(modelField, nameField, grid, actions, message);
+  if (autoCheckout) form.append(modelField, nameField, grid, el("p", "report-slogan", t.reportSlogan), actions, message);
+  else form.append(modelField, nameField, grid, actions, message);
 
   function drawComponents() {
     const percentages = draft.percentages[draft.model] ??= [];
@@ -2352,6 +2353,7 @@ function viewUpload() {
   const browse = el("button", "btn ghost", t.browseLibrary);
   browse.onclick = openPicker;
   bar.append(bLoad, fileBtn, bSave, browse, fileInput);
+  c1.appendChild(el("p", "report-slogan", t.reportSlogan));
   c1.appendChild(bar);
   own.append(ownTitle, c1);
   if (uploadMode === "g25") wrap.append(own);
@@ -2443,6 +2445,7 @@ function viewUpload() {
     render();
   };
   bar2.append(bEst, bSaveEstimate, bClear);
+  c2.appendChild(el("p", "report-slogan", t.reportSlogan));
   c2.appendChild(bar2);
   if (uploadMode === "estimate") { const sec = el("section", "upload-source"); sec.append(c2); wrap.append(sec); }
 
