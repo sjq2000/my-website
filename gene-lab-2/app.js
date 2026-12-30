@@ -24,7 +24,7 @@ const I18N = {
     reportOffer: "一次付款解锁当前样本的完整匹配、祖源成分拆解和热力图。",
     reportBuy: "解锁完整报告 · ¥24", reportPaid: "已解锁", reportRetry: "重新验证付款",
     reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
-    reportStart: "获取报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本", privateAnalysis: "私人分析",
+    reportStart: "获取报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本", privateAnalysis: "宗亲分析",
     reportComplete: "完整祖源报告", reportPrice: "¥24", reportOneTime: "一次性付款",
     reportPurchase: "购买完整报告", reportContents: "报告内容", reportFullMatches: "完整人群匹配",
     reportPayStatus: {
@@ -110,7 +110,7 @@ const I18N = {
     reportOffer: "Pay once to unlock the full matches, ancestry breakdown and heatmap for this sample.",
     reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again",
     reportIntro: "Use G25 coordinates or family origins to see which reference populations are closest to you. Preview your results for free.",
-    reportStart: "Get your report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report", privateAnalysis: "Private analysis",
+    reportStart: "Get your report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report", privateAnalysis: "Kinship analysis",
     reportComplete: "Full ancestry report", reportPrice: "US$9", reportOneTime: "One-time payment",
     reportPurchase: "Buy full report", reportContents: "What’s in the report", reportFullMatches: "Full population matches",
     reportPayStatus: {
