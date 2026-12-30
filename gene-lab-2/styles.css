@@ -325,6 +325,11 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .workbench-link { text-decoration: none; }
 .report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .report-actions .btn { display: inline-flex; align-items: center; }
+.report-actions .private-analysis {
+  color: var(--accent); border-color: var(--line-strong); background: transparent;
+  font-weight: 600; text-decoration: none; justify-content: center;
+}
+.report-actions .private-analysis:hover { border-color: var(--accent); background: var(--bg-soft); }
 .report-actions .btn:focus-visible, .workbench-link:focus-visible { outline: 2px solid var(--accent); }
 .workbench-view .page-head { margin-bottom: 12px; }
 .view:has(.workbench-view:not([hidden])) { padding-bottom: 16px; }
@@ -418,6 +423,7 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 #payReport:disabled { opacity: .6; cursor: default; }
 .report-payment-status { margin: 0 0 12px; }
 @media (max-width: 440px) {
+  .report-hero .report-actions .btn { padding-inline: 8px; }
   .lab-toolbar-actions { flex-wrap: wrap; justify-content: flex-end; }
   :is(#payReport, #developerBtn) { padding-inline: 8px; font-size: 11px; }
   .lab-toolbar-actions:has(#payReport:not([hidden])) .plan-badge { display: none; }
