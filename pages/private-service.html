@@ -842,6 +842,18 @@
 
   <link rel="stylesheet" href="../assets/theme-light.css?v=16">
   <script src="../assets/theme.js?v=16"></script>
+  <style>
+    .relative-service { margin-bottom: 24px; }
+    .relative-service p { margin: 10px 0; }
+    .relative-service .relative-price { font-size: 1.5rem; font-weight: 700; color: var(--accent, #1686bd); }
+    .relative-note { font-size: .9rem; opacity: .8; }
+    .relative-preview { margin-top: 18px; }
+    .relative-preview summary { cursor: pointer; font-weight: 600; }
+    .relative-preview h3 { margin: 16px 0 8px; }
+    .relative-scroll { overflow-x: auto; }
+    .relative-scroll table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    .relative-scroll th, .relative-scroll td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #87939a66; white-space: nowrap; }
+  </style>
 </head>
 
 <body>
@@ -931,6 +943,28 @@
     </div>
 
 
+
+    <section class="panel wide-panel relative-service" aria-labelledby="relative-title">
+      <h2 id="relative-title">23魔方宗亲数据获取</h2>
+      <p>整理宗亲常染成分、亲缘对比及籍贯分布，提供 Excel 表格。</p>
+      <p class="relative-price">39 元 / 次</p>
+      <p>请提供你的 23魔方账号标识，通过抖音私信联系我。具体可获取的数据范围需根据账号权限确认。</p>
+      <p>抖音联系 @珏清TV</p>
+      <p class="relative-note">请勿发送密码或短信验证码。涉及他人信息时，请先取得对方同意。</p>
+      <details class="relative-preview">
+        <summary>查看表格样例</summary>
+        <p>以下为虚构演示数据，仅展示表格格式。</p>
+        <h3>亲属常染成分</h3>
+        <div class="relative-scroll"><table><thead><tr><th>序号</th><th>姓名</th><th>共祖(cM)</th><th>南方汉族·我</th><th>南方汉族·对方</th><th>南方汉族·差</th></tr></thead><tbody>
+          <tr><td>1</td><td>示例 A</td><td>18.10</td><td>45.00</td><td>42.00</td><td>3.00</td></tr>
+          <tr><td>2</td><td>示例 B</td><td>7.01</td><td>45.00</td><td>47.00</td><td>-2.00</td></tr>
+        </tbody></table></div>
+        <h3>籍贯地分布</h3>
+        <div class="relative-scroll"><table><thead><tr><th>省份</th><th>人数</th><th>占比</th></tr></thead><tbody>
+          <tr><td>浙江</td><td>12</td><td>40%</td></tr><tr><td>江苏</td><td>9</td><td>30%</td></tr><tr><td>其他</td><td>9</td><td>30%</td></tr>
+        </tbody></table></div>
+      </details>
+    </section>
 
     <div class="section-grid">
 
@@ -1088,7 +1122,7 @@
 
   </script>
 
-  <script src="../assets/i18n.js?v=nav-3"></script>
+  <script src="../assets/i18n.js?v=relative-service-1"></script>
 
 </body>
 
