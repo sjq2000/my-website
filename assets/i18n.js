@@ -61,6 +61,7 @@
     "再次核对付款": "Check Payment Again",
     "生理年龄计算器": "Biological Age Calculator",
     "基因分析实验室": "Genetic Analysis Lab",
+    "基因实验室1·外国": "Gene Lab 1 · International",
     "基因坐标实验室": "Genetic Coordinates Lab",
     "高级工作台": "Advanced Workbench",
     "返回报告总览": "Back to report",
