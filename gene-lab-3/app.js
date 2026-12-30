@@ -39,20 +39,32 @@ const I18N = {
       storage: "浏览器无法保存付款信息。若已扣款，请保留 Stripe 收据。"
     },
     breakdownTitle: "祖源成分拆解", breakdownSub: "选一套参考模型，比较当前样本的 G25 拟合比例。",
-    breakdownPageSub: "23魔方以祖先地级市直接计算、少数民族用 G25 反推；祖源成分按 G25 拟合。",
-    breakdownTabMofang: "23魔方成分", breakdownTabOther: "祖源成分", otherBreakdownTitle: "祖源成分",
+    breakdownPageSub: "23魔方以祖先地级市直接计算、少数民族用 G25 反推；祖源成分按 G25 拟合；微基因成分按输入直接显示或由23魔方换算。",
+    breakdownTabMofang: "23魔方成分", breakdownTabOther: "祖源成分", breakdownTabWegene: "微基因成分", otherBreakdownTitle: "祖源成分",
     mofangComponentsTitle: "23魔方成分", mofangComponentsSub: "地级市直接用23魔方表；少数民族用G25反推",
+    mofangInputSub: "用户输入的23魔方12项原样显示",
+    mofangFromWegeneSub: "由微基因按统计公式反推",
     mofangLoading: "正在加载23魔方数据…",
-    mofangNoOrigins: "还没有祖先来源输入",
-    mofangNoOriginsHint: "到「上传 / 坐标 → 两者都没有 → 祖源估算」选择地级市或少数民族，生成样本后这里会直接计算。地级市用23魔方表，少数民族用G25反推。",
+    mofangNoOrigins: "当前样本没有可用于23魔方成分的数据",
+    mofangNoOriginsHint: "可在「上传 / 坐标 → 两者都没有 → 祖源估算」选择地级市或少数民族，或在「有23魔方/微基因数据」输入原始成分。",
     mofangNoCityMatch: "输入里没有可用于23魔方计算的来源",
     mofangCityAverage: n => `按 ${n} 个地级市等权平均`,
     mofangSourceAverage: n => `按 ${n} 个来源等权平均`,
     mofangInferredNote: names => `G25 反推：${names}`,
     mofangExcluded: names => `未计入：${names}`,
     mofangSourceNote: "数据：地级市用 23魔方各地汉族血统成分统计（336 行），少数民族用 G25 反推。12 项按合计归一化绘制扇区，标签为各来源的百分比。",
+    mofangInputNote: "数据：用户输入的23魔方12项原始百分比。",
+    mofangFromWegeneNote: "由微基因15项按 MD 统计公式反推23魔方；东南亚、中亚缺少输入按0处理；负值截0并归一，非实测值。",
     mofangLockedNote: n => `解锁后查看其余 ${n} 项`,
     mofangGoInput: "去输入祖先来源",
+    wegeneComponentsTitle: "微基因成分", wegeneComponentsSub: "微基因输入直接显示；23魔方结果按公式换算",
+    wegeneInputSub: "用户输入的微基因15项原样显示",
+    wegeneFromMofangSub: "由23魔方按统计公式换算",
+    wegeneNoData: "当前样本没有可用于微基因成分的数据",
+    wegeneNoDataHint: "可在「上传 / 坐标 → 有23魔方/微基因数据」输入原始成分，或先选择祖先来源。",
+    wegeneGoInput: "去输入23魔方/微基因数据",
+    wegeneInputNote: "数据：用户输入的微基因15项原始百分比（含维吾尔族，不含东南亚）。",
+    wegeneFromMofangNote: "由23魔方按 MD 统计公式换算的可转换15项（含东南亚，不含维吾尔族）；负值截0并归一，非实测值。",
     autoModel: "自动选择区域模型", modelResolved: "本次模型", showComponents: "显示全部成分",
     modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "时期模型",
     legacyModel: "23魔方原成分模型", residualUnits: "G25 距离 × 100",
@@ -144,20 +156,32 @@ const I18N = {
       storage: "The browser could not save your payment information. Keep your Stripe receipt if you were charged."
     },
     breakdownTitle: "Ancestral breakdown", breakdownSub: "Choose a reference model to fit the current sample’s G25 coordinates.",
-    breakdownPageSub: "23Mofang uses ancestor prefecture cities directly and G25 inference for minorities; ancestry components fit G25 coordinates.",
-    breakdownTabMofang: "23Mofang components", breakdownTabOther: "Ancestry components", otherBreakdownTitle: "Ancestry components",
+    breakdownPageSub: "23Mofang uses ancestor prefecture cities directly and G25 inference for minorities; ancestry components fit G25 coordinates; WeGene components are shown directly or converted from 23Mofang.",
+    breakdownTabMofang: "23Mofang components", breakdownTabOther: "Ancestry components", breakdownTabWegene: "WeGene components", otherBreakdownTitle: "Ancestry components",
     mofangComponentsTitle: "23Mofang components", mofangComponentsSub: "Prefecture cities use the 23Mofang table; minorities use G25 inference",
+    mofangInputSub: "User-entered 12 23Mofang components shown as-is",
+    mofangFromWegeneSub: "Inferred from WeGene by statistical formulas",
     mofangLoading: "Loading 23Mofang data…",
-    mofangNoOrigins: "No ancestor origins yet",
-    mofangNoOriginsHint: "Go to Upload / coordinates → I have neither → Ancestry estimate, choose prefecture-level cities or ethnic minorities and generate a sample. Cities use the 23Mofang table; minorities use G25 inference.",
+    mofangNoOrigins: "No data available for 23Mofang components in this sample",
+    mofangNoOriginsHint: "Choose prefecture-level cities or ethnic minorities under Upload / coordinates → I have neither → Ancestry estimate, or enter original components under I have 23Mofang / WeGene data.",
     mofangNoCityMatch: "No usable sources for the 23Mofang calculation",
     mofangCityAverage: n => `Equal-weight average of ${n} prefecture-level cities`,
     mofangSourceAverage: n => `Equal-weight average of ${n} sources`,
     mofangInferredNote: names => `G25 inference: ${names}`,
     mofangExcluded: names => `Excluded: ${names}`,
     mofangSourceNote: "Data: prefecture cities use the 23Mofang Han ancestry components table (336 rows); minorities use G25 inference. Pie sectors are normalized to the 12-component total; labels show each source's percentages.",
+    mofangInputNote: "Data: user-entered 23Mofang 12-component percentages.",
+    mofangFromWegeneNote: "Inferred from the 15 WeGene inputs using the MD statistical formulas; missing Southeast Asian and Central Asian inputs are treated as 0; negative values clipped to 0 and normalized; not a measured result.",
     mofangLockedNote: n => `Unlock to see the remaining ${n} components`,
     mofangGoInput: "Enter ancestor origins",
+    wegeneComponentsTitle: "WeGene components", wegeneComponentsSub: "WeGene input shown directly; 23Mofang results converted by formulas",
+    wegeneInputSub: "User-entered 15 WeGene components shown as-is",
+    wegeneFromMofangSub: "Converted from 23Mofang by statistical formulas",
+    wegeneNoData: "No data available for WeGene components in this sample",
+    wegeneNoDataHint: "Enter original components under Upload / coordinates → I have 23Mofang / WeGene data, or choose ancestor origins first.",
+    wegeneGoInput: "Enter 23Mofang / WeGene data",
+    wegeneInputNote: "Data: user-entered 15 WeGene components (includes Uyghur, excludes Southeast Asian).",
+    wegeneFromMofangNote: "15 convertible WeGene components converted from 23Mofang using the MD statistical formulas (includes Southeast Asian, excludes Uyghur); negative values clipped to 0 and normalized; not a measured result.",
     autoModel: "Automatic regional model", modelResolved: "Selected model", showComponents: "Show all components",
     modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Period models",
     legacyModel: "23Mofang legacy components", residualUnits: "G25 distance × 100",
@@ -243,6 +267,7 @@ const returningFromCheckout = new URLSearchParams(location.search).has("session_
 const developerSessionKey = "gl2-developer-mode";
 const savedSamplesKey = "gl2-saved";
 const originsKey = "gl2-sample-origins";
+const compositionKey = "gl2-sample-composition";
 const developerCodeHash = "4d03379df7384f230598324fcfecd1c5010a454832755a24f39cbef9c6d0f5e2";
 const demoPrefix = "Han_Zhejiang_Hangzhou";
 const freeMatchLimit = 5;
@@ -257,7 +282,7 @@ function developerModeFromSession() {
 }
 
 function readActiveSample() {
-  let sample = restoreOrigins(SJQGeneSample.read());
+  let sample = restoreComposition(restoreOrigins(SJQGeneSample.read()));
   if (LS.get("gl2-seeded", false) && sample?.src === "modern_worldgenetics" && sample.name.startsWith(demoPrefix)) {
     sample = { ...sample, src: "demo" };
   }
@@ -295,6 +320,32 @@ function restoreOrigins(sample) {
   if (!sample || (Array.isArray(sample.origins) && sample.origins.length)) return sample;
   const record = storedOrigins().find(item => item.signature === sampleOriginsSignature(sample));
   return record ? { ...sample, origins: record.origins.filter(name => typeof name === "string") } : sample;
+}
+
+function storedCompositions() {
+  const records = LS.get(compositionKey, []);
+  return Array.isArray(records)
+    ? records.filter(record => record && typeof record.signature === "string" &&
+        (record.model === "mofang" || record.model === "wegene") &&
+        Array.isArray(record.values) && record.values.length && record.values.every(Number.isFinite))
+    : [];
+}
+
+function rememberComposition(sample) {
+  const composition = sample?.composition;
+  if (!composition || (composition.model !== "mofang" && composition.model !== "wegene") ||
+      !Array.isArray(composition.values)) return;
+  const values = composition.values.map(Number);
+  if (!values.length || !values.every(Number.isFinite)) return;
+  const signature = sampleOriginsSignature(sample);
+  const records = storedCompositions().filter(record => record.signature !== signature);
+  LS.set(compositionKey, [{ signature, model: composition.model, values }, ...records].slice(0, 30));
+}
+
+function restoreComposition(sample) {
+  if (!sample || sample.composition) return sample;
+  const record = storedCompositions().find(item => item.signature === sampleOriginsSignature(sample));
+  return record ? { ...sample, composition: { model: record.model, values: record.values.slice() } } : sample;
 }
 
 const state = {
@@ -533,6 +584,7 @@ function savedSamples() {
 
 function saveSample(sample) {
   rememberOrigins(sample);
+  rememberComposition(sample);
   const records = [{ name: sample.name, v: sample.v, ts: Date.now() }, ...savedSamples()].slice(0, 30);
   toast(LS.set(savedSamplesKey, records) ? T().sampleSaved : T().saveSampleError);
 }
@@ -542,6 +594,7 @@ function autoSavePaidSample() {
   if (!s || s.src === "demo") return;
   if (!reportCheckout.status.unlocked) return;
   rememberOrigins(s);
+  rememberComposition(s);
   const records = savedSamples();
   if (records.some(r => r.name === s.name && r.v.every((x, i) => x === s.v[i]))) return;
   LS.set(savedSamplesKey, [{ name: s.name, v: s.v, ts: Date.now() }, ...records].slice(0, 30));
@@ -1339,11 +1392,129 @@ function mofangCityRow(city) {
   return state.mofangCities.rows.find(row => row.province === city.prov && row.name === shortName) || null;
 }
 
+const WEGENE_FROM_MOFANG = [
+  ["北方汉族", -35.698, { "北汉": 1.198, "南汉": 0.628 }],
+  ["南方汉族", 7.134, { "南汉": 0.756, "北汉": -0.074 }],
+  ["蒙古语族群", 2.913, { "蒙通": 1.217, "雅库特": 15.204, "布里亚特": 18.609, "维吾尔": 0.422 }],
+  ["傣族", -0.135, { "傣": 0.344, "拉祜": 0.214 }],
+  ["拉祜族", 0.030, { "拉祜": 0.588, "傣": -0.003 }],
+  ["纳西/彝族", 0.485, { "藏缅": 0.853, "拉祜": 0.806 }],
+  ["高山族群", -0.048, { "傣": 0.162, "南汉": 0.020 }],
+  ["东南亚", -0.103, { "傣": 0.284, "拉祜": 0.770 }],
+  ["畲族", 0.376, { "苗瑶": 0.037, "南汉": 0.005 }],
+  ["韩国人", 0.288, { "朝鲜": 0.189, "日本": 0.322 }],
+  ["藏族", 0.294, { "藏缅": 0.139, "傣": -0.020 }],
+  ["苗瑶语族群", -0.201, { "苗瑶": 0.246, "拉祜": 0.062 }],
+  ["日本人", 0.021, { "日本": 4.177, "朝鲜": 0.639 }],
+  ["通古斯族群", 0.162, { "蒙通": 0.803, "雅库特": 4.144, "布里亚特": -10.275 }],
+  ["雅库特人", -0.030, { "雅库特": 4.192, "蒙通": 0.736, "布里亚特": -10.352 }]
+];
+
+const MOFANG_FROM_WEGENE = [
+  ["北汉", 51.857, { "北方汉族": 0.503, "南方汉族": -0.837 }],
+  ["南汉", 7.076, { "南方汉族": 1.070, "北方汉族": -0.093 }],
+  ["藏缅", -0.221, { "纳西/彝族": 0.775, "藏族": 0.836 }],
+  ["傣", 0.521, { "傣族": 3.294, "东南亚": -0.756 }],
+  ["拉祜", 0.037, { "拉祜族": 1.551 }],
+  ["苗瑶", 0.822, { "苗瑶语族群": 2.502, "畲族": 0.896 }],
+  ["朝鲜", 0.118, { "韩国人": 2.528, "日本人": 0.036 }],
+  ["蒙通", 0.040, { "蒙古语族群": 0.088, "通古斯族群": 0.252 }],
+  ["维吾尔", 0.373, { "维吾尔族": 0.330, "中亚": 0.152 }],
+  ["雅库特", -0.034, { "雅库特人": 0.012, "蒙古语族群": 0.024, "通古斯族群": -0.007 }],
+  ["布里亚特", -0.007, { "蒙古语族群": 0.013, "通古斯族群": -0.019 }],
+  ["日本", -0.081, { "日本人": 0.074, "韩国人": 0.187 }]
+];
+
+const WEGENE_MD_TO_SITE = { "苗瑶语族群": "苗瑶", "通古斯族群": "通古斯", "雅库特人": "雅库特" };
+const WEGENE_SITE_TO_MD = { "苗瑶": "苗瑶语族群", "通古斯": "通古斯族群", "雅库特": "雅库特人" };
+
+function normalizeConverted(entries) {
+  const clipped = entries.map(entry => ({ ...entry, value: Math.max(0, Number(entry.value) || 0) }));
+  const total = clipped.reduce((sum, entry) => sum + entry.value, 0);
+  return clipped.map(entry => ({ ...entry, value: total > 0 ? entry.value / total : 0 }));
+}
+
+function applyLinearConversion(formulas, inputs) {
+  const entries = formulas.map(([label, intercept, terms]) => {
+    let value = intercept;
+    for (const [name, coefficient] of Object.entries(terms)) value += coefficient * (Number(inputs[name]) || 0);
+    return { label, value };
+  });
+  return normalizeConverted(entries);
+}
+
+function convertMofangToWegene(inputs) {
+  return applyLinearConversion(WEGENE_FROM_MOFANG, inputs);
+}
+
+function convertWegeneToMofang(inputs) {
+  const normalized = {};
+  for (const [label, value] of Object.entries(inputs)) normalized[WEGENE_SITE_TO_MD[label] || label] = value;
+  return applyLinearConversion(MOFANG_FROM_WEGENE, normalized);
+}
+
+function directComposition() {
+  const composition = state.sample?.composition;
+  if (!composition || (composition.model !== "mofang" && composition.model !== "wegene") ||
+      !Array.isArray(composition.values)) return null;
+  const model = state.models?.[composition.model];
+  if (!model?.items || composition.values.length !== model.items.length) return null;
+  return composition;
+}
+
+function compositionInputs(composition) {
+  const model = state.models?.[composition.model];
+  if (!model?.items || composition.values.length !== model.items.length) return null;
+  const inputs = {};
+  model.items.forEach(([label], index) => {
+    inputs[label] = Number(composition.values[index]) || 0;
+  });
+  return inputs;
+}
+
 function directMofangBreakdown() {
-  const origins = Array.isArray(state.sample?.origins) ? state.sample.origins : [];
   const data = state.mofangCities;
+  const composition = directComposition();
+  if (composition) {
+    if (!data?.rows?.length) return { parts: [], used: [], skipped: [], total: 0, source: "none" };
+    const inputs = compositionInputs(composition);
+    if (!inputs) return { parts: [], used: [], skipped: [], total: 0, source: "none" };
+    if (composition.model === "mofang") {
+      const raw = data.metrics.map(metric => ({
+        key: metric.key,
+        zh: metric.zh,
+        en: metric.en,
+        raw: (Number(inputs[metric.zh]) || 0) / 100
+      }));
+      const total = raw.reduce((sum, part) => sum + part.raw, 0);
+      const parts = raw.map(part => ({
+        ...part,
+        displayValue: part.raw,
+        value: total > 0 ? part.raw / total : 0
+      })).sort((a, b) => b.displayValue - a.displayValue);
+      return { parts, used: [], skipped: [], total, source: "mofang-input" };
+    }
+    if (composition.model === "wegene") {
+      const converted = convertWegeneToMofang(inputs);
+      const byLabel = new Map(converted.map(item => [item.label, item.value]));
+      const raw = data.metrics.map(metric => ({
+        key: metric.key,
+        zh: metric.zh,
+        en: metric.en,
+        raw: byLabel.get(metric.zh) || 0
+      }));
+      const total = raw.reduce((sum, part) => sum + part.raw, 0);
+      const parts = raw.map(part => ({
+        ...part,
+        displayValue: part.raw,
+        value: total > 0 ? part.raw / total : 0
+      })).sort((a, b) => b.displayValue - a.displayValue);
+      return { parts, used: [], skipped: [], total, source: "wegene-converted" };
+    }
+  }
+  const origins = Array.isArray(state.sample?.origins) ? state.sample.origins : [];
   if (!origins.length || !data?.rows?.length) {
-    return { parts: [], used: [], skipped: origins.slice(), total: 0 };
+    return { parts: [], used: [], skipped: origins.slice(), total: 0, source: "origins" };
   }
   const componentVectors = new Map((state.models?.mofang?.items || []).map(([label, vector]) => [label, vector]));
   const references = data.metrics.map(metric => {
@@ -1387,7 +1558,7 @@ function directMofangBreakdown() {
       skipped.push(origin);
     }
   }
-  if (!used.length) return { parts: [], used, skipped, total: 0 };
+  if (!used.length) return { parts: [], used, skipped, total: 0, source: "origins" };
   const raw = data.metrics.map((metric, index) => {
     const average = used.length === 1
       ? used[0].fractions[index]
@@ -1400,7 +1571,47 @@ function directMofangBreakdown() {
     displayValue: part.raw,
     value: total > 0 ? part.raw / total : 0
   })).sort((a, b) => b.displayValue - a.displayValue);
-  return { parts, used, skipped, total };
+  return { parts, used, skipped, total, source: "origins" };
+}
+
+function directWegeneBreakdown() {
+  const composition = directComposition();
+  const data = state.mofangCities;
+  const makePart = (label, raw) => ({
+    zh: label,
+    en: componentLabelsEn[label] || label,
+    displayValue: raw,
+    value: raw
+  });
+  if (composition?.model === "wegene") {
+    const model = state.models?.wegene;
+    if (!model?.items) return { parts: [], total: 0, source: "none" };
+    const parts = model.items.map(([label], index) =>
+      makePart(label, (Number(composition.values[index]) || 0) / 100)
+    );
+    const total = parts.reduce((sum, part) => sum + part.displayValue, 0);
+    parts.forEach(part => { part.value = total > 0 ? part.displayValue / total : 0; });
+    parts.sort((a, b) => b.displayValue - a.displayValue);
+    return { parts, total, source: "wegene-input" };
+  }
+  if (!data?.rows?.length) return { parts: [], total: 0, source: "none" };
+  let mofangInputs = null;
+  if (composition?.model === "mofang") {
+    mofangInputs = compositionInputs(composition);
+  } else {
+    const mofang = directMofangBreakdown();
+    if (mofang.source === "origins" && mofang.parts.length) {
+      mofangInputs = {};
+      mofang.parts.forEach(part => {
+        mofangInputs[part.zh] = (part.displayValue ?? part.value) * 100;
+      });
+    }
+  }
+  if (!mofangInputs) return { parts: [], total: 0, source: "none" };
+  const converted = convertMofangToWegene(mofangInputs);
+  const parts = converted.map(entry => makePart(WEGENE_MD_TO_SITE[entry.label] || entry.label, entry.value));
+  parts.sort((a, b) => b.displayValue - a.displayValue);
+  return { parts, total: 1, source: "mofang-converted" };
 }
 
 function openAncestryEstimate() {
@@ -1410,8 +1621,30 @@ function openAncestryEstimate() {
   window.scrollTo(0, 0);
 }
 
+function openCompositionInput() {
+  state.uploadMode = "composition";
+  LS.set("gl2-upload-mode", "composition");
+  showReport("upload");
+  window.scrollTo(0, 0);
+}
+
+function compositionInputActions() {
+  const t = T();
+  const actions = el("div", "row-actions");
+  const ancestry = el("button", "btn ghost", t.mofangGoInput);
+  ancestry.type = "button";
+  ancestry.onclick = openAncestryEstimate;
+  const composition = el("button", "btn ghost", t.wegeneGoInput);
+  composition.type = "button";
+  composition.onclick = openCompositionInput;
+  actions.append(ancestry, composition);
+  return actions;
+}
+
 function activeBreakdownTab() {
-  if (state.breakdownTab === "mofang" || state.breakdownTab === "g25") return state.breakdownTab;
+  if (["mofang", "wegene", "g25"].includes(state.breakdownTab)) return state.breakdownTab;
+  if (state.sample?.composition?.model === "wegene") return "wegene";
+  if (state.sample?.composition?.model === "mofang") return "mofang";
   if (state.sample?.src === "demo") return "g25";
   return Array.isArray(state.sample?.origins) && state.sample.origins.length ? "mofang" : "g25";
 }
@@ -1422,7 +1655,7 @@ function breakdownTabs() {
   const tabs = el("div", "era-switch breakdown-tabs");
   tabs.setAttribute("role", "tablist");
   tabs.setAttribute("aria-label", state.lang === "zh" ? "成分拆解类型" : "Breakdown type");
-  [["g25", t.breakdownTabOther], ["mofang", t.breakdownTabMofang]].forEach(([value, label]) => {
+  [["g25", t.breakdownTabOther], ["mofang", t.breakdownTabMofang], ["wegene", t.breakdownTabWegene]].forEach(([value, label]) => {
     const button = el("button", "era-btn" + (value === current ? " active" : ""), label);
     button.type = "button";
     button.setAttribute("role", "tab");
@@ -1454,49 +1687,43 @@ function mofangCard(preview = false) {
     return card;
   }
   const result = directMofangBreakdown();
+  sub.textContent = result.source === "mofang-input" ? t.mofangInputSub :
+    result.source === "wegene-converted" ? t.mofangFromWegeneSub : t.mofangComponentsSub;
   const origins = Array.isArray(state.sample?.origins) ? state.sample.origins : [];
-  if (!origins.length) {
-    card.appendChild(el("div", "empty", t.mofangNoOrigins));
-    card.appendChild(el("p", "note-line", t.mofangNoOriginsHint));
-    const actions = el("div", "row-actions");
-    const go = el("button", "btn ghost", t.mofangGoInput);
-    go.type = "button";
-    go.onclick = openAncestryEstimate;
-    actions.appendChild(go);
-    card.appendChild(actions);
-    return card;
-  }
-  if (!result.used.length) {
-    card.appendChild(el("div", "empty", t.mofangNoCityMatch));
-    card.appendChild(el("p", "note-line", t.mofangExcluded(result.skipped.join(zh ? "、" : ", "))));
-    const actions = el("div", "row-actions");
-    const go = el("button", "btn ghost", t.mofangGoInput);
-    go.type = "button";
-    go.onclick = openAncestryEstimate;
-    actions.appendChild(go);
-    card.appendChild(actions);
+  if (!result.parts.length) {
+    const emptyText = result.source === "origins" && origins.length ? t.mofangNoCityMatch : t.mofangNoOrigins;
+    card.appendChild(el("div", "empty", emptyText));
+    if (result.source === "origins" && origins.length) {
+      if (result.skipped.length) {
+        card.appendChild(el("p", "note-line", t.mofangExcluded(result.skipped.join(zh ? "、" : ", "))));
+      }
+    } else {
+      card.appendChild(el("p", "note-line", t.mofangNoOriginsHint));
+    }
+    card.appendChild(compositionInputActions());
     return card;
   }
   const inferred = result.used.filter(item => item.type === "minority");
-  if (result.used.length > 1) {
+  if (result.source === "origins" && result.used.length > 1) {
     const sourceNames = result.used.map(item => item.input.replace(/市$/, "")).join(zh ? "、" : ", ");
     const summaryLabel = inferred.length ? t.mofangSourceAverage(result.used.length) : t.mofangCityAverage(result.used.length);
     const summary = el("div", "mofang-origin-summary");
     summary.append(el("span", "mofang-origin-count", summaryLabel), el("strong", "mofang-origin-cities", sourceNames));
     card.appendChild(summary);
   }
-  if (result.skipped.length) {
+  if (result.source === "origins" && result.skipped.length) {
     card.appendChild(el("p", "note-line", t.mofangExcluded(result.skipped.join(zh ? "、" : ", "))));
   }
-  if (inferred.length) {
+  if (result.source === "origins" && inferred.length) {
     card.appendChild(el("p", "note-line", t.mofangInferredNote(inferred.map(item => item.input).join(zh ? "、" : ", "))));
   }
   const full = hasFullReport();
   const hidden = full ? 0 : Math.max(0, result.parts.length - freeComponentLimit);
   card.appendChild(compositionPieBlock(result.parts, { key: "mofang", locked: !full, hiddenRows: "none" }));
   if (hidden) card.appendChild(el("p", "note-line", t.mofangLockedNote(hidden)));
-  let source = t.mofangSourceNote;
-  if (Math.abs(result.total - 1) > 0.0005) {
+  let source = result.source === "mofang-input" ? t.mofangInputNote :
+    result.source === "wegene-converted" ? t.mofangFromWegeneNote : t.mofangSourceNote;
+  if ((result.source === "origins" || result.source === "mofang-input") && Math.abs(result.total - 1) > 0.0005) {
     source += zh ? ` 本次 12 项合计 ${(result.total * 100).toFixed(1)}%。` : ` Total for this input: ${(result.total * 100).toFixed(1)}%.`;
   }
   card.appendChild(el("p", "note-line", source));
@@ -1509,6 +1736,57 @@ function mofangCard(preview = false) {
     card.appendChild(bar);
   }
   return card;
+}
+
+function wegeneCard(preview = false) {
+  const t = T();
+  const zh = state.lang === "zh";
+  const card = el("div", "card breakdown-card wegene-card");
+  const head = el("div", "card-head");
+  const heading = el("h2");
+  heading.textContent = t.wegeneComponentsTitle;
+  const sub = el("span", "sub");
+  sub.textContent = t.wegeneComponentsSub;
+  head.append(heading, sub);
+  card.appendChild(head);
+  if (!state.models || !state.mofangCities) {
+    card.appendChild(el("div", "empty", t.mofangLoading));
+    return card;
+  }
+  const result = directWegeneBreakdown();
+  sub.textContent = result.source === "wegene-input" ? t.wegeneInputSub :
+    result.source === "mofang-converted" ? t.wegeneFromMofangSub : t.wegeneComponentsSub;
+  if (!result.parts.length) {
+    card.appendChild(el("div", "empty", t.wegeneNoData));
+    card.appendChild(el("p", "note-line", t.wegeneNoDataHint));
+    card.appendChild(compositionInputActions());
+    return card;
+  }
+  const full = hasFullReport();
+  const hidden = full ? 0 : Math.max(0, result.parts.length - freeComponentLimit);
+  card.appendChild(compositionPieBlock(result.parts, { key: "wegene", locked: !full, hiddenRows: "none" }));
+  if (hidden) card.appendChild(el("p", "note-line", t.mofangLockedNote(hidden)));
+  let note = result.source === "wegene-input" ? t.wegeneInputNote : t.wegeneFromMofangNote;
+  if (result.source === "wegene-input" && Math.abs(result.total - 1) > 0.0005) {
+    note += zh ? ` 本次 15 项合计 ${(result.total * 100).toFixed(1)}%。` : ` Total for this input: ${(result.total * 100).toFixed(1)}%.`;
+  }
+  card.appendChild(el("p", "note-line", note));
+  if (preview && SIMPLE_LAB) {
+    const bar = el("div", "row-actions");
+    const go = el("button", "btn ghost", zh ? "打开完整的成分拆解 →" : "Open the full ancestry breakdown →");
+    go.type = "button";
+    go.onclick = () => showReport("breakdown");
+    bar.appendChild(go);
+    card.appendChild(bar);
+  }
+  return card;
+}
+
+function breakdownPreviewCard() {
+  const tab = activeBreakdownTab();
+  if (tab === "mofang" && directMofangBreakdown().parts.length) return mofangCard(true);
+  if (tab === "wegene" && directWegeneBreakdown().parts.length) return wegeneCard(true);
+  return breakdownCard(true);
 }
 
 function heatmapCard(preview = false) {
@@ -1604,8 +1882,7 @@ function viewDashboard(startPage = false) {
   else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
   wrap.append(tools);
 
-  const showMofangPreview = Array.isArray(state.sample?.origins) && state.sample.origins.length && activeBreakdownTab() === "mofang";
-  if (SIMPLE_LAB) wrap.append(cardsRow(8, true), showMofangPreview ? mofangCard(true) : breakdownCard(true), chinaHeatCard(true));
+  if (SIMPLE_LAB) wrap.append(cardsRow(8, true), breakdownPreviewCard(), chinaHeatCard(true));
   else wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
   return wrap;
@@ -1636,7 +1913,8 @@ function viewBreakdown() {
   wrap.appendChild(head);
   if (SIMPLE_LAB) wrap.appendChild(reportCtaRow());
   wrap.appendChild(breakdownTabs());
-  wrap.appendChild(activeBreakdownTab() === "mofang" ? mofangCard() : breakdownCard(false));
+  const tab = activeBreakdownTab();
+  wrap.appendChild(tab === "mofang" ? mofangCard() : tab === "wegene" ? wegeneCard() : breakdownCard(false));
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
 }
@@ -1755,7 +2033,8 @@ const componentLabelsEn = {
   藏缅: "Tibeto-Burman", 藏族: "Tibetan", 傣: "Dai", 傣族: "Dai", 苗瑶: "Hmong–Mien",
   朝鲜: "Korean", 韩国人: "Korean", 蒙通: "Mongolic/Tungusic", 蒙古语族群: "Mongolic", 通古斯: "Tungusic",
   拉祜: "Lahu", 拉祜族: "Lahu", 维吾尔: "Uyghur", 维吾尔族: "Uyghur", 日本: "Japanese", 日本人: "Japanese",
-  雅库特: "Yakut", 布里亚特: "Buryat", "纳西/彝族": "Naxi/Yi", 畲族: "She", 高山族群: "Taiwan Indigenous"
+  雅库特: "Yakut", 布里亚特: "Buryat", "纳西/彝族": "Naxi/Yi", 畲族: "She", 高山族群: "Taiwan Indigenous",
+  东南亚: "Southeast Asian", 中亚: "Central Asian"
 };
 
 function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "", percentages: {} }, saveLabel = "", autoCheckout = false) {
@@ -1850,7 +2129,10 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
     }
     const modelName = draft.model === "mofang" ? t.estNameMofang : t.estNameWegene;
     const name = nameInput.value.trim() || modelName + " " + Math.round(total) + "%";
-    const sample = { name, v, src: "composition" };
+    const sample = { name, v, src: "composition", composition: { model: draft.model, values: values.slice() } };
+    rememberComposition(sample);
+    state.breakdownTab = draft.model === "wegene" ? "wegene" : "mofang";
+    LS.set("gl2-breakdown-tab", state.breakdownTab);
     if (event.submitter?.value === "save") saveSample(sample);
     else if (autoCheckout) loadSampleAndCheckout(sample);
     else loadSample(sample);
@@ -2296,12 +2578,13 @@ function randomSample() {
 
 let allowDemoReplace = false;
 function loadSample(s, stayOnPage = false) {
-  s = restoreOrigins(s);
+  s = restoreComposition(restoreOrigins(s));
   if (state.sample && state.sample.src === "demo" && s.src !== "demo" && s.src !== "saved" && !allowDemoReplace) {
     toast(state.lang === "zh" ? "示例样本·杭州汉族 固定，不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
     return;
   }
   rememberOrigins(s);
+  rememberComposition(s);
   const fromUpload = !workbenchSection && state.view === "upload";
   const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap" || state.view === "cnheat") ? state.view : "dashboard";
   state.sample = s;
