@@ -1045,7 +1045,11 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
     grid.replaceChildren();
     message.textContent = "";
     for (const [index, [sourceLabel]] of state.models[draft.model].items.entries()) {
-      const chineseName = { 北汉: "北方汉族", 南汉: "南方汉族" }[sourceLabel] || sourceLabel;
+      const chineseName = {
+        北汉: "北方汉族", 南汉: "南方汉族", 藏缅: "藏缅族群", 傣: "傣族",
+        苗瑶: "苗瑶族群", 朝鲜: "韩国·朝鲜族群", 蒙通: "蒙古·通古斯", 拉祜: "拉祜族",
+        维吾尔: "维吾尔族", 日本: "日本人", 雅库特: "雅库特人", 布里亚特: "布里亚特人"
+      }[sourceLabel] || sourceLabel;
       const name = state.lang === "en" ? componentLabelsEn[sourceLabel] || sourceLabel : chineseName;
       const label = el("label", "comp-cell");
       const caption = el("span", "cl", name);

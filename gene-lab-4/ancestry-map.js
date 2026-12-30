@@ -20,6 +20,11 @@
     { id: "mt", zh: "母系 mtDNA", en: "Maternal mtDNA" },
     { id: "auto", zh: "常染成分", en: "Autosomal ancestry" }
   ];
+  var MOFANG_FULL_LABELS = {
+    北汉: "北方汉族", 南汉: "南方汉族", 藏缅: "藏缅族群", 傣: "傣族",
+    苗瑶: "苗瑶族群", 朝鲜: "韩国·朝鲜族群", 蒙通: "蒙古·通古斯", 拉祜: "拉祜族",
+    维吾尔: "维吾尔族", 日本: "日本人", 雅库特: "雅库特人", 布里亚特: "布里亚特人"
+  };
   var DEFAULT_UI = {
     tab: "y", yScope: "all", yMetric: "O2", mtMetric: "M7M10",
     autoSource: "mofang", autoMetrics: { mofang: "beihan", wegene: "north_han" }
@@ -291,6 +296,15 @@
       fetch(PROV_URL).then(function (r) { if (!r.ok) throw new Error("province geometry " + r.status); return r.json(); }),
       fetch(CITY_URL).then(function (r) { if (!r.ok) throw new Error("city geometry " + r.status); return r.json(); })
     ]).then(function (res) {
+      var mofangAuto = res[0] && res[0].auto && res[0].auto.mofang;
+      if (mofangAuto && mofangAuto.metrics) {
+        mofangAuto.metrics.forEach(function (metric) {
+          var current = metric.label && metric.label.zh;
+          if (current && MOFANG_FULL_LABELS[current]) {
+            metric.label = { zh: MOFANG_FULL_LABELS[current], en: metric.label.en };
+          }
+        });
+      }
       var bundle = {
         data: res[0],
         maps: buildMaps(res[1], res[2])
