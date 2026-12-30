@@ -362,8 +362,67 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .breakdown-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 10px 18px; margin: 0 0 14px; }
 .breakdown-model-field { display: grid; gap: 4px; min-width: min(225px, 100%); color: var(--dim); font-size: 12px; }
 .breakdown-toggle { display: flex; align-items: center; gap: 7px; min-height: 38px; color: var(--muted); font-size: 13px; }
-.breakdown-card .bar-row { grid-template-columns: minmax(0, 1.3fr) minmax(48px, 1fr) 58px; }
-.breakdown-card .bar-row .bl { white-space: normal; overflow-wrap: anywhere; }
+.breakdown-layout { display: grid; grid-template-columns: minmax(180px, 224px) minmax(0, 1fr); gap: clamp(20px, 4vw, 44px); align-items: center; margin-top: 4px; }
+.breakdown-pie-wrap { display: grid; place-items: center; min-width: 0; }
+.breakdown-pie {
+  --pie-empty: #17212b;
+  --pie-locked: rgba(255, 255, 255, 0.10);
+  width: min(100%, 224px);
+  aspect-ratio: 1;
+  border: 10px solid var(--panel);
+  border-radius: 50%;
+  background: var(--pie-empty);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  animation: breakdownPieIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html[data-theme="light"] .breakdown-pie {
+  --pie-empty: #e8f1ec;
+  --pie-locked: rgba(80, 95, 85, 0.14);
+  box-shadow: 0 16px 34px rgba(15, 64, 75, 0.13), inset 0 0 0 1px rgba(15, 64, 75, 0.08);
+}
+@keyframes breakdownPieIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breakdown-pie { animation: none; }
+}
+.breakdown-bars { margin-top: 0; gap: 0; }
+.breakdown-bars .bar-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: 5px 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.breakdown-bars .bar-row:first-child { padding-top: 0; }
+.breakdown-bars .bar-row:last-child { padding-bottom: 0; border-bottom: 0; }
+.breakdown-bars .bar-row .bl {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.breakdown-bars .bar-row .bv {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.breakdown-bars .bar-row .bt {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 5px;
+  background: var(--line);
+}
+@media (max-width: 720px) {
+  .breakdown-layout { grid-template-columns: 1fr; gap: 22px; }
+  .breakdown-pie { width: 190px; }
+}
 .breakdown-references { margin-top: 14px; font-size: 13px; color: var(--muted); }
 .breakdown-references summary { cursor: pointer; }
 .breakdown-references ul { margin: 10px 0 0; padding-left: 18px; }

@@ -218,6 +218,7 @@ const developerCodeHash = "4d03379df7384f230598324fcfecd1c5010a454832755a24f39cb
 const demoPrefix = "Han_Zhejiang_Hangzhou";
 const freeMatchLimit = 5;
 const freeComponentLimit = 2;
+const breakdownPieColors = ["#087496", "#16b8aa", "#55d746", "#a9e99f", "#d7ff00", "#fff800", "#ffa30a", "#ff6a2a", "#ff1f10", "#9d7be8"];
 
 function developerModeFromSession() {
   try { return sessionStorage.getItem(developerSessionKey) === "1"; }
@@ -949,6 +950,7 @@ function breakdownControls(t) {
 
 function breakdownCard(preview) {
   const t = T();
+  const zh = state.lang === "zh";
   const card = el("div", "card breakdown-card");
   const head = el("div", "card-head");
   const heading = el("h2");
@@ -966,8 +968,9 @@ function breakdownCard(preview) {
     return card;
   }
 
-  const list = el("div", "bars");
+  const list = el("div", "bars breakdown-bars");
   const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
+  const pieParts = [];
   parts.forEach((part, index) => {
     if (!hasFullReport() && index >= freeComponentLimit) {
       const placeholder = el("div", "bar-row locked-component");
@@ -976,6 +979,8 @@ function breakdownCard(preview) {
       list.appendChild(placeholder);
       return;
     }
+    const color = breakdownPieColors[index % breakdownPieColors.length];
+    pieParts.push(part);
     const row = el("div", "bar-row");
     const name = el("span", "bl");
     name.textContent = part[state.lang];
@@ -984,13 +989,41 @@ function breakdownCard(preview) {
     const bar = el("i");
     const percentage = (part.value * 100).toFixed(1) + "%";
     bar.style.width = percentage;
+    bar.style.background = color;
     track.appendChild(bar);
     const value = el("span", "bv");
     value.textContent = percentage;
     row.append(name, track, value);
     list.appendChild(row);
   });
-  card.appendChild(list);
+
+  const pie = el("div", "breakdown-pie");
+  const hiddenRest = !hasFullReport() && parts.length > freeComponentLimit;
+  const pieTotal = hiddenRest ? 1 : pieParts.reduce((sum, part) => sum + part.value, 0);
+  let pieOffset = 0;
+  const pieStops = [];
+  pieParts.forEach((part, index) => {
+    if (!(pieTotal > 0)) return;
+    const start = pieOffset / pieTotal * 100;
+    pieOffset += part.value;
+    const end = Math.min(100, pieOffset / pieTotal * 100);
+    pieStops.push(`${breakdownPieColors[index % breakdownPieColors.length]} ${start.toFixed(3)}% ${end.toFixed(3)}%`);
+  });
+  if (hiddenRest && pieOffset < 0.9999) {
+    pieStops.push(`var(--pie-locked) ${(Math.min(1, pieOffset) * 100).toFixed(3)}% 100%`);
+  }
+  pie.style.background = pieStops.length ? `conic-gradient(${pieStops.join(", ")})` : "var(--pie-empty)";
+  const pieText = pieParts.map(part => `${part[state.lang]} ${(part.value * 100).toFixed(1)}%`).join(zh ? "，" : ", ");
+  const hiddenText = hiddenRest ? (zh ? "，未解锁部分" : ", locked components") : "";
+  pie.setAttribute("role", "img");
+  pie.setAttribute("aria-label", (zh ? "成分构成：" : "Composition: ") + (pieText || (zh ? "暂无成分" : "No components")) + hiddenText);
+  pie.title = (pieText || (zh ? "暂无成分" : "No components")) + hiddenText;
+
+  const layout = el("div", "breakdown-layout");
+  const chart = el("div", "breakdown-pie-wrap");
+  chart.appendChild(pie);
+  layout.append(chart, list);
+  card.appendChild(layout);
 
   const meta = el("p", "note-line");
   meta.textContent = t.modelResolved + " · " + result.model[state.lang];
