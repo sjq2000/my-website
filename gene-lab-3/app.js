@@ -39,6 +39,18 @@ const I18N = {
       storage: "浏览器无法保存付款信息。若已扣款，请保留 Stripe 收据。"
     },
     breakdownTitle: "祖源成分拆解", breakdownSub: "选一套参考模型，比较当前样本的 G25 拟合比例。",
+    breakdownPageSub: "23魔方按祖先地级市直接计算；其他模型按 G25 拟合。",
+    breakdownTabMofang: "23魔方", breakdownTabOther: "其他祖源成分", otherBreakdownTitle: "其他祖源成分",
+    mofangComponentsTitle: "23魔方成分", mofangComponentsSub: "按祖先地级市等权平均，不经过 G25",
+    mofangLoading: "正在加载23魔方数据…",
+    mofangNoOrigins: "还没有祖先地级市输入",
+    mofangNoOriginsHint: "到「上传 / 坐标 → 两者都没有 → 祖源估算」选择地级市，生成样本后这里会直接按 23魔方数据计算。",
+    mofangNoCityMatch: "输入里没有可用于 23魔方计算的地级市",
+    mofangCityAverage: n => `按 ${n} 个地级市等权平均`,
+    mofangExcluded: names => `未计入：${names}`,
+    mofangSourceNote: "数据：23魔方各地汉族血统成分统计（336 行）。12 项按合计归一化绘制扇区，标签为原始百分比。",
+    mofangLockedNote: n => `解锁后查看其余 ${n} 项`,
+    mofangGoInput: "去输入祖先地级市",
     autoModel: "自动选择区域模型", modelResolved: "本次模型", showComponents: "显示全部成分",
     modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "时期模型",
     legacyModel: "23魔方原成分模型", residualUnits: "G25 距离 × 100",
@@ -130,6 +142,18 @@ const I18N = {
       storage: "The browser could not save your payment information. Keep your Stripe receipt if you were charged."
     },
     breakdownTitle: "Ancestral breakdown", breakdownSub: "Choose a reference model to fit the current sample’s G25 coordinates.",
+    breakdownPageSub: "23Mofang is computed directly from ancestor prefecture-level cities; other models fit G25 coordinates.",
+    breakdownTabMofang: "23Mofang", breakdownTabOther: "Other ancestry components", otherBreakdownTitle: "Other ancestry components",
+    mofangComponentsTitle: "23Mofang components", mofangComponentsSub: "Equal-weight average of ancestor prefecture data, without G25",
+    mofangLoading: "Loading 23Mofang data…",
+    mofangNoOrigins: "No ancestor prefecture-level origins yet",
+    mofangNoOriginsHint: "Go to Upload / coordinates → I have neither → Ancestry estimate, choose prefecture-level cities and generate a sample. This card will then use the 23Mofang data directly.",
+    mofangNoCityMatch: "No prefecture-level cities with 23Mofang data in the input",
+    mofangCityAverage: n => `Equal-weight average of ${n} prefecture-level cities`,
+    mofangExcluded: names => `Excluded: ${names}`,
+    mofangSourceNote: "Data: 23Mofang Han ancestry components by prefecture (336 rows). Pie sectors are normalized to the 12-component total; labels are the original percentages.",
+    mofangLockedNote: n => `Unlock to see the remaining ${n} components`,
+    mofangGoInput: "Enter ancestor prefecture-level cities",
     autoModel: "Automatic regional model", modelResolved: "Selected model", showComponents: "Show all components",
     modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Period models",
     legacyModel: "23Mofang legacy components", residualUnits: "G25 distance × 100",
@@ -214,14 +238,14 @@ const returningFromCheckout = new URLSearchParams(location.search).has("session_
 
 const developerSessionKey = "gl2-developer-mode";
 const savedSamplesKey = "gl2-saved";
+const originsKey = "gl2-sample-origins";
 const developerCodeHash = "4d03379df7384f230598324fcfecd1c5010a454832755a24f39cbef9c6d0f5e2";
 const demoPrefix = "Han_Zhejiang_Hangzhou";
 const freeMatchLimit = 5;
 const freeComponentLimit = 2;
-const breakdownPieColors = ["#087496", "#16b8aa", "#55d746", "#a9e99f", "#d7ff00", "#fff800", "#ffa30a", "#ff6a2a", "#ff1f10", "#9d7be8"];
+const breakdownPieColors = ["#087496", "#16b8aa", "#55d746", "#a9e99f", "#d7ff00", "#fff800", "#ffa30a", "#ff6a2a", "#ff1f10", "#9d7be8", "#ec4899", "#7c3aed", "#0ea5e9", "#92400e", "#64748b", "#4d7c0f"];
 const BREAKDOWN_SVG_NS = "http://www.w3.org/2000/svg";
-let breakdownChartFrame = 0;
-let breakdownChartPrev = null;
+const breakdownChartStates = new Map();
 
 function developerModeFromSession() {
   try { return sessionStorage.getItem(developerSessionKey) === "1"; }
@@ -229,7 +253,7 @@ function developerModeFromSession() {
 }
 
 function readActiveSample() {
-  const sample = SJQGeneSample.read();
+  const sample = restoreOrigins(SJQGeneSample.read());
   if (LS.get("gl2-seeded", false) && sample?.src === "modern_worldgenetics" && sample.name.startsWith(demoPrefix)) {
     return { ...sample, src: "demo" };
   }
@@ -239,6 +263,32 @@ function readActiveSample() {
     return renamed;
   }
   return sample;
+}
+
+function sampleOriginsSignature(sample) {
+  return sample.name + "|" + sample.v.join(",");
+}
+
+function storedOrigins() {
+  const records = LS.get(originsKey, []);
+  return Array.isArray(records)
+    ? records.filter(record => record && typeof record.signature === "string" && Array.isArray(record.origins))
+    : [];
+}
+
+function rememberOrigins(sample) {
+  if (!sample || !Array.isArray(sample.origins) || !sample.origins.length) return;
+  const origins = sample.origins.filter(name => typeof name === "string");
+  if (!origins.length) return;
+  const signature = sampleOriginsSignature(sample);
+  const records = storedOrigins().filter(record => record.signature !== signature);
+  LS.set(originsKey, [{ signature, origins: origins.slice() }, ...records].slice(0, 30));
+}
+
+function restoreOrigins(sample) {
+  if (!sample || (Array.isArray(sample.origins) && sample.origins.length)) return sample;
+  const record = storedOrigins().find(item => item.signature === sampleOriginsSignature(sample));
+  return record ? { ...sample, origins: record.origins.filter(name => typeof name === "string") } : sample;
 }
 
 const state = {
@@ -255,9 +305,11 @@ const state = {
   lib: [],
   sources: [],
   models: null,
+  mofangCities: null,
   results: [],
   ancestryModels: [],
-  breakdownModel: (() => { const saved = LS.get("gl2-breakdown-model", "east-eurasian"); return saved === "auto" ? "east-eurasian" : saved; })(),
+  breakdownModel: (() => { const saved = LS.get("gl2-breakdown-model", "east-eurasian"); return !saved || saved === "auto" || saved === "mofang" ? "east-eurasian" : saved; })(),
+  breakdownTab: LS.get("gl2-breakdown-tab", ""),
   heatmapScope: (() => { const savedScope = LS.get("gl2-heatmap-scope", "han"); return savedScope === "all" || savedScope === "world" ? savedScope : "han"; })(),
   showAllComponents: LS.get("gl2-all-components", false),
   breakdown: null,
@@ -292,7 +344,12 @@ async function fetchJson(paths) {
 }
 
 async function loadModels() {
-  state.models = await fetchJson(["assets/data/component-models.json", "../assets/data/component-models.json"]);
+  const [models, mofangCities] = await Promise.all([
+    fetchJson(["assets/data/component-models.json", "../assets/data/component-models.json"]),
+    fetchJson(["assets/data/mofang-cities.json?v=1"]).catch(() => null)
+  ]);
+  state.models = models;
+  state.mofangCities = mofangCities;
 }
 
 async function loadLibrary() {
@@ -430,16 +487,7 @@ function fitBreakdown(sample, references) {
 function breakdown(sample) {
   if (!sample || !state.ancestryModels.length) return null;
   const preference = state.breakdownModel;
-  const previous = state.models?.mofang;
   let model = state.ancestryModels.find(candidate => candidate.id === preference);
-  if (previous && preference === "mofang") {
-    model = {
-      id: "mofang",
-      zh: I18N.zh.legacyModel,
-      en: I18N.en.legacyModel,
-      refs: previous.items.map(([label, v]) => ({ zh: label, en: label, v }))
-    };
-  }
   if (!model) {
     let nearest = Infinity;
     for (const regional of state.ancestryModels.filter(candidate => candidate.anchors)) {
@@ -466,6 +514,7 @@ function persist() {
   LS.set("gl2-match-era", state.matchEra);
   LS.set("gl2-est-size", state.estSize);
   LS.set("gl2-breakdown-model", state.breakdownModel);
+  LS.set("gl2-breakdown-tab", state.breakdownTab);
   LS.set("gl2-all-components", state.showAllComponents);
 }
 
@@ -477,6 +526,7 @@ function savedSamples() {
 }
 
 function saveSample(sample) {
+  rememberOrigins(sample);
   const records = [{ name: sample.name, v: sample.v, ts: Date.now() }, ...savedSamples()].slice(0, 30);
   toast(LS.set(savedSamplesKey, records) ? T().sampleSaved : T().saveSampleError);
 }
@@ -485,6 +535,7 @@ function autoSavePaidSample() {
   const s = state.sample;
   if (!s || s.src === "demo") return;
   if (!reportCheckout.status.unlocked) return;
+  rememberOrigins(s);
   const records = savedSamples();
   if (records.some(r => r.name === s.name && r.v.every((x, i) => x === s.v[i]))) return;
   LS.set(savedSamplesKey, [{ name: s.name, v: s.v, ts: Date.now() }, ...records].slice(0, 30));
@@ -920,7 +971,6 @@ function breakdownControls(t) {
       .forEach(model => group.appendChild(new Option(model[state.lang], model.id)));
     select.appendChild(group);
   }
-  if (state.models?.mofang) select.add(new Option(t.legacyModel, "mofang"));
   select.value = state.breakdownModel;
   if (!select.value) select.value = "auto";
   select.onchange = () => {
@@ -951,46 +1001,40 @@ function breakdownControls(t) {
   return controls;
 }
 
-function breakdownCard(preview) {
-  const t = T();
+function resetBreakdownChart(key) {
+  const chart = breakdownChartStates.get(key);
+  if (chart?.frame) cancelAnimationFrame(chart.frame);
+  breakdownChartStates.delete(key);
+}
+
+function compositionPieBlock(parts, options = {}) {
+  const key = options.key || "g25";
   const zh = state.lang === "zh";
-  const card = el("div", "card breakdown-card");
-  const head = el("div", "card-head");
-  const heading = el("h2");
-  heading.textContent = t.breakdownTitle;
-  const fit = el("span", "sub");
-  const result = state.breakdown;
-  fit.textContent = result && hasFullReport() ? t.fit + " " + (result.residual * 100).toFixed(3) : t.breakdownSub;
-  if (result && hasFullReport()) fit.title = t.residualUnits;
-  head.append(heading, fit);
-  card.appendChild(head);
-  if (!preview && state.ancestryModels.length) card.appendChild(breakdownControls(t));
-
-  if (!result) {
-    cancelAnimationFrame(breakdownChartFrame);
-    breakdownChartFrame = 0;
-    breakdownChartPrev = null;
-    card.appendChild(el("div", "empty", state.sample ? t.noModelFit : t.noSample));
-    return card;
+  const locked = options.locked === true;
+  const freeLimit = Number.isFinite(options.freeLimit) ? options.freeLimit : freeComponentLimit;
+  const hiddenRows = options.hiddenRows || (locked ? "each" : "none");
+  const previousChart = breakdownChartStates.get(key);
+  if (previousChart?.frame) {
+    cancelAnimationFrame(previousChart.frame);
+    previousChart.frame = 0;
   }
-
-  cancelAnimationFrame(breakdownChartFrame);
-  breakdownChartFrame = 0;
-  const previous = breakdownChartPrev;
+  const previous = previousChart?.data || null;
   const entering = !previous;
   const previousPie = previous && Array.isArray(previous.pie) ? previous.pie : [];
   const previousValues = previous && Array.isArray(previous.values) ? previous.values : [];
+  const displayValue = part => part.displayValue ?? part.value;
 
   const list = el("div", "bars breakdown-bars" + (entering ? " is-entering" : ""));
-  const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
   const pieParts = [];
   const rowEntries = [];
   parts.forEach((part, index) => {
-    if (!hasFullReport() && index >= freeComponentLimit) {
-      const placeholder = el("div", "bar-row locked-component");
-      placeholder.setAttribute("aria-hidden", "true");
-      placeholder.innerHTML = '<span class="bl">████████</span><span class="bt"></span><span class="bv">—%</span>';
-      list.appendChild(placeholder);
+    if (locked && index >= freeLimit) {
+      if (hiddenRows === "each") {
+        const placeholder = el("div", "bar-row locked-component");
+        placeholder.setAttribute("aria-hidden", "true");
+        placeholder.innerHTML = '<span class="bl">████████</span><span class="bt"></span><span class="bv">—%</span>';
+        list.appendChild(placeholder);
+      }
       return;
     }
     const color = breakdownPieColors[index % breakdownPieColors.length];
@@ -1009,18 +1053,18 @@ function breakdownCard(preview) {
     value.textContent = "0.0%";
     row.append(name, track, value);
     list.appendChild(row);
-    rowEntries.push({ row, bar, value, target: part.value, color, index });
+    rowEntries.push({ row, bar, value, displayTarget: displayValue(part), color, index });
   });
 
-  const hiddenRest = !hasFullReport() && parts.length > freeComponentLimit;
-  const pieTotal = hiddenRest ? 1 : pieParts.reduce((sum, part) => sum + part.value, 0);
+  const hiddenRest = locked && parts.length > freeLimit;
+  const visibleTotal = pieParts.reduce((sum, part) => sum + part.value, 0);
+  const pieTotal = hiddenRest ? 1 : visibleTotal;
   const segments = [];
   if (pieTotal > 0) {
     pieParts.forEach((part, index) => {
       segments.push({ share: part.value / pieTotal * 100, color: breakdownPieColors[index % breakdownPieColors.length] });
     });
     if (hiddenRest) {
-      const visibleTotal = pieParts.reduce((sum, part) => sum + part.value, 0);
       const remaining = Math.max(0, 1 - visibleTotal);
       if (remaining > 0.00001) segments.push({ share: remaining * 100, color: "var(--pie-locked)" });
     }
@@ -1041,9 +1085,6 @@ function breakdownCard(preview) {
   track.style.stroke = "var(--pie-empty)";
   svg.appendChild(track);
 
-  const transitionCount = Math.max(previousPie.length, segments.length);
-  const transition = [];
-  const sliceEntries = [];
   const sectorPath = (start, end) => {
     const delta = Math.max(0, Math.min(100, end) - Math.max(0, start));
     if (delta <= 0.00001) return "";
@@ -1079,6 +1120,10 @@ function breakdownCard(preview) {
       "Z"
     ].join(" ");
   };
+
+  const transitionCount = Math.max(previousPie.length, segments.length);
+  const transition = [];
+  const sliceEntries = [];
   for (let i = 0; i < transitionCount; i += 1) {
     const fromSeg = previousPie[i];
     const toSeg = segments[i];
@@ -1095,7 +1140,7 @@ function breakdownCard(preview) {
   }
 
   const pie = el("div", "breakdown-pie" + (entering ? " is-entering" : ""));
-  const pieText = pieParts.map(part => `${part[state.lang]} ${(part.value * 100).toFixed(1)}%`).join(zh ? "，" : ", ");
+  const pieText = pieParts.map(part => `${part[state.lang]} ${(displayValue(part) * 100).toFixed(1)}%`).join(zh ? "，" : ", ");
   const hiddenText = hiddenRest ? (zh ? "，未解锁部分" : ", locked components") : "";
   const center = el("div", "breakdown-pie-center");
   const centerSmall = el("small");
@@ -1113,11 +1158,12 @@ function breakdownCard(preview) {
   pie.setAttribute("aria-label", (zh ? "成分构成：" : "Composition: ") + (pieText || (zh ? "暂无成分" : "No components")) + hiddenText);
 
   const centerFrom = previousValues.length && Number.isFinite(previousValues[0]) ? previousValues[0] : 0;
-  const centerTo = pieParts.length ? pieParts[0].value : 0;
-  breakdownChartPrev = {
-    pie: segments.map(segment => ({ share: segment.share, color: segment.color })),
-    values: pieParts.map(part => part.value)
+  const centerTo = pieParts.length ? displayValue(pieParts[0]) : 0;
+  const chartState = {
+    data: { pie: segments.map(segment => ({ share: segment.share, color: segment.color })), values: pieParts.map(displayValue) },
+    frame: 0
   };
+  breakdownChartStates.set(key, chartState);
 
   const applyPieFrame = (progress) => {
     let offset = 0;
@@ -1132,7 +1178,7 @@ function breakdownCard(preview) {
   const setNumbers = (progress) => {
     rowEntries.forEach(entry => {
       const from = Number.isFinite(previousValues[entry.index]) ? previousValues[entry.index] : 0;
-      const current = from + (entry.target - from) * progress;
+      const current = from + (entry.displayTarget - from) * progress;
       entry.value.textContent = (current * 100).toFixed(1) + "%";
       entry.bar.style.width = (current * 100).toFixed(3) + "%";
     });
@@ -1152,7 +1198,7 @@ function breakdownCard(preview) {
     if (!entry) return;
     tipDot.style.background = entry.color;
     tipLabel.textContent = pieParts[index][state.lang];
-    tipValue.textContent = (entry.target * 100).toFixed(1) + "%";
+    tipValue.textContent = (entry.displayTarget * 100).toFixed(1) + "%";
     tip.hidden = false;
     const rect = pie.getBoundingClientRect();
     let px = clientX - rect.left;
@@ -1188,7 +1234,6 @@ function breakdownCard(preview) {
   const chart = el("div", "breakdown-pie-wrap");
   chart.appendChild(pie);
   layout.append(chart, list);
-  card.appendChild(layout);
 
   applyPieFrame(0);
   setNumbers(0);
@@ -1202,14 +1247,40 @@ function breakdownCard(preview) {
       applyPieFrame(eased);
       setNumbers(eased);
       if (progress < 1) {
-        breakdownChartFrame = requestAnimationFrame(tick);
+        chartState.frame = requestAnimationFrame(tick);
       } else {
         finishPieAnimation();
-        breakdownChartFrame = 0;
+        chartState.frame = 0;
       }
     };
-    breakdownChartFrame = requestAnimationFrame(tick);
+    chartState.frame = requestAnimationFrame(tick);
   }
+  return layout;
+}
+
+function breakdownCard(preview) {
+  const t = T();
+  const zh = state.lang === "zh";
+  const card = el("div", "card breakdown-card");
+  const head = el("div", "card-head");
+  const heading = el("h2");
+  heading.textContent = t.otherBreakdownTitle;
+  const fit = el("span", "sub");
+  const result = state.breakdown;
+  fit.textContent = result && hasFullReport() ? t.fit + " " + (result.residual * 100).toFixed(3) : t.breakdownSub;
+  if (result && hasFullReport()) fit.title = t.residualUnits;
+  head.append(heading, fit);
+  card.appendChild(head);
+  if (!preview && state.ancestryModels.length) card.appendChild(breakdownControls(t));
+
+  if (!result) {
+    resetBreakdownChart(preview ? "g25-preview" : "g25");
+    card.appendChild(el("div", "empty", state.sample ? t.noModelFit : t.noSample));
+    return card;
+  }
+
+  const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
+  card.appendChild(compositionPieBlock(parts, { key: preview ? "g25-preview" : "g25", locked: !hasFullReport() }));
 
   const meta = el("p", "note-line");
   meta.textContent = t.modelResolved + " · " + result.model[state.lang];
@@ -1239,6 +1310,152 @@ function breakdownCard(preview) {
   if (preview && SIMPLE_LAB && hasFullReport()) {
     const bar = el("div", "row-actions");
     const go = el("button", "btn ghost", state.lang === "zh" ? "打开完整的成分拆解 →" : "Open the full ancestry breakdown →");
+    go.type = "button";
+    go.onclick = () => showReport("breakdown");
+    bar.appendChild(go);
+    card.appendChild(bar);
+  }
+  return card;
+}
+
+function mofangCityShortName(name) {
+  const text = String(name || "").trim();
+  if (text === "西藏" || text === "西藏全区") return "全区";
+  for (const suffix of ["地区", "林区", "盟", "市", "州"]) {
+    if (text.endsWith(suffix)) return text.slice(0, -suffix.length);
+  }
+  return text;
+}
+
+function mofangCityRow(city) {
+  if (!city || !state.mofangCities?.rows) return null;
+  const shortName = mofangCityShortName(city.name);
+  return state.mofangCities.rows.find(row => row.province === city.prov && row.name === shortName) || null;
+}
+
+function directMofangBreakdown() {
+  const origins = Array.isArray(state.sample?.origins) ? state.sample.origins : [];
+  const data = state.mofangCities;
+  if (!origins.length || !data?.rows?.length) {
+    return { parts: [], used: [], skipped: origins.slice(), total: 0 };
+  }
+  const used = [];
+  const skipped = [];
+  for (const origin of origins) {
+    const city = state.lib.find(item => item.prov && item.name === origin);
+    const row = city ? mofangCityRow(city) : null;
+    if (!row) {
+      skipped.push(origin);
+      continue;
+    }
+    used.push({ input: origin, province: city.prov, row });
+  }
+  if (!used.length) return { parts: [], used, skipped, total: 0 };
+  const raw = data.metrics.map((metric, index) => {
+    const average = used.reduce((sum, item) => sum + Number(item.row.values[index] || 0), 0) / used.length;
+    return { key: metric.key, zh: metric.zh, en: metric.en, raw: average / 100 };
+  });
+  const total = raw.reduce((sum, part) => sum + part.raw, 0);
+  const parts = raw.map(part => ({
+    ...part,
+    displayValue: part.raw,
+    value: total > 0 ? part.raw / total : 0
+  })).sort((a, b) => b.displayValue - a.displayValue);
+  return { parts, used, skipped, total };
+}
+
+function openAncestryEstimate() {
+  state.uploadMode = "estimate";
+  LS.set("gl2-upload-mode", "estimate");
+  showReport("upload");
+  window.scrollTo(0, 0);
+}
+
+function activeBreakdownTab() {
+  if (state.breakdownTab === "mofang" || state.breakdownTab === "g25") return state.breakdownTab;
+  return Array.isArray(state.sample?.origins) && state.sample.origins.length ? "mofang" : "g25";
+}
+
+function breakdownTabs() {
+  const t = T();
+  const current = activeBreakdownTab();
+  const tabs = el("div", "era-switch breakdown-tabs");
+  tabs.setAttribute("role", "tablist");
+  tabs.setAttribute("aria-label", state.lang === "zh" ? "成分拆解类型" : "Breakdown type");
+  [["mofang", t.breakdownTabMofang], ["g25", t.breakdownTabOther]].forEach(([value, label]) => {
+    const button = el("button", "era-btn" + (value === current ? " active" : ""), label);
+    button.type = "button";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", value === current ? "true" : "false");
+    button.onclick = () => {
+      if (activeBreakdownTab() === value) return;
+      state.breakdownTab = value;
+      LS.set("gl2-breakdown-tab", value);
+      render();
+    };
+    tabs.appendChild(button);
+  });
+  return tabs;
+}
+
+function mofangCard(preview = false) {
+  const t = T();
+  const zh = state.lang === "zh";
+  const card = el("div", "card breakdown-card mofang-card");
+  const head = el("div", "card-head");
+  const heading = el("h2");
+  heading.textContent = t.mofangComponentsTitle;
+  const sub = el("span", "sub");
+  sub.textContent = t.mofangComponentsSub;
+  head.append(heading, sub);
+  card.appendChild(head);
+  if (!state.mofangCities || !state.lib.length) {
+    card.appendChild(el("div", "empty", t.mofangLoading));
+    return card;
+  }
+  const result = directMofangBreakdown();
+  const origins = Array.isArray(state.sample?.origins) ? state.sample.origins : [];
+  if (!origins.length) {
+    card.appendChild(el("div", "empty", t.mofangNoOrigins));
+    card.appendChild(el("p", "note-line", t.mofangNoOriginsHint));
+    const actions = el("div", "row-actions");
+    const go = el("button", "btn ghost", t.mofangGoInput);
+    go.type = "button";
+    go.onclick = openAncestryEstimate;
+    actions.appendChild(go);
+    card.appendChild(actions);
+    return card;
+  }
+  if (!result.used.length) {
+    card.appendChild(el("div", "empty", t.mofangNoCityMatch));
+    card.appendChild(el("p", "note-line", t.mofangExcluded(result.skipped.join(zh ? "、" : ", "))));
+    const actions = el("div", "row-actions");
+    const go = el("button", "btn ghost", t.mofangGoInput);
+    go.type = "button";
+    go.onclick = openAncestryEstimate;
+    actions.appendChild(go);
+    card.appendChild(actions);
+    return card;
+  }
+  const cities = result.used.map(item => item.input.replace(/市$/, "")).join(zh ? "、" : ", ");
+  const summary = el("div", "mofang-origin-summary");
+  summary.append(el("span", "mofang-origin-count", t.mofangCityAverage(result.used.length)), el("strong", "mofang-origin-cities", cities));
+  card.appendChild(summary);
+  if (result.skipped.length) {
+    card.appendChild(el("p", "note-line", t.mofangExcluded(result.skipped.join(zh ? "、" : ", "))));
+  }
+  const full = hasFullReport();
+  const hidden = full ? 0 : Math.max(0, result.parts.length - freeComponentLimit);
+  card.appendChild(compositionPieBlock(result.parts, { key: "mofang", locked: !full, hiddenRows: "none" }));
+  if (hidden) card.appendChild(el("p", "note-line", t.mofangLockedNote(hidden)));
+  let source = t.mofangSourceNote;
+  if (Math.abs(result.total - 1) > 0.0005) {
+    source += zh ? ` 本次 12 项合计 ${(result.total * 100).toFixed(1)}%。` : ` Total for this input: ${(result.total * 100).toFixed(1)}%.`;
+  }
+  card.appendChild(el("p", "note-line", source));
+  if (preview && SIMPLE_LAB) {
+    const bar = el("div", "row-actions");
+    const go = el("button", "btn ghost", zh ? "打开完整的成分拆解 →" : "Open the full ancestry breakdown →");
     go.type = "button";
     go.onclick = () => showReport("breakdown");
     bar.appendChild(go);
@@ -1340,7 +1557,8 @@ function viewDashboard(startPage = false) {
   else tools.append(addSample, workbenchLink(t.fitSample, "fit-active", "btn"), workbenchLink(t.distanceSample, "distance-active", "btn"));
   wrap.append(tools);
 
-  if (SIMPLE_LAB) wrap.append(cardsRow(8, true), breakdownCard(true), chinaHeatCard(true));
+  const showMofangPreview = Array.isArray(state.sample?.origins) && state.sample.origins.length && activeBreakdownTab() === "mofang";
+  if (SIMPLE_LAB) wrap.append(cardsRow(8, true), showMofangPreview ? mofangCard(true) : breakdownCard(true), chinaHeatCard(true));
   else wrap.append(cardsRow(8), breakdownCard(true), heatmapCard(true));
 
   return wrap;
@@ -1367,10 +1585,11 @@ function viewBreakdown() {
   const t = T();
   const wrap = el("div");
   const head = el("div", "page-head");
-  head.innerHTML = "<h1>" + t.breakdownTitle + "</h1><p>" + t.breakdownSub + "</p>";
+  head.innerHTML = "<h1>" + t.breakdownTitle + "</h1><p>" + t.breakdownPageSub + "</p>";
   wrap.appendChild(head);
   if (SIMPLE_LAB) wrap.appendChild(reportCtaRow());
-  wrap.appendChild(breakdownCard(false));
+  wrap.appendChild(breakdownTabs());
+  wrap.appendChild(activeBreakdownTab() === "mofang" ? mofangCard() : breakdownCard(false));
   if (state.sample && !hasFullReport() && reportCheckout.status.ready) wrap.appendChild(reportAccessNote());
   return wrap;
 }
@@ -1476,7 +1695,12 @@ function ancestryEstimate() {
   const v = new Array(25).fill(0);
   for (const sample of chosen) for (let d = 0; d < 25; d++) v[d] += sample.v[d] / chosen.length;
   const name = state.estimateName.trim() || T().estName + " (" + chosen.length + ")";
-  return { name, v, src: "estimate" };
+  const origins = chosen.map(sample => sample.name).filter(name => typeof name === "string");
+  const sample = { name, v, src: "estimate", origins };
+  rememberOrigins(sample);
+  state.breakdownTab = "mofang";
+  LS.set("gl2-breakdown-tab", "mofang");
+  return sample;
 }
 
 const componentLabelsEn = {
@@ -2025,10 +2249,12 @@ function randomSample() {
 
 let allowDemoReplace = false;
 function loadSample(s, stayOnPage = false) {
+  s = restoreOrigins(s);
   if (state.sample && state.sample.src === "demo" && s.src !== "demo" && s.src !== "saved" && !allowDemoReplace) {
     toast(state.lang === "zh" ? "示例样本·杭州汉族 固定，不能修改。要看自己的报告，请点「获取本人报告」。" : "The demo sample is a fixed Hangzhou Han example and cannot be changed. Click Get my report for your own data.");
     return;
   }
+  rememberOrigins(s);
   const fromUpload = !workbenchSection && state.view === "upload";
   const view = !workbenchSection && (state.view === "breakdown" || state.view === "heatmap" || state.view === "cnheat") ? state.view : "dashboard";
   state.sample = s;
