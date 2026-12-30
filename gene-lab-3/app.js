@@ -107,7 +107,7 @@ const I18N = {
       empty: "没有匹配的参考群体。", loading: "正在载入参考群体…", error: "参考群体加载失败，请刷新页面重试。"
     },
     tabLibrary: "内置人群", tabComposition: "成分换算", tabPaste: "粘贴坐标",
-    model: "成分模型", sampleName: "样本名称", sampleNamePh: "留空则自动命名",
+    model: "成分模型", sampleName: "样本名称", sampleNamePh: "留空则自动命名", defaultSampleName: "用户A",
     generate: "生成坐标", needPercent: "至少填一项百分比",
     estNameMofang: "23魔方估算", estNameWegene: "微基因估算",
     load: "载入", clear: "清空", save: "保存", delete: "删除",
@@ -228,7 +228,7 @@ const I18N = {
       empty: "No matching references.", loading: "Loading references…", error: "Could not load references. Refresh the page to try again."
     },
     tabLibrary: "Library", tabComposition: "From composition", tabPaste: "Paste row",
-    model: "Component model", sampleName: "Sample name", sampleNamePh: "Leave blank to auto-name",
+    model: "Component model", sampleName: "Sample name", sampleNamePh: "Leave blank to auto-name", defaultSampleName: "User A",
     generate: "Generate", needPercent: "Fill at least one percentage",
     estNameMofang: "23Mofang estimate", estNameWegene: "WeGene estimate",
     load: "Load", clear: "Clear", save: "Save", delete: "Delete",
@@ -366,6 +366,7 @@ const state = {
   coordinateDraft: "",
   compositionDraft: { model: "mofang", name: "", percentages: {} },
   estSize: LS.get("gl2-est-size", 4),
+  g25Name: "",
   estimateName: "",
   lib: [],
   sources: [],
@@ -2128,7 +2129,7 @@ function ancestryEstimate() {
   if (!chosen?.length || !chosen.every(Boolean)) return null;
   const v = new Array(25).fill(0);
   for (const sample of chosen) for (let d = 0; d < 25; d++) v[d] += sample.v[d] / chosen.length;
-  const name = state.estimateName.trim() || T().estName + " (" + chosen.length + ")";
+  const name = state.estimateName.trim() || T().defaultSampleName;
   const origins = chosen.map(sample => sample.name).filter(name => typeof name === "string");
   const sample = { name, v, src: "estimate", origins };
   rememberOrigins(sample);
@@ -2159,11 +2160,11 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
   const nameInput = el("input");
   nameInput.id = prefix + "Name";
   nameInput.type = "text";
-  nameInput.placeholder = t.sampleNamePh;
+  nameInput.placeholder = autoCheckout ? t.defaultSampleName : t.sampleNamePh;
   nameInput.value = draft.name;
   nameInput.oninput = () => { draft.name = nameInput.value; };
   const nameField = el("div", "field");
-  const nameLabel = el("label", "", t.conversionName);
+  const nameLabel = el("label", "", autoCheckout ? t.sampleName : t.conversionName);
   nameLabel.htmlFor = nameInput.id;
   nameField.append(nameLabel, nameInput);
 
@@ -2181,7 +2182,7 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
   }
   const message = el("p", "comp-msg");
   message.setAttribute("role", "status");
-  if (autoCheckout) form.append(modelField, nameField, grid, el("p", "report-slogan", t.reportSlogan), actions, message);
+  if (autoCheckout) form.append(modelField, grid, nameField, el("p", "report-slogan", t.reportSlogan), actions, message);
   else form.append(modelField, nameField, grid, actions, message);
 
   function drawComponents() {
@@ -2238,7 +2239,7 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
       for (let dim = 0; dim < 25; dim++) v[dim] += weight * coordinates[dim];
     }
     const modelName = draft.model === "mofang" ? t.estNameMofang : t.estNameWegene;
-    const name = nameInput.value.trim() || modelName + " " + Math.round(total) + "%";
+    const name = nameInput.value.trim() || (autoCheckout ? t.defaultSampleName : modelName + " " + Math.round(total) + "%");
     const sample = { name, v, src: "composition", composition: { model: draft.model, values: values.slice() } };
     rememberComposition(sample);
     state.breakdownTab = draft.model === "wegene" ? "wegene" : "mofang";
@@ -2319,11 +2320,24 @@ function viewUpload() {
   ta.value = state.coordinateDraft;
   ta.oninput = () => { state.coordinateDraft = ta.value; };
   c1.appendChild(ta);
+  const g25NameInput = el("input");
+  g25NameInput.id = "reportG25SampleName";
+  g25NameInput.type = "text";
+  g25NameInput.placeholder = t.defaultSampleName;
+  g25NameInput.value = state.g25Name;
+  g25NameInput.oninput = () => { state.g25Name = g25NameInput.value; };
+  const g25NameField = el("div", "field");
+  const g25NameLabel = el("label", "", t.sampleName);
+  g25NameLabel.htmlFor = g25NameInput.id;
+  g25NameField.append(g25NameLabel, g25NameInput);
+  c1.appendChild(g25NameField);
+  const g25Name = () => state.g25Name.trim() || t.defaultSampleName;
   const bar = el("div", "row-actions");
   const bLoad = el("button", "btn primary btn-lg", t.generateReport);
   bLoad.onclick = () => {
     const parsed = parseG25(ta.value.trim());
     if (!parsed) { toast(t.notEnough); return; }
+    parsed.name = g25Name();
     state.coordinateDraft = "";
     loadSampleAndCheckout(parsed);
   };
@@ -2348,6 +2362,7 @@ function viewUpload() {
   bSave.onclick = () => {
     const parsed = ta.value.trim() ? parseG25(ta.value.trim()) : null;
     if (!parsed) { toast(t.notEnough); return; }
+    parsed.name = g25Name();
     saveSample(parsed);
   };
   const browse = el("button", "btn ghost", t.browseLibrary);
@@ -2413,7 +2428,7 @@ function viewUpload() {
   const sampleName = el("input");
   sampleName.type = "text";
   sampleName.id = "estimateSampleName";
-  sampleName.placeholder = t.sampleNamePh;
+  sampleName.placeholder = t.defaultSampleName;
   sampleName.value = state.estimateName;
   sampleName.oninput = () => { state.estimateName = sampleName.value; };
   const nameField = el("div", "field");
