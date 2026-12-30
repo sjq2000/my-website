@@ -39,18 +39,22 @@ const I18N = {
       storage: "浏览器无法保存付款信息。若已扣款，请保留 Stripe 收据。"
     },
     breakdownTitle: "祖源成分拆解", breakdownSub: "选一套参考模型，比较当前样本的 G25 拟合比例。",
-    breakdownPageSub: "23魔方按祖先地级市直接计算；其他模型按 G25 拟合。",
-    breakdownTabMofang: "23魔方", breakdownTabOther: "其他祖源成分", otherBreakdownTitle: "其他祖源成分",
-    mofangComponentsTitle: "23魔方成分", mofangComponentsSub: "按祖先地级市等权平均，不经过 G25",
+    breakdownPageSub: "23魔方以祖先地级市直接计算、少数民族用 G25 反推；祖源成分按 G25 拟合。",
+    breakdownTabMofang: "23魔方成分", breakdownTabOther: "祖源成分", otherBreakdownTitle: "祖源成分",
+    mofangComponentsTitle: "23魔方成分", mofangComponentsSub: "地级市直接用23魔方表；少数民族用G25反推",
     mofangLoading: "正在加载23魔方数据…",
-    mofangNoOrigins: "还没有祖先地级市输入",
-    mofangNoOriginsHint: "到「上传 / 坐标 → 两者都没有 → 祖源估算」选择地级市，生成样本后这里会直接按 23魔方数据计算。",
-    mofangNoCityMatch: "输入里没有可用于 23魔方计算的地级市",
+    mofangNoOrigins: "还没有祖先来源输入",
+    mofangNoOriginsHint: "到「上传 / 坐标 → 两者都没有 → 祖源估算」选择地级市或少数民族，生成样本后这里会直接计算。地级市用23魔方表，少数民族用G25反推。",
+    mofangNoCityMatch: "输入里没有可用于23魔方计算的来源",
     mofangCityAverage: n => `按 ${n} 个地级市等权平均`,
+    mofangSourceAverage: n => `按 ${n} 个来源等权平均`,
+    mofangDirectCity: name => `直接显示 ${name} 的23魔方数据`,
+    mofangInferredSingle: name => `由 ${name} 的 G25 反推23魔方成分`,
+    mofangInferredNote: names => `G25 反推：${names}`,
     mofangExcluded: names => `未计入：${names}`,
-    mofangSourceNote: "数据：23魔方各地汉族血统成分统计（336 行）。12 项按合计归一化绘制扇区，标签为原始百分比。",
+    mofangSourceNote: "数据：地级市用 23魔方各地汉族血统成分统计（336 行），少数民族用 G25 反推。12 项按合计归一化绘制扇区，标签为各来源的百分比。",
     mofangLockedNote: n => `解锁后查看其余 ${n} 项`,
-    mofangGoInput: "去输入祖先地级市",
+    mofangGoInput: "去输入祖先来源",
     autoModel: "自动选择区域模型", modelResolved: "本次模型", showComponents: "显示全部成分",
     modelReferences: "查看模型参考样本", regionalModels: "区域模型", periodModels: "时期模型",
     legacyModel: "23魔方原成分模型", residualUnits: "G25 距离 × 100",
@@ -142,18 +146,22 @@ const I18N = {
       storage: "The browser could not save your payment information. Keep your Stripe receipt if you were charged."
     },
     breakdownTitle: "Ancestral breakdown", breakdownSub: "Choose a reference model to fit the current sample’s G25 coordinates.",
-    breakdownPageSub: "23Mofang is computed directly from ancestor prefecture-level cities; other models fit G25 coordinates.",
-    breakdownTabMofang: "23Mofang", breakdownTabOther: "Other ancestry components", otherBreakdownTitle: "Other ancestry components",
-    mofangComponentsTitle: "23Mofang components", mofangComponentsSub: "Equal-weight average of ancestor prefecture data, without G25",
+    breakdownPageSub: "23Mofang uses ancestor prefecture cities directly and G25 inference for minorities; ancestry components fit G25 coordinates.",
+    breakdownTabMofang: "23Mofang components", breakdownTabOther: "Ancestry components", otherBreakdownTitle: "Ancestry components",
+    mofangComponentsTitle: "23Mofang components", mofangComponentsSub: "Prefecture cities use the 23Mofang table; minorities use G25 inference",
     mofangLoading: "Loading 23Mofang data…",
-    mofangNoOrigins: "No ancestor prefecture-level origins yet",
-    mofangNoOriginsHint: "Go to Upload / coordinates → I have neither → Ancestry estimate, choose prefecture-level cities and generate a sample. This card will then use the 23Mofang data directly.",
-    mofangNoCityMatch: "No prefecture-level cities with 23Mofang data in the input",
+    mofangNoOrigins: "No ancestor origins yet",
+    mofangNoOriginsHint: "Go to Upload / coordinates → I have neither → Ancestry estimate, choose prefecture-level cities or ethnic minorities and generate a sample. Cities use the 23Mofang table; minorities use G25 inference.",
+    mofangNoCityMatch: "No usable sources for the 23Mofang calculation",
     mofangCityAverage: n => `Equal-weight average of ${n} prefecture-level cities`,
+    mofangSourceAverage: n => `Equal-weight average of ${n} sources`,
+    mofangDirectCity: name => `Showing ${name}'s 23Mofang data directly`,
+    mofangInferredSingle: name => `23Mofang components inferred from ${name}'s G25`,
+    mofangInferredNote: names => `G25 inference: ${names}`,
     mofangExcluded: names => `Excluded: ${names}`,
-    mofangSourceNote: "Data: 23Mofang Han ancestry components by prefecture (336 rows). Pie sectors are normalized to the 12-component total; labels are the original percentages.",
+    mofangSourceNote: "Data: prefecture cities use the 23Mofang Han ancestry components table (336 rows); minorities use G25 inference. Pie sectors are normalized to the 12-component total; labels show each source's percentages.",
     mofangLockedNote: n => `Unlock to see the remaining ${n} components`,
-    mofangGoInput: "Enter ancestor prefecture-level cities",
+    mofangGoInput: "Enter ancestor origins",
     autoModel: "Automatic regional model", modelResolved: "Selected model", showComponents: "Show all components",
     modelReferences: "View model references", regionalModels: "Regional models", periodModels: "Period models",
     legacyModel: "23Mofang legacy components", residualUnits: "G25 distance × 100",
@@ -253,14 +261,16 @@ function developerModeFromSession() {
 }
 
 function readActiveSample() {
-  const sample = restoreOrigins(SJQGeneSample.read());
+  let sample = restoreOrigins(SJQGeneSample.read());
   if (LS.get("gl2-seeded", false) && sample?.src === "modern_worldgenetics" && sample.name.startsWith(demoPrefix)) {
-    return { ...sample, src: "demo" };
+    sample = { ...sample, src: "demo" };
   }
   if (sample?.src === "demo" && sample.name === "杭州汉族（ridge 反推）") {
-    const renamed = { ...sample, name: "示例样本·杭州汉族" };
-    SJQGeneSample.write(renamed);
-    return renamed;
+    sample = { ...sample, name: "示例样本·杭州汉族" };
+    SJQGeneSample.write(sample);
+  }
+  if (sample?.src === "demo" && (!Array.isArray(sample.origins) || !sample.origins.length)) {
+    sample = { ...sample, origins: ["杭州市"] };
   }
   return sample;
 }
@@ -1339,21 +1349,54 @@ function directMofangBreakdown() {
   if (!origins.length || !data?.rows?.length) {
     return { parts: [], used: [], skipped: origins.slice(), total: 0 };
   }
+  const componentVectors = new Map((state.models?.mofang?.items || []).map(([label, vector]) => [label, vector]));
+  const references = data.metrics.map(metric => {
+    const vector = componentVectors.get(metric.zh);
+    return vector ? { zh: metric.zh, en: metric.en, v: vector } : null;
+  });
+  const canInfer = references.length === data.metrics.length && references.every(Boolean);
   const used = [];
   const skipped = [];
   for (const origin of origins) {
     const city = state.lib.find(item => item.prov && item.name === origin);
-    const row = city ? mofangCityRow(city) : null;
-    if (!row) {
+    if (city) {
+      const row = mofangCityRow(city);
+      if (!row) {
+        skipped.push(origin);
+        continue;
+      }
+      used.push({
+        input: origin,
+        type: "city",
+        province: city.prov,
+        row,
+        fractions: row.values.map(value => Number(value || 0) / 100)
+      });
+      continue;
+    }
+    const minority = canInfer ? state.lib.find(item => item.src === "minority" && item.name === origin) : null;
+    if (!minority) {
       skipped.push(origin);
       continue;
     }
-    used.push({ input: origin, province: city.prov, row });
+    try {
+      const fitted = fitBreakdown({ v: minority.v }, references);
+      if (!Array.isArray(fitted.weights) || fitted.weights.length !== data.metrics.length ||
+          fitted.weights.some(value => !Number.isFinite(value))) {
+        skipped.push(origin);
+        continue;
+      }
+      used.push({ input: origin, type: "minority", fractions: fitted.weights.slice() });
+    } catch (error) {
+      skipped.push(origin);
+    }
   }
   if (!used.length) return { parts: [], used, skipped, total: 0 };
   const raw = data.metrics.map((metric, index) => {
-    const average = used.reduce((sum, item) => sum + Number(item.row.values[index] || 0), 0) / used.length;
-    return { key: metric.key, zh: metric.zh, en: metric.en, raw: average / 100 };
+    const average = used.length === 1
+      ? used[0].fractions[index]
+      : used.reduce((sum, item) => sum + (Number(item.fractions[index]) || 0), 0) / used.length;
+    return { key: metric.key, zh: metric.zh, en: metric.en, raw: average };
   });
   const total = raw.reduce((sum, part) => sum + part.raw, 0);
   const parts = raw.map(part => ({
@@ -1373,6 +1416,7 @@ function openAncestryEstimate() {
 
 function activeBreakdownTab() {
   if (state.breakdownTab === "mofang" || state.breakdownTab === "g25") return state.breakdownTab;
+  if (state.sample?.src === "demo") return "g25";
   return Array.isArray(state.sample?.origins) && state.sample.origins.length ? "mofang" : "g25";
 }
 
@@ -1382,7 +1426,7 @@ function breakdownTabs() {
   const tabs = el("div", "era-switch breakdown-tabs");
   tabs.setAttribute("role", "tablist");
   tabs.setAttribute("aria-label", state.lang === "zh" ? "成分拆解类型" : "Breakdown type");
-  [["mofang", t.breakdownTabMofang], ["g25", t.breakdownTabOther]].forEach(([value, label]) => {
+  [["g25", t.breakdownTabOther], ["mofang", t.breakdownTabMofang]].forEach(([value, label]) => {
     const button = el("button", "era-btn" + (value === current ? " active" : ""), label);
     button.type = "button";
     button.setAttribute("role", "tab");
@@ -1437,12 +1481,26 @@ function mofangCard(preview = false) {
     card.appendChild(actions);
     return card;
   }
-  const cities = result.used.map(item => item.input.replace(/市$/, "")).join(zh ? "、" : ", ");
+  const inferred = result.used.filter(item => item.type === "minority");
+  const sourceNames = result.used.map(item => item.input.replace(/市$/, "")).join(zh ? "、" : ", ");
+  let summaryLabel;
+  if (result.used.length === 1) {
+    const only = result.used[0];
+    summaryLabel = only.type === "city"
+      ? t.mofangDirectCity(only.input.replace(/市$/, ""))
+      : t.mofangInferredSingle(only.input);
+  } else {
+    summaryLabel = inferred.length ? t.mofangSourceAverage(result.used.length) : t.mofangCityAverage(result.used.length);
+  }
   const summary = el("div", "mofang-origin-summary");
-  summary.append(el("span", "mofang-origin-count", t.mofangCityAverage(result.used.length)), el("strong", "mofang-origin-cities", cities));
+  summary.append(el("span", "mofang-origin-count", summaryLabel));
+  if (result.used.length > 1) summary.append(el("strong", "mofang-origin-cities", sourceNames));
   card.appendChild(summary);
   if (result.skipped.length) {
     card.appendChild(el("p", "note-line", t.mofangExcluded(result.skipped.join(zh ? "、" : ", "))));
+  }
+  if (inferred.length) {
+    card.appendChild(el("p", "note-line", t.mofangInferredNote(inferred.map(item => item.input).join(zh ? "、" : ", "))));
   }
   const full = hasFullReport();
   const hidden = full ? 0 : Math.max(0, result.parts.length - freeComponentLimit);
@@ -2231,7 +2289,7 @@ function loadDemo() {
   if (SIMPLE_LAB) {
     const hz = state.lib.find((x) => x.name === "杭州市");
     if (!hz) return;
-    loadSample({ name: "示例样本·杭州汉族", v: hz.v.slice(), src: "demo" });
+    loadSample({ name: "示例样本·杭州汉族", v: hz.v.slice(), src: "demo", origins: [hz.name] });
     toast(T().demoLoaded);
     return;
   }
