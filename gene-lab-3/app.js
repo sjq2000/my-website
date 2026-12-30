@@ -977,10 +977,11 @@ function breakdownCard(preview) {
   cancelAnimationFrame(breakdownChartFrame);
   breakdownChartFrame = 0;
   const previous = breakdownChartPrev;
+  const entering = !previous;
   const previousPie = previous && Array.isArray(previous.pie) ? previous.pie : [];
   const previousValues = previous && Array.isArray(previous.values) ? previous.values : [];
 
-  const list = el("div", "bars breakdown-bars");
+  const list = el("div", "bars breakdown-bars" + (entering ? " is-entering" : ""));
   const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
   const pieParts = [];
   const rowEntries = [];
@@ -1001,16 +1002,14 @@ function breakdownCard(preview) {
     name.title = part[state.lang];
     const track = el("span", "bt");
     const bar = el("i");
-    const percentage = (part.value * 100).toFixed(1) + "%";
-    bar.style.width = percentage;
+    bar.style.width = "0%";
     bar.style.background = color;
-    bar.style.animationDelay = Math.round(index * 45) + "ms";
     track.appendChild(bar);
     const value = el("span", "bv");
     value.textContent = "0.0%";
     row.append(name, track, value);
     list.appendChild(row);
-    rowEntries.push({ row, value, target: part.value, color, index });
+    rowEntries.push({ row, bar, value, target: part.value, color, index });
   });
 
   const hiddenRest = !hasFullReport() && parts.length > freeComponentLimit;
@@ -1045,30 +1044,57 @@ function breakdownCard(preview) {
   const transitionCount = Math.max(previousPie.length, segments.length);
   const transition = [];
   const sliceEntries = [];
+  const sectorPath = (start, end) => {
+    const delta = Math.max(0, Math.min(100, end) - Math.max(0, start));
+    if (delta <= 0.00001) return "";
+    const outer = 92;
+    const inner = 52;
+    const angle = (percent) => -Math.PI / 2 + percent / 100 * Math.PI * 2;
+    const point = (radius, radians) => {
+      const x = 100 + radius * Math.cos(radians);
+      const y = 100 + radius * Math.sin(radians);
+      return x.toFixed(3) + " " + y.toFixed(3);
+    };
+    const startAngle = angle(Math.max(0, start));
+    if (delta >= 99.9999) {
+      const midAngle = startAngle + Math.PI;
+      const endAngle = startAngle + Math.PI * 2;
+      return [
+        "M", point(outer, startAngle),
+        "A", outer, outer, "0 0 1", point(outer, midAngle),
+        "A", outer, outer, "0 0 1", point(outer, endAngle),
+        "L", point(inner, endAngle),
+        "A", inner, inner, "0 0 0", point(inner, midAngle),
+        "A", inner, inner, "0 0 0", point(inner, startAngle),
+        "Z"
+      ].join(" ");
+    }
+    const endAngle = startAngle + delta / 100 * Math.PI * 2;
+    const large = delta > 50 ? 1 : 0;
+    return [
+      "M", point(outer, startAngle),
+      "A", outer, outer, "0", large, "1", point(outer, endAngle),
+      "L", point(inner, endAngle),
+      "A", inner, inner, "0", large, "0", point(inner, startAngle),
+      "Z"
+    ].join(" ");
+  };
   for (let i = 0; i < transitionCount; i += 1) {
     const fromSeg = previousPie[i];
     const toSeg = segments[i];
     const leaving = !toSeg;
     const color = leaving ? fromSeg.color : toSeg.color;
-    const circle = document.createElementNS(BREAKDOWN_SVG_NS, "circle");
-    circle.setAttribute("class", "breakdown-pie-slice" + (leaving ? " is-leaving" : "") + (!leaving && i >= pieParts.length ? " is-locked" : ""));
-    circle.setAttribute("cx", "100");
-    circle.setAttribute("cy", "100");
-    circle.setAttribute("r", "72");
-    circle.setAttribute("fill", "none");
-    circle.setAttribute("stroke-width", "40");
-    circle.setAttribute("pathLength", "100");
-    circle.setAttribute("transform", "rotate(-90 100 100)");
-    circle.style.stroke = color;
-    circle.style.strokeDasharray = "0 100";
-    circle.style.strokeDashoffset = "0";
-    if (leaving || i >= pieParts.length) circle.style.pointerEvents = "none";
-    svg.appendChild(circle);
-    transition.push({ circle, from: fromSeg ? fromSeg.share : 0, to: toSeg ? toSeg.share : 0, leaving });
-    if (!leaving && i < pieParts.length) sliceEntries.push({ circle, index: i, part: pieParts[i], color });
+    const path = document.createElementNS(BREAKDOWN_SVG_NS, "path");
+    path.setAttribute("class", "breakdown-pie-slice" + (leaving ? " is-leaving" : "") + (!leaving && i >= pieParts.length ? " is-locked" : ""));
+    path.setAttribute("fill-rule", "evenodd");
+    path.style.fill = color;
+    if (leaving || i >= pieParts.length) path.style.pointerEvents = "none";
+    svg.appendChild(path);
+    transition.push({ path, from: fromSeg ? fromSeg.share : 0, to: toSeg ? toSeg.share : 0, leaving });
+    if (!leaving && i < pieParts.length) sliceEntries.push({ path, index: i, part: pieParts[i], color });
   }
 
-  const pie = el("div", "breakdown-pie");
+  const pie = el("div", "breakdown-pie" + (entering ? " is-entering" : ""));
   const pieText = pieParts.map(part => `${part[state.lang]} ${(part.value * 100).toFixed(1)}%`).join(zh ? "，" : ", ");
   const hiddenText = hiddenRest ? (zh ? "，未解锁部分" : ", locked components") : "";
   const center = el("div", "breakdown-pie-center");
@@ -1097,17 +1123,18 @@ function breakdownCard(preview) {
     let offset = 0;
     transition.forEach(item => {
       const share = item.from + (item.to - item.from) * progress;
-      const gap = share > 2 ? 0.55 : 0;
-      const dash = Math.max(0, share - gap);
-      item.circle.style.strokeDasharray = dash.toFixed(4) + " " + (100 - dash).toFixed(4);
-      item.circle.style.strokeDashoffset = (-offset).toFixed(4);
+      const start = Math.max(0, Math.min(100, offset));
+      const end = Math.max(0, Math.min(100, start + Math.max(0, share)));
+      item.path.setAttribute("d", sectorPath(start, end));
       offset += share;
     });
   };
   const setNumbers = (progress) => {
     rowEntries.forEach(entry => {
       const from = Number.isFinite(previousValues[entry.index]) ? previousValues[entry.index] : 0;
-      entry.value.textContent = ((from + (entry.target - from) * progress) * 100).toFixed(1) + "%";
+      const current = from + (entry.target - from) * progress;
+      entry.value.textContent = (current * 100).toFixed(1) + "%";
+      entry.bar.style.width = (current * 100).toFixed(3) + "%";
     });
     centerStrong.textContent = pieParts.length
       ? ((centerFrom + (centerTo - centerFrom) * progress) * 100).toFixed(1) + "%"
@@ -1116,10 +1143,10 @@ function breakdownCard(preview) {
   const finishPieAnimation = () => {
     applyPieFrame(1);
     setNumbers(1);
-    transition.filter(item => item.leaving).forEach(item => item.circle.remove());
+    transition.filter(item => item.leaving).forEach(item => item.path.remove());
   };
   const setActive = (index, clientX, clientY) => {
-    sliceEntries.forEach(entry => entry.circle.classList.toggle("is-active", entry.index === index));
+    sliceEntries.forEach(entry => entry.path.classList.toggle("is-active", entry.index === index));
     rowEntries.forEach(entry => entry.row.classList.toggle("is-active", entry.index === index));
     const entry = rowEntries[index];
     if (!entry) return;
@@ -1141,14 +1168,14 @@ function breakdownCard(preview) {
     tip.style.transform = py > rect.height * 0.45 ? "translate(-50%, calc(-100% - 10px))" : "translate(-50%, 12px)";
   };
   const clearActive = () => {
-    sliceEntries.forEach(entry => entry.circle.classList.remove("is-active"));
+    sliceEntries.forEach(entry => entry.path.classList.remove("is-active"));
     rowEntries.forEach(entry => entry.row.classList.remove("is-active"));
     tip.hidden = true;
   };
   sliceEntries.forEach(entry => {
-    entry.circle.addEventListener("mouseenter", event => setActive(entry.index, event.clientX, event.clientY));
-    entry.circle.addEventListener("mousemove", event => setActive(entry.index, event.clientX, event.clientY));
-    entry.circle.addEventListener("mouseleave", clearActive);
+    entry.path.addEventListener("mouseenter", event => setActive(entry.index, event.clientX, event.clientY));
+    entry.path.addEventListener("mousemove", event => setActive(entry.index, event.clientX, event.clientY));
+    entry.path.addEventListener("mouseleave", clearActive);
   });
   rowEntries.forEach(entry => {
     entry.row.addEventListener("mouseenter", event => setActive(entry.index, event.clientX, event.clientY));

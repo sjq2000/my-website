@@ -380,7 +380,10 @@ html[data-theme="light"] .breakdown-pie {
   width: 100%;
   height: 100%;
   overflow: visible;
+  shape-rendering: geometricPrecision;
   filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.24));
+}
+.breakdown-pie.is-entering .breakdown-pie-svg {
   animation: breakdownPieIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 html[data-theme="light"] .breakdown-pie-svg {
@@ -388,12 +391,19 @@ html[data-theme="light"] .breakdown-pie-svg {
 }
 .breakdown-pie-track { pointer-events: none; }
 .breakdown-pie-slice {
-  pointer-events: stroke;
-  transition: stroke-width 180ms ease;
+  stroke: transparent;
+  stroke-width: 0;
+  stroke-linejoin: round;
+  pointer-events: visiblePainted;
+  transition: filter 180ms ease, stroke 180ms ease, stroke-width 180ms ease;
 }
 .breakdown-pie-slice.is-leaving,
 .breakdown-pie-slice.is-locked { pointer-events: none; }
-.breakdown-pie-slice.is-active { stroke-width: 46; }
+.breakdown-pie-slice.is-active {
+  filter: brightness(1.12) saturate(1.06);
+  stroke: var(--accent);
+  stroke-width: 1.1;
+}
 .breakdown-pie-center {
   position: absolute;
   inset: 0;
@@ -404,6 +414,8 @@ html[data-theme="light"] .breakdown-pie-svg {
   gap: 2px;
   pointer-events: none;
   text-align: center;
+}
+.breakdown-pie.is-entering .breakdown-pie-center {
   animation: breakdownCenterIn 560ms 430ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .breakdown-pie-center small { color: var(--muted); font-size: 11px; line-height: 1.25; }
@@ -441,10 +453,9 @@ html[data-theme="light"] .breakdown-pie-svg {
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .breakdown-pie-svg,
-  .breakdown-pie-center,
-  .breakdown-bars .bar-row,
-  .breakdown-bars .bar-row .bt i { animation: none; }
+  .breakdown-pie.is-entering .breakdown-pie-svg,
+  .breakdown-pie.is-entering .breakdown-pie-center,
+  .breakdown-bars.is-entering .bar-row { animation: none; }
 }
 .breakdown-bars { margin-top: 0; gap: 0; }
 .breakdown-bars .bar-row {
@@ -453,6 +464,8 @@ html[data-theme="light"] .breakdown-pie-svg {
   gap: 5px 10px;
   padding: 11px 0;
   border-bottom: 1px solid var(--line);
+}
+.breakdown-bars.is-entering .bar-row {
   animation: breakdownRowIn 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(var(--row-index, 0) * 45ms + 80ms);
 }
@@ -480,19 +493,11 @@ html[data-theme="light"] .breakdown-pie-svg {
   height: 5px;
   background: var(--line);
 }
-.breakdown-bars .bar-row .bt i {
-  transform-origin: left center;
-  animation: breakdownBarIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
 .breakdown-bars .bar-row.is-active .bl,
 .breakdown-bars .bar-row.is-active .bv { color: var(--accent); }
 @keyframes breakdownRowIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
-}
-@keyframes breakdownBarIn {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
 }
 @media (max-width: 720px) {
   .breakdown-layout { grid-template-columns: 1fr; gap: 22px; }
