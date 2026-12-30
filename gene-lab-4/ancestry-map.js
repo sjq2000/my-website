@@ -757,18 +757,19 @@
         esc(current.metricLabel) + '</span></div>';
       html += '<div class="amap-pie-title">' + (zh ? "成分构成" : "Composition") + '</div>' + renderPieHtml(area);
 
-      var groups = {};
-      var order = [];
-      current.ds.metrics.forEach(function (m) {
-        var g = m.group ? (m.group[lang] || m.group.zh || "") : "";
-        if (!groups[g]) { groups[g] = []; order.push(g); }
-        groups[g].push(m);
-      });
-      order.forEach(function (g) {
+      var extras = [], extraTitle = "";
+      if (ui.tab === "y") {
+        extras = ["N", "O", "O2", "O1a", "O1b", "C2a", "C2b"].map(function (key) { return metricOf(current.ds, key); });
+        extraTitle = zh ? "下游细分（不参与合计）" : "Subclades (not additive)";
+      } else if (ui.tab === "mt") {
+        extras = ["M", "N"].map(function (key) { return metricOf(current.ds, key); });
+        extraTitle = zh ? "M / N 大支合计" : "M / N macrohaplogroup totals";
+      }
+      if (extras.length) {
         var section = el("div", "amap-chip-group");
-        if (g) section.appendChild(el("h3", "", esc(g)));
+        section.appendChild(el("h3", "", esc(extraTitle)));
         var chips = el("div", "amap-chips");
-        groups[g].forEach(function (m) {
+        extras.forEach(function (m) {
           var chip = el("span", "amap-chip" + (m.key === current.metric ? " current" : ""));
           chip.innerHTML = '<span>' + esc(m.label[lang] || m.label.zh) + '</span><b>' +
             fmtPct(area.values[m.key]) + '</b>';
@@ -778,7 +779,7 @@
         var temp = el("div");
         temp.appendChild(section);
         html += temp.innerHTML;
-      });
+      }
       detailEl.innerHTML = html;
     }
 
