@@ -551,6 +551,12 @@ function renderSidebar() {
   nav.appendChild(el("div", "nav-sep"));
   nav.appendChild(el("div", "nav-cap", t.tools));
   nav.appendChild(workbenchLink(t.advanced, state.sample && !workbenchFrame ? "fit-active" : "fit", "nav-item"));
+  const privateAnalysis = el("a", "nav-item private-analysis");
+  privateAnalysis.href = "../pages/private-service.html";
+  const arrow = el("span", "ico", "→");
+  arrow.setAttribute("aria-hidden", "true");
+  privateAnalysis.append(arrow, el("span", "", t.privateAnalysis));
+  nav.appendChild(privateAnalysis);
 }
 
 function workbenchLink(label, section, className) {
@@ -873,9 +879,6 @@ function viewDashboard(startPage = false) {
     example.onclick = loadDemo;
     actions.append(example);
   }
-  const privateAnalysis = el("a", "btn private-analysis", t.privateAnalysis);
-  privateAnalysis.href = "../pages/private-service.html";
-  actions.append(privateAnalysis);
   intro.append(title, el("p", "", t.reportIntro), actions);
 
   const offer = el("div", "report-offer");

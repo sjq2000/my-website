@@ -106,6 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: var(--muted); font-size: 13.5px; text-align: left;
 }
 .nav-item .ico { width: 16px; text-align: center; opacity: .8; }
+.nav-item.private-analysis { text-decoration: none; }
 .nav-item:hover { color: var(--text); background: var(--panel); }
 .nav-item.active {
   color: var(--text); background: var(--panel);
@@ -333,11 +334,6 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .workbench-link { text-decoration: none; }
 .report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .report-actions .btn { display: inline-flex; align-items: center; }
-.report-actions .private-analysis {
-  color: var(--accent); border-color: var(--line-strong); background: transparent;
-  font-weight: 600; text-decoration: none; justify-content: center;
-}
-.report-actions .private-analysis:hover { border-color: var(--accent); background: var(--bg-soft); }
 .report-actions .btn:focus-visible, .workbench-link:focus-visible { outline: 2px solid var(--accent); }
 .workbench-view .page-head { margin-bottom: 12px; }
 .view:has(.workbench-view:not([hidden])) { padding-bottom: 16px; }
