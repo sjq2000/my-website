@@ -1443,6 +1443,25 @@ const MOFANG_FROM_WEGENE = [
 const WEGENE_MD_TO_SITE = { "苗瑶语族群": "苗瑶", "通古斯族群": "通古斯", "雅库特人": "雅库特" };
 const WEGENE_SITE_TO_MD = { "苗瑶": "苗瑶语族群", "通古斯": "通古斯族群", "雅库特": "雅库特人" };
 
+const MOFANG_FULL_LABELS = {
+  北汉: "北方汉族",
+  南汉: "南方汉族",
+  藏缅: "藏缅族群",
+  傣: "傣族",
+  苗瑶: "苗瑶族群",
+  朝鲜: "韩国·朝鲜族群",
+  蒙通: "蒙古·通古斯",
+  拉祜: "拉祜族",
+  维吾尔: "维吾尔族",
+  日本: "日本人",
+  雅库特: "雅库特人",
+  布里亚特: "布里亚特人"
+};
+
+function mofangDisplayLabel(label) {
+  return MOFANG_FULL_LABELS[label] || label;
+}
+
 function normalizeConverted(entries) {
   const clipped = entries.map(entry => ({ ...entry, value: Math.max(0, Number(entry.value) || 0) }));
   const total = clipped.reduce((sum, entry) => sum + entry.value, 0);
@@ -1497,7 +1516,7 @@ function directMofangBreakdown() {
     if (composition.model === "mofang") {
       const raw = data.metrics.map(metric => ({
         key: metric.key,
-        zh: metric.zh,
+        zh: mofangDisplayLabel(metric.zh),
         en: metric.en,
         raw: (Number(inputs[metric.zh]) || 0) / 100
       }));
@@ -1514,7 +1533,7 @@ function directMofangBreakdown() {
       const byLabel = new Map(converted.map(item => [item.label, item.value]));
       const raw = data.metrics.map(metric => ({
         key: metric.key,
-        zh: metric.zh,
+        zh: mofangDisplayLabel(metric.zh),
         en: metric.en,
         raw: byLabel.get(metric.zh) || 0
       }));
@@ -1578,7 +1597,7 @@ function directMofangBreakdown() {
     const average = used.length === 1
       ? used[0].fractions[index]
       : used.reduce((sum, item) => sum + (Number(item.fractions[index]) || 0), 0) / used.length;
-    return { key: metric.key, zh: metric.zh, en: metric.en, raw: average };
+    return { key: metric.key, zh: mofangDisplayLabel(metric.zh), en: metric.en, raw: average };
   });
   const total = raw.reduce((sum, part) => sum + part.raw, 0);
   const parts = raw.map(part => ({
@@ -2166,7 +2185,7 @@ function compositionForm(prefix, actionLabel, draft = { model: "mofang", name: "
     grid.replaceChildren();
     message.textContent = "";
     for (const [index, [sourceLabel]] of state.models[draft.model].items.entries()) {
-      const chineseName = { 北汉: "北方汉族", 南汉: "南方汉族" }[sourceLabel] || sourceLabel;
+      const chineseName = draft.model === "mofang" ? mofangDisplayLabel(sourceLabel) : sourceLabel;
       const name = state.lang === "en" ? componentLabelsEn[sourceLabel] || sourceLabel : chineseName;
       const label = el("label", "comp-cell");
       const caption = el("span", "cl", name);
