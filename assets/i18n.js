@@ -5,7 +5,7 @@
   const analyticsUrl = new URL('analytics.js', document.currentScript.src);
   analyticsUrl.searchParams.set('v', 'mobile-checkout-fix-1');
   const translations = {
-    "宗亲亲属常染成分": "Relatives’ autosomal components",
+    "宗亲常染成分": "Relatives’ autosomal components",
     "宗亲父系 Y 统计": "Relatives’ paternal Y statistics",
     "宗亲母系 mtDNA 统计": "Relatives’ maternal mtDNA statistics",
     "宗亲姓氏统计": "Relatives’ surname statistics",
