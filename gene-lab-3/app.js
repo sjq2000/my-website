@@ -219,6 +219,9 @@ const demoPrefix = "Han_Zhejiang_Hangzhou";
 const freeMatchLimit = 5;
 const freeComponentLimit = 2;
 const breakdownPieColors = ["#087496", "#16b8aa", "#55d746", "#a9e99f", "#d7ff00", "#fff800", "#ffa30a", "#ff6a2a", "#ff1f10", "#9d7be8"];
+const BREAKDOWN_SVG_NS = "http://www.w3.org/2000/svg";
+let breakdownChartFrame = 0;
+let breakdownChartPrev = null;
 
 function developerModeFromSession() {
   try { return sessionStorage.getItem(developerSessionKey) === "1"; }
@@ -964,13 +967,23 @@ function breakdownCard(preview) {
   if (!preview && state.ancestryModels.length) card.appendChild(breakdownControls(t));
 
   if (!result) {
+    cancelAnimationFrame(breakdownChartFrame);
+    breakdownChartFrame = 0;
+    breakdownChartPrev = null;
     card.appendChild(el("div", "empty", state.sample ? t.noModelFit : t.noSample));
     return card;
   }
 
+  cancelAnimationFrame(breakdownChartFrame);
+  breakdownChartFrame = 0;
+  const previous = breakdownChartPrev;
+  const previousPie = previous && Array.isArray(previous.pie) ? previous.pie : [];
+  const previousValues = previous && Array.isArray(previous.values) ? previous.values : [];
+
   const list = el("div", "bars breakdown-bars");
   const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
   const pieParts = [];
+  const rowEntries = [];
   parts.forEach((part, index) => {
     if (!hasFullReport() && index >= freeComponentLimit) {
       const placeholder = el("div", "bar-row locked-component");
@@ -982,6 +995,7 @@ function breakdownCard(preview) {
     const color = breakdownPieColors[index % breakdownPieColors.length];
     pieParts.push(part);
     const row = el("div", "bar-row");
+    row.style.setProperty("--row-index", Math.min(index, 18));
     const name = el("span", "bl");
     name.textContent = part[state.lang];
     name.title = part[state.lang];
@@ -990,40 +1004,185 @@ function breakdownCard(preview) {
     const percentage = (part.value * 100).toFixed(1) + "%";
     bar.style.width = percentage;
     bar.style.background = color;
+    bar.style.animationDelay = Math.round(index * 45) + "ms";
     track.appendChild(bar);
     const value = el("span", "bv");
-    value.textContent = percentage;
+    value.textContent = "0.0%";
     row.append(name, track, value);
     list.appendChild(row);
+    rowEntries.push({ row, value, target: part.value, color, index });
   });
 
-  const pie = el("div", "breakdown-pie");
   const hiddenRest = !hasFullReport() && parts.length > freeComponentLimit;
   const pieTotal = hiddenRest ? 1 : pieParts.reduce((sum, part) => sum + part.value, 0);
-  let pieOffset = 0;
-  const pieStops = [];
-  pieParts.forEach((part, index) => {
-    if (!(pieTotal > 0)) return;
-    const start = pieOffset / pieTotal * 100;
-    pieOffset += part.value;
-    const end = Math.min(100, pieOffset / pieTotal * 100);
-    pieStops.push(`${breakdownPieColors[index % breakdownPieColors.length]} ${start.toFixed(3)}% ${end.toFixed(3)}%`);
-  });
-  if (hiddenRest && pieOffset < 0.9999) {
-    pieStops.push(`var(--pie-locked) ${(Math.min(1, pieOffset) * 100).toFixed(3)}% 100%`);
+  const segments = [];
+  if (pieTotal > 0) {
+    pieParts.forEach((part, index) => {
+      segments.push({ share: part.value / pieTotal * 100, color: breakdownPieColors[index % breakdownPieColors.length] });
+    });
+    if (hiddenRest) {
+      const visibleTotal = pieParts.reduce((sum, part) => sum + part.value, 0);
+      const remaining = Math.max(0, 1 - visibleTotal);
+      if (remaining > 0.00001) segments.push({ share: remaining * 100, color: "var(--pie-locked)" });
+    }
   }
-  pie.style.background = pieStops.length ? `conic-gradient(${pieStops.join(", ")})` : "var(--pie-empty)";
+
+  const svg = document.createElementNS(BREAKDOWN_SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 200 200");
+  svg.setAttribute("class", "breakdown-pie-svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const track = document.createElementNS(BREAKDOWN_SVG_NS, "circle");
+  track.setAttribute("class", "breakdown-pie-track");
+  track.setAttribute("cx", "100");
+  track.setAttribute("cy", "100");
+  track.setAttribute("r", "72");
+  track.setAttribute("fill", "none");
+  track.setAttribute("stroke-width", "40");
+  track.style.stroke = "var(--pie-empty)";
+  svg.appendChild(track);
+
+  const transitionCount = Math.max(previousPie.length, segments.length);
+  const transition = [];
+  const sliceEntries = [];
+  for (let i = 0; i < transitionCount; i += 1) {
+    const fromSeg = previousPie[i];
+    const toSeg = segments[i];
+    const leaving = !toSeg;
+    const color = leaving ? fromSeg.color : toSeg.color;
+    const circle = document.createElementNS(BREAKDOWN_SVG_NS, "circle");
+    circle.setAttribute("class", "breakdown-pie-slice" + (leaving ? " is-leaving" : "") + (!leaving && i >= pieParts.length ? " is-locked" : ""));
+    circle.setAttribute("cx", "100");
+    circle.setAttribute("cy", "100");
+    circle.setAttribute("r", "72");
+    circle.setAttribute("fill", "none");
+    circle.setAttribute("stroke-width", "40");
+    circle.setAttribute("pathLength", "100");
+    circle.setAttribute("transform", "rotate(-90 100 100)");
+    circle.style.stroke = color;
+    circle.style.strokeDasharray = "0 100";
+    circle.style.strokeDashoffset = "0";
+    if (leaving || i >= pieParts.length) circle.style.pointerEvents = "none";
+    svg.appendChild(circle);
+    transition.push({ circle, from: fromSeg ? fromSeg.share : 0, to: toSeg ? toSeg.share : 0, leaving });
+    if (!leaving && i < pieParts.length) sliceEntries.push({ circle, index: i, part: pieParts[i], color });
+  }
+
+  const pie = el("div", "breakdown-pie");
   const pieText = pieParts.map(part => `${part[state.lang]} ${(part.value * 100).toFixed(1)}%`).join(zh ? "，" : ", ");
   const hiddenText = hiddenRest ? (zh ? "，未解锁部分" : ", locked components") : "";
+  const center = el("div", "breakdown-pie-center");
+  const centerSmall = el("small");
+  centerSmall.textContent = zh ? "最大成分" : "Largest share";
+  const centerStrong = el("strong");
+  center.append(centerSmall, centerStrong);
+  const tip = el("div", "breakdown-pie-tip");
+  tip.hidden = true;
+  const tipDot = el("i");
+  const tipLabel = el("span");
+  const tipValue = el("strong");
+  tip.append(tipDot, tipLabel, tipValue);
+  pie.append(svg, center, tip);
   pie.setAttribute("role", "img");
   pie.setAttribute("aria-label", (zh ? "成分构成：" : "Composition: ") + (pieText || (zh ? "暂无成分" : "No components")) + hiddenText);
-  pie.title = (pieText || (zh ? "暂无成分" : "No components")) + hiddenText;
+
+  const centerFrom = previousValues.length && Number.isFinite(previousValues[0]) ? previousValues[0] : 0;
+  const centerTo = pieParts.length ? pieParts[0].value : 0;
+  breakdownChartPrev = {
+    pie: segments.map(segment => ({ share: segment.share, color: segment.color })),
+    values: pieParts.map(part => part.value)
+  };
+
+  const applyPieFrame = (progress) => {
+    let offset = 0;
+    transition.forEach(item => {
+      const share = item.from + (item.to - item.from) * progress;
+      const gap = share > 2 ? 0.55 : 0;
+      const dash = Math.max(0, share - gap);
+      item.circle.style.strokeDasharray = dash.toFixed(4) + " " + (100 - dash).toFixed(4);
+      item.circle.style.strokeDashoffset = (-offset).toFixed(4);
+      offset += share;
+    });
+  };
+  const setNumbers = (progress) => {
+    rowEntries.forEach(entry => {
+      const from = Number.isFinite(previousValues[entry.index]) ? previousValues[entry.index] : 0;
+      entry.value.textContent = ((from + (entry.target - from) * progress) * 100).toFixed(1) + "%";
+    });
+    centerStrong.textContent = pieParts.length
+      ? ((centerFrom + (centerTo - centerFrom) * progress) * 100).toFixed(1) + "%"
+      : "—";
+  };
+  const finishPieAnimation = () => {
+    applyPieFrame(1);
+    setNumbers(1);
+    transition.filter(item => item.leaving).forEach(item => item.circle.remove());
+  };
+  const setActive = (index, clientX, clientY) => {
+    sliceEntries.forEach(entry => entry.circle.classList.toggle("is-active", entry.index === index));
+    rowEntries.forEach(entry => entry.row.classList.toggle("is-active", entry.index === index));
+    const entry = rowEntries[index];
+    if (!entry) return;
+    tipDot.style.background = entry.color;
+    tipLabel.textContent = pieParts[index][state.lang];
+    tipValue.textContent = (entry.target * 100).toFixed(1) + "%";
+    tip.hidden = false;
+    const rect = pie.getBoundingClientRect();
+    let px = clientX - rect.left;
+    let py = clientY - rect.top;
+    if (!Number.isFinite(px) || !Number.isFinite(py) || px < 0 || px > rect.width || py < 0 || py > rect.height) {
+      px = rect.width / 2;
+      py = rect.height * 0.42;
+    }
+    px = Math.max(80, Math.min(rect.width - 80, px));
+    py = Math.max(18, Math.min(rect.height - 18, py));
+    tip.style.left = px + "px";
+    tip.style.top = py + "px";
+    tip.style.transform = py > rect.height * 0.45 ? "translate(-50%, calc(-100% - 10px))" : "translate(-50%, 12px)";
+  };
+  const clearActive = () => {
+    sliceEntries.forEach(entry => entry.circle.classList.remove("is-active"));
+    rowEntries.forEach(entry => entry.row.classList.remove("is-active"));
+    tip.hidden = true;
+  };
+  sliceEntries.forEach(entry => {
+    entry.circle.addEventListener("mouseenter", event => setActive(entry.index, event.clientX, event.clientY));
+    entry.circle.addEventListener("mousemove", event => setActive(entry.index, event.clientX, event.clientY));
+    entry.circle.addEventListener("mouseleave", clearActive);
+  });
+  rowEntries.forEach(entry => {
+    entry.row.addEventListener("mouseenter", event => setActive(entry.index, event.clientX, event.clientY));
+    entry.row.addEventListener("mousemove", event => setActive(entry.index, event.clientX, event.clientY));
+    entry.row.addEventListener("mouseleave", clearActive);
+  });
+  pie.addEventListener("mouseleave", clearActive);
 
   const layout = el("div", "breakdown-layout");
   const chart = el("div", "breakdown-pie-wrap");
   chart.appendChild(pie);
   layout.append(chart, list);
   card.appendChild(layout);
+
+  applyPieFrame(0);
+  setNumbers(0);
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finishPieAnimation();
+  } else {
+    const started = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - started) / 900);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      applyPieFrame(eased);
+      setNumbers(eased);
+      if (progress < 1) {
+        breakdownChartFrame = requestAnimationFrame(tick);
+      } else {
+        finishPieAnimation();
+        breakdownChartFrame = 0;
+      }
+    };
+    breakdownChartFrame = requestAnimationFrame(tick);
+  }
 
   const meta = el("p", "note-line");
   meta.textContent = t.modelResolved + " · " + result.model[state.lang];

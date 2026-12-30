@@ -367,25 +367,84 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .breakdown-pie {
   --pie-empty: #17212b;
   --pie-locked: rgba(255, 255, 255, 0.10);
+  position: relative;
   width: min(100%, 224px);
   aspect-ratio: 1;
-  border: 10px solid var(--panel);
-  border-radius: 50%;
-  background: var(--pie-empty);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  animation: breakdownPieIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 html[data-theme="light"] .breakdown-pie {
   --pie-empty: #e8f1ec;
   --pie-locked: rgba(80, 95, 85, 0.14);
-  box-shadow: 0 16px 34px rgba(15, 64, 75, 0.13), inset 0 0 0 1px rgba(15, 64, 75, 0.08);
 }
+.breakdown-pie-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.24));
+  animation: breakdownPieIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html[data-theme="light"] .breakdown-pie-svg {
+  filter: drop-shadow(0 14px 24px rgba(15, 64, 75, 0.15));
+}
+.breakdown-pie-track { pointer-events: none; }
+.breakdown-pie-slice {
+  pointer-events: stroke;
+  transition: stroke-width 180ms ease;
+}
+.breakdown-pie-slice.is-leaving,
+.breakdown-pie-slice.is-locked { pointer-events: none; }
+.breakdown-pie-slice.is-active { stroke-width: 46; }
+.breakdown-pie-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+  animation: breakdownCenterIn 560ms 430ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.breakdown-pie-center small { color: var(--muted); font-size: 11px; line-height: 1.25; }
+.breakdown-pie-center strong { color: var(--text); font-size: 25px; font-weight: 760; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.breakdown-pie-tip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+.breakdown-pie-tip i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.breakdown-pie-tip span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.breakdown-pie-tip strong { font-variant-numeric: tabular-nums; }
 @keyframes breakdownPieIn {
-  from { opacity: 0; transform: scale(0.96); }
+  0% { opacity: 0.52; transform: scale(0.84) rotate(-10deg); }
+  62% { opacity: 1; transform: scale(1.03) rotate(1.5deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes breakdownCenterIn {
+  from { opacity: 0; transform: scale(0.92); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .breakdown-pie { animation: none; }
+  .breakdown-pie-svg,
+  .breakdown-pie-center,
+  .breakdown-bars .bar-row,
+  .breakdown-bars .bar-row .bt i { animation: none; }
 }
 .breakdown-bars { margin-top: 0; gap: 0; }
 .breakdown-bars .bar-row {
@@ -394,6 +453,8 @@ html[data-theme="light"] .breakdown-pie {
   gap: 5px 10px;
   padding: 11px 0;
   border-bottom: 1px solid var(--line);
+  animation: breakdownRowIn 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--row-index, 0) * 45ms + 80ms);
 }
 .breakdown-bars .bar-row:first-child { padding-top: 0; }
 .breakdown-bars .bar-row:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -419,9 +480,24 @@ html[data-theme="light"] .breakdown-pie {
   height: 5px;
   background: var(--line);
 }
+.breakdown-bars .bar-row .bt i {
+  transform-origin: left center;
+  animation: breakdownBarIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.breakdown-bars .bar-row.is-active .bl,
+.breakdown-bars .bar-row.is-active .bv { color: var(--accent); }
+@keyframes breakdownRowIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes breakdownBarIn {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 @media (max-width: 720px) {
   .breakdown-layout { grid-template-columns: 1fr; gap: 22px; }
   .breakdown-pie { width: 190px; }
+  .breakdown-pie-center strong { font-size: 22px; }
 }
 .breakdown-references { margin-top: 14px; font-size: 13px; color: var(--muted); }
 .breakdown-references summary { cursor: pointer; }
