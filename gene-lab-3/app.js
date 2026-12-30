@@ -48,8 +48,6 @@ const I18N = {
     mofangNoCityMatch: "输入里没有可用于23魔方计算的来源",
     mofangCityAverage: n => `按 ${n} 个地级市等权平均`,
     mofangSourceAverage: n => `按 ${n} 个来源等权平均`,
-    mofangDirectCity: name => `直接显示 ${name} 的23魔方数据`,
-    mofangInferredSingle: name => `由 ${name} 的 G25 反推23魔方成分`,
     mofangInferredNote: names => `G25 反推：${names}`,
     mofangExcluded: names => `未计入：${names}`,
     mofangSourceNote: "数据：地级市用 23魔方各地汉族血统成分统计（336 行），少数民族用 G25 反推。12 项按合计归一化绘制扇区，标签为各来源的百分比。",
@@ -155,8 +153,6 @@ const I18N = {
     mofangNoCityMatch: "No usable sources for the 23Mofang calculation",
     mofangCityAverage: n => `Equal-weight average of ${n} prefecture-level cities`,
     mofangSourceAverage: n => `Equal-weight average of ${n} sources`,
-    mofangDirectCity: name => `Showing ${name}'s 23Mofang data directly`,
-    mofangInferredSingle: name => `23Mofang components inferred from ${name}'s G25`,
     mofangInferredNote: names => `G25 inference: ${names}`,
     mofangExcluded: names => `Excluded: ${names}`,
     mofangSourceNote: "Data: prefecture cities use the 23Mofang Han ancestry components table (336 rows); minorities use G25 inference. Pie sectors are normalized to the 12-component total; labels show each source's percentages.",
@@ -1482,20 +1478,13 @@ function mofangCard(preview = false) {
     return card;
   }
   const inferred = result.used.filter(item => item.type === "minority");
-  const sourceNames = result.used.map(item => item.input.replace(/市$/, "")).join(zh ? "、" : ", ");
-  let summaryLabel;
-  if (result.used.length === 1) {
-    const only = result.used[0];
-    summaryLabel = only.type === "city"
-      ? t.mofangDirectCity(only.input.replace(/市$/, ""))
-      : t.mofangInferredSingle(only.input);
-  } else {
-    summaryLabel = inferred.length ? t.mofangSourceAverage(result.used.length) : t.mofangCityAverage(result.used.length);
+  if (result.used.length > 1) {
+    const sourceNames = result.used.map(item => item.input.replace(/市$/, "")).join(zh ? "、" : ", ");
+    const summaryLabel = inferred.length ? t.mofangSourceAverage(result.used.length) : t.mofangCityAverage(result.used.length);
+    const summary = el("div", "mofang-origin-summary");
+    summary.append(el("span", "mofang-origin-count", summaryLabel), el("strong", "mofang-origin-cities", sourceNames));
+    card.appendChild(summary);
   }
-  const summary = el("div", "mofang-origin-summary");
-  summary.append(el("span", "mofang-origin-count", summaryLabel));
-  if (result.used.length > 1) summary.append(el("strong", "mofang-origin-cities", sourceNames));
-  card.appendChild(summary);
   if (result.skipped.length) {
     card.appendChild(el("p", "note-line", t.mofangExcluded(result.skipped.join(zh ? "、" : ", "))));
   }
