@@ -5,6 +5,12 @@
   const analyticsUrl = new URL('analytics.js', document.currentScript.src);
   analyticsUrl.searchParams.set('v', 'mobile-checkout-fix-1');
   const translations = {
+    "按共祖片段长度（cM）从长到短排序，列出每位可见宗亲的常染色体成分及占比。": "Relatives are ranked by the length of DNA shared with you (cM). Each row shows one visible relative’s autosomal ancestry percentages.",
+    "统计各父系分支的人数，以及在有 Y 染色体数据的宗亲中所占的比例。": "See the count and share of relatives in each paternal lineage among those with Y chromosome data.",
+    "按线粒体 DNA 分组，列出各母系大支和细分支的人数及占比。": "See the count and share of relatives in each major maternal lineage and its subgroups, based on mitochondrial DNA.",
+    "列出宗亲中每个姓氏的人数和占比，按人数从多到少排名。": "Surnames are ranked by frequency, with the number and percentage of relatives who share each one.",
+    "把你和每位宗亲的常染色体成分并排列出，看看各项占比相差多少个百分点。": "Compare your autosomal ancestry percentages with each relative’s and see the difference in percentage points for each component.",
+    "对比各省份的宗亲占比和人口占比，看宗亲的籍贯集中在哪些地区。": "Compare each province’s share of your relatives with its share of the national population to see where your relatives’ ancestral homes are concentrated.",
     "宗亲常染成分": "Relatives’ autosomal components",
     "宗亲父系 Y 统计": "Relatives’ paternal Y statistics",
     "宗亲母系 mtDNA 统计": "Relatives’ maternal mtDNA statistics",

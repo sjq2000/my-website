@@ -853,6 +853,7 @@
     .relative-shot figcaption { display: flex; align-items: center; gap: 9px; }
     .relative-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; background: #187443; color: white; font-size: 13px; }
     .relative-shot figcaption { font-weight: 700; margin-bottom: 8px; }
+    .relative-shot .relative-description { margin: 0 0 12px; line-height: 1.65; }
     .relative-image-link { display: block; cursor: zoom-in; }
     .relative-image-link img { display: block; width: 100%; height: auto; }
     @media (max-width: 600px) {
@@ -922,36 +923,42 @@
       <div class="relative-gallery">
         <figure class="relative-shot">
           <figcaption><span class="relative-number" aria-hidden="true">01</span><span>宗亲常染成分</span></figcaption>
-          <a class="relative-image-link" href="../assets/relative-components.png" target="_blank" rel="noopener">
-            <img src="../assets/relative-components.png" width="2076" height="322" alt="亲属常染成分" loading="lazy">
+          <p class="relative-description">按共祖片段长度（cM）从长到短排序，列出每位可见宗亲的常染色体成分及占比。</p>
+          <a class="relative-image-link" href="../assets/relative-components-sample.png" target="_blank" rel="noopener">
+            <img src="../assets/relative-components-sample.png" width="1162" height="572" alt="宗亲常染成分" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
           <figcaption><span class="relative-number" aria-hidden="true">02</span><span>宗亲父系 Y 统计</span></figcaption>
+          <p class="relative-description">统计各父系分支的人数，以及在有 Y 染色体数据的宗亲中所占的比例。</p>
           <a class="relative-image-link" href="../assets/relative-lineages.png" target="_blank" rel="noopener">
             <img src="../assets/relative-lineages.png" width="1005" height="494" alt="父系 Y 统计" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
           <figcaption><span class="relative-number" aria-hidden="true">03</span><span>宗亲母系 mtDNA 统计</span></figcaption>
+          <p class="relative-description">按线粒体 DNA 分组，列出各母系大支和细分支的人数及占比。</p>
           <a class="relative-image-link" href="../assets/relative-maternal.png" target="_blank" rel="noopener">
             <img src="../assets/relative-maternal.png" width="968" height="528" alt="母系 mtDNA 统计" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
           <figcaption><span class="relative-number" aria-hidden="true">04</span><span>宗亲姓氏统计</span></figcaption>
+          <p class="relative-description">列出宗亲中每个姓氏的人数和占比，按人数从多到少排名。</p>
           <a class="relative-image-link" href="../assets/relative-surnames.png" target="_blank" rel="noopener">
             <img src="../assets/relative-surnames.png" width="924" height="528" alt="姓氏统计" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
           <figcaption><span class="relative-number" aria-hidden="true">05</span><span>宗亲与我对比</span></figcaption>
+          <p class="relative-description">把你和每位宗亲的常染色体成分并排列出，看看各项占比相差多少个百分点。</p>
           <a class="relative-image-link" href="../assets/relative-comparison.png" target="_blank" rel="noopener">
             <img src="../assets/relative-comparison.png" width="1165" height="418" alt="与我对比" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
           <figcaption><span class="relative-number" aria-hidden="true">06</span><span>宗亲籍贯地分布</span></figcaption>
+          <p class="relative-description">对比各省份的宗亲占比和人口占比，看宗亲的籍贯集中在哪些地区。</p>
           <a class="relative-image-link" href="../assets/relative-regions.png" target="_blank" rel="noopener">
             <img src="../assets/relative-regions.png" width="1319" height="459" alt="籍贯地分布" loading="lazy">
           </a>
@@ -980,7 +987,7 @@
 
 
 
-  <script src="../assets/i18n.js?v=relative-service-4"></script>
+  <script src="../assets/i18n.js?v=relative-service-5"></script>
 
 </body>
 
