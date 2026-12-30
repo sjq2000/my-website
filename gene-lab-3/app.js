@@ -296,7 +296,7 @@ async function loadLibrary() {
     const [data, g25, minority, ancientZh] = await Promise.all([
       fetchJson(["assets/data/china/cities_g25.json"]),
       fetchJson(["assets/data/g25-library.json", "../assets/data/g25-library.json"]),
-      fetchJson(["assets/data/minority-g25.json?v=2"]),
+      fetchJson(["assets/data/minority-g25.json?v=3"]),
       fetchJson(["assets/data/ancient-zh.json"])
     ]);
     const flat = [];
