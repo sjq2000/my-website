@@ -6,6 +6,19 @@
   analyticsUrl.searchParams.set('v', 'mobile-checkout-fix-1');
   const translations = {
     "23魔方宗亲数据获取": "23Mofang Relative Data Export",
+    "服务价格": "Service price",
+    "交付样例": "Delivery sample",
+    "下图展示 Excel 表格的格式。姓名和数值均为虚构演示数据。": "The image shows the Excel format. All names and values are fictional.",
+    "点击图片查看大图": "Select the image to enlarge",
+    "表格内容": "Workbook contents",
+    "亲属常染成分及共祖数值": "Relatives' autosomal components and shared cM",
+    "父系母系姓氏": "Paternal and maternal surnames",
+    "与我对比": "Comparison with me",
+    "籍贯地分布及说明": "Ancestral-place distribution and notes",
+    "亲属常染成分 Excel 匿名演示截图": "Anonymous example screenshot of the autosomal components workbook",
+    "23魔方宗亲常染成分、亲缘对比及籍贯分布 Excel 整理，39 元 / 次。": "Excel organization of 23Mofang relatives' autosomal components, comparisons and ancestral places, CNY 39 per request.",
+
+    "23魔方宗亲数据获取": "23Mofang Relative Data Export",
     "整理宗亲常染成分、亲缘对比及籍贯分布，提供 Excel 表格。": "Receive an Excel workbook organizing relatives' autosomal components, comparisons and ancestral-place distribution.",
     "39 元 / 次": "CNY 39 / request",
     "请提供你的 23魔方账号标识，通过抖音私信联系我。具体可获取的数据范围需根据账号权限确认。": "Contact me by Douyin direct message with your 23Mofang account identifier. Available data depends on account permissions.",
