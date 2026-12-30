@@ -5,6 +5,11 @@
   const analyticsUrl = new URL('analytics.js', document.currentScript.src);
   analyticsUrl.searchParams.set('v', 'mobile-checkout-fix-1');
   const translations = {
+    "以下截图来自实际交付样例，已遮蔽姓名等身份信息。点击图片可查看大图。": "These screenshots are from a real delivery sample. Names and identifying fields are hidden. Select an image to enlarge.",
+    "父系 Y 统计": "Paternal Y statistics",
+    "母系 mtDNA 统计": "Maternal mtDNA statistics",
+    "姓氏统计": "Surname statistics",
+
     "23魔方宗亲数据获取": "23Mofang Relative Data Export",
     "服务价格": "Service price",
     "交付样例": "Delivery sample",

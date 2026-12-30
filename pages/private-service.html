@@ -847,7 +847,12 @@
     .relative-service p { margin: 10px 0; }
     .relative-service .relative-price { font-size: 1.5rem; font-weight: 700; color: var(--accent, #1686bd); }
     .relative-note { font-size: .9rem; opacity: .8; }
-    .relative-image-link { display: block; margin: 16px 0; }
+    .relative-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+    .relative-shot { min-width: 0; margin: 0; }
+    .relative-shot:first-child, .relative-shot:nth-child(5) { grid-column: 1 / -1; }
+    .relative-shot figcaption { font-weight: 700; margin-bottom: 8px; }
+    .relative-image-link { display: block; }
+    @media (max-width: 700px) { .relative-gallery { grid-template-columns: 1fr; } }
     .relative-image-link img { display: block; width: 100%; height: auto; border: 1px solid #87939a66; border-radius: 8px; }
     .relative-preview { margin-top: 18px; }
     .relative-preview summary { cursor: pointer; font-weight: 600; }
@@ -909,13 +914,45 @@
     </section>
     <section class="panel wide-panel relative-service">
       <h2>交付样例</h2>
-      <p>下图展示 Excel 表格的格式。姓名和数值均为虚构演示数据。</p>
-      <a class="relative-image-link" href="../assets/relative-service-preview.png" target="_blank" rel="noopener">
-        <img src="../assets/relative-service-preview.png" alt="亲属常染成分 Excel 匿名演示截图" width="1200" height="440">
-      </a>
-      <p class="relative-note">点击图片查看大图</p>
-      <h3>表格内容</h3>
-      <ul><li>亲属常染成分及共祖数值</li><li>父系母系姓氏</li><li>与我对比</li><li>籍贯地分布及说明</li></ul>
+      <p>以下截图来自实际交付样例，已遮蔽姓名等身份信息。点击图片可查看大图。</p>
+      <div class="relative-gallery">
+        <figure class="relative-shot">
+          <figcaption>亲属常染成分</figcaption>
+          <a class="relative-image-link" href="../assets/relative-components.png" target="_blank" rel="noopener">
+            <img src="../assets/relative-components.png" alt="亲属常染成分" loading="lazy">
+          </a>
+        </figure>
+        <figure class="relative-shot">
+          <figcaption>父系 Y 统计</figcaption>
+          <a class="relative-image-link" href="../assets/relative-lineages.png" target="_blank" rel="noopener">
+            <img src="../assets/relative-lineages.png" alt="父系 Y 统计" loading="lazy">
+          </a>
+        </figure>
+        <figure class="relative-shot">
+          <figcaption>母系 mtDNA 统计</figcaption>
+          <a class="relative-image-link" href="../assets/relative-maternal.png" target="_blank" rel="noopener">
+            <img src="../assets/relative-maternal.png" alt="母系 mtDNA 统计" loading="lazy">
+          </a>
+        </figure>
+        <figure class="relative-shot">
+          <figcaption>姓氏统计</figcaption>
+          <a class="relative-image-link" href="../assets/relative-surnames.png" target="_blank" rel="noopener">
+            <img src="../assets/relative-surnames.png" alt="姓氏统计" loading="lazy">
+          </a>
+        </figure>
+        <figure class="relative-shot">
+          <figcaption>与我对比</figcaption>
+          <a class="relative-image-link" href="../assets/relative-comparison.png" target="_blank" rel="noopener">
+            <img src="../assets/relative-comparison.png" alt="与我对比" loading="lazy">
+          </a>
+        </figure>
+        <figure class="relative-shot">
+          <figcaption>籍贯地分布</figcaption>
+          <a class="relative-image-link" href="../assets/relative-regions.png" target="_blank" rel="noopener">
+            <img src="../assets/relative-regions.png" alt="籍贯地分布" loading="lazy">
+          </a>
+        </figure>
+      </div>
     </section>
   </div>
 
@@ -939,7 +976,7 @@
 
 
 
-  <script src="../assets/i18n.js?v=relative-service-2"></script>
+  <script src="../assets/i18n.js?v=relative-service-3"></script>
 
 </body>
 
