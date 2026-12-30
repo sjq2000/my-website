@@ -416,7 +416,7 @@
     rangeRow.appendChild(rangeCap);
     rangeRow.appendChild(slider);
     lg.appendChild(rangeRow);
-    wrap.appendChild(lg);
+    if (!locked) wrap.appendChild(lg);
 
     if (locked) { host.appendChild(wrap); return; }
     var others = names.slice().sort(function (a, b) { return DD[a] - DD[b]; });

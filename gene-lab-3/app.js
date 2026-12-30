@@ -278,8 +278,9 @@ const originsKey = "gl2-sample-origins";
 const compositionKey = "gl2-sample-composition";
 const developerCodeHash = "4d03379df7384f230598324fcfecd1c5010a454832755a24f39cbef9c6d0f5e2";
 const demoPrefix = "Han_Zhejiang_Hangzhou";
-const freeMatchLimit = 5;
+const freeMatchLimit = 3;
 const freeComponentLimit = 2;
+const freeCoreComponentLimit = 1;
 const breakdownPieColors = ["#087496", "#16b8aa", "#55d746", "#a9e99f", "#d7ff00", "#fff800", "#ffa30a", "#ff6a2a", "#ff1f10", "#9d7be8", "#ec4899", "#7c3aed", "#0ea5e9", "#92400e", "#64748b", "#4d7c0f"];
 const BREAKDOWN_SVG_NS = "http://www.w3.org/2000/svg";
 const breakdownChartStates = new Map();
@@ -1351,7 +1352,7 @@ function breakdownCard(preview) {
   }
 
   const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
-  card.appendChild(compositionPieBlock(parts, { key: preview ? "g25-preview" : "g25", locked: !hasFullReport() }));
+  card.appendChild(compositionPieBlock(parts, { key: preview ? "g25-preview" : "g25", locked: !hasFullReport(), freeLimit: freeCoreComponentLimit }));
 
   const meta = el("p", "note-line");
   meta.textContent = t.modelResolved + " · " + result.model[state.lang];
@@ -1805,8 +1806,8 @@ function mofangCard(preview = false) {
     card.appendChild(el("p", "note-line", t.mofangInferredNote(inferred.map(item => item.input).join(zh ? "、" : ", "))));
   }
   const full = hasFullReport();
-  const hidden = full ? 0 : Math.max(0, result.parts.length - freeComponentLimit);
-  card.appendChild(compositionPieBlock(result.parts, { key: "mofang", locked: !full, hiddenRows: "none" }));
+  const hidden = full ? 0 : Math.max(0, result.parts.length - freeCoreComponentLimit);
+  card.appendChild(compositionPieBlock(result.parts, { key: "mofang", locked: !full, hiddenRows: "none", freeLimit: freeCoreComponentLimit }));
   if (hidden) card.appendChild(el("p", "note-line", t.mofangLockedNote(hidden)));
   let source = result.source === "mofang-input" ? t.mofangInputNote :
     result.source === "wegene-converted" ? t.mofangFromWegeneNote : t.mofangSourceNote;
