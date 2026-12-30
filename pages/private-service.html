@@ -849,11 +849,13 @@
     .relative-note { font-size: .9rem; opacity: .8; }
     .relative-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
     .relative-shot { min-width: 0; margin: 0; }
-    .relative-shot:first-child, .relative-shot:nth-child(5) { grid-column: 1 / -1; }
+    .relative-shot { padding: 14px; border: 1px solid #87939a55; border-radius: 12px; }
+    .relative-shot figcaption { display: flex; align-items: center; gap: 9px; }
+    .relative-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; background: #187443; color: white; font-size: 13px; }
     .relative-shot figcaption { font-weight: 700; margin-bottom: 8px; }
-    .relative-image-link { display: block; }
+    .relative-image-link { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #f1f3f2; }
     @media (max-width: 700px) { .relative-gallery { grid-template-columns: 1fr; } }
-    .relative-image-link img { display: block; width: 100%; height: auto; border: 1px solid #87939a66; border-radius: 8px; }
+    .relative-image-link img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
     .relative-preview { margin-top: 18px; }
     .relative-preview summary { cursor: pointer; font-weight: 600; }
     .relative-preview h3 { margin: 16px 0 8px; }
@@ -917,37 +919,37 @@
       <p>以下截图来自实际交付样例，已遮蔽姓名等身份信息。点击图片可查看大图。</p>
       <div class="relative-gallery">
         <figure class="relative-shot">
-          <figcaption>亲属常染成分</figcaption>
+          <figcaption><span class="relative-number" aria-hidden="true">01</span><span>宗亲亲属常染成分</span></figcaption>
           <a class="relative-image-link" href="../assets/relative-components.png" target="_blank" rel="noopener">
-            <img src="../assets/relative-components.png" alt="亲属常染成分" loading="lazy">
+            <img src="../assets/relative-components-thumb.png" alt="亲属常染成分" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
-          <figcaption>父系 Y 统计</figcaption>
+          <figcaption><span class="relative-number" aria-hidden="true">02</span><span>宗亲父系 Y 统计</span></figcaption>
           <a class="relative-image-link" href="../assets/relative-lineages.png" target="_blank" rel="noopener">
             <img src="../assets/relative-lineages.png" alt="父系 Y 统计" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
-          <figcaption>母系 mtDNA 统计</figcaption>
+          <figcaption><span class="relative-number" aria-hidden="true">03</span><span>宗亲母系 mtDNA 统计</span></figcaption>
           <a class="relative-image-link" href="../assets/relative-maternal.png" target="_blank" rel="noopener">
             <img src="../assets/relative-maternal.png" alt="母系 mtDNA 统计" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
-          <figcaption>姓氏统计</figcaption>
+          <figcaption><span class="relative-number" aria-hidden="true">04</span><span>宗亲姓氏统计</span></figcaption>
           <a class="relative-image-link" href="../assets/relative-surnames.png" target="_blank" rel="noopener">
             <img src="../assets/relative-surnames.png" alt="姓氏统计" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
-          <figcaption>与我对比</figcaption>
+          <figcaption><span class="relative-number" aria-hidden="true">05</span><span>宗亲与我对比</span></figcaption>
           <a class="relative-image-link" href="../assets/relative-comparison.png" target="_blank" rel="noopener">
             <img src="../assets/relative-comparison.png" alt="与我对比" loading="lazy">
           </a>
         </figure>
         <figure class="relative-shot">
-          <figcaption>籍贯地分布</figcaption>
+          <figcaption><span class="relative-number" aria-hidden="true">06</span><span>宗亲籍贯地分布</span></figcaption>
           <a class="relative-image-link" href="../assets/relative-regions.png" target="_blank" rel="noopener">
             <img src="../assets/relative-regions.png" alt="籍贯地分布" loading="lazy">
           </a>
@@ -976,7 +978,7 @@
 
 
 
-  <script src="../assets/i18n.js?v=relative-service-3"></script>
+  <script src="../assets/i18n.js?v=relative-service-4"></script>
 
 </body>
 

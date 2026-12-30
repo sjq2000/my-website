@@ -5,6 +5,13 @@
   const analyticsUrl = new URL('analytics.js', document.currentScript.src);
   analyticsUrl.searchParams.set('v', 'mobile-checkout-fix-1');
   const translations = {
+    "宗亲亲属常染成分": "Relatives’ autosomal components",
+    "宗亲父系 Y 统计": "Relatives’ paternal Y statistics",
+    "宗亲母系 mtDNA 统计": "Relatives’ maternal mtDNA statistics",
+    "宗亲姓氏统计": "Relatives’ surname statistics",
+    "宗亲与我对比": "Relatives compared with me",
+    "宗亲籍贯地分布": "Relatives’ ancestral-place distribution",
+
     "以下截图来自实际交付样例，已遮蔽姓名等身份信息。点击图片可查看大图。": "These screenshots are from a real delivery sample. Names and identifying fields are hidden. Select an image to enlarge.",
     "父系 Y 统计": "Paternal Y statistics",
     "母系 mtDNA 统计": "Maternal mtDNA statistics",
