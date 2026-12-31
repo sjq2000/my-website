@@ -1812,9 +1812,7 @@ function mofangCard(preview = false) {
     card.appendChild(el("p", "note-line", t.mofangInferredNote(inferred.map(item => item.input).join(zh ? "、" : ", "))));
   }
   const full = hasFullReport();
-  const hidden = full ? 0 : Math.max(0, result.parts.length - freeCoreComponentLimit);
-  card.appendChild(compositionPieBlock(result.parts, { key: "mofang", locked: !full, hiddenRows: "none", freeLimit: freeCoreComponentLimit }));
-  if (hidden) card.appendChild(el("p", "note-line", t.mofangLockedNote(hidden)));
+  card.appendChild(compositionPieBlock(result.parts, { key: "mofang", locked: !full, freeLimit: freeCoreComponentLimit }));
   let source = result.source === "mofang-input" ? t.mofangInputNote :
     result.source === "wegene-converted" ? t.mofangFromWegeneNote : t.mofangSourceNote;
   if ((result.source === "origins" || result.source === "mofang-input") && Math.abs(result.total - 1) > 0.0005) {
@@ -1878,9 +1876,7 @@ function wegeneCard(preview = false) {
     card.appendChild(el("p", "note-line", t.mofangInferredNote(inferred.map(item => item.input).join(zh ? "、" : ", "))));
   }
   const full = hasFullReport();
-  const hidden = full ? 0 : Math.max(0, result.parts.length - freeComponentLimit);
-  card.appendChild(compositionPieBlock(result.parts, { key: "wegene", locked: !full, hiddenRows: "none" }));
-  if (hidden) card.appendChild(el("p", "note-line", t.mofangLockedNote(hidden)));
+  card.appendChild(compositionPieBlock(result.parts, { key: "wegene", locked: !full }));
   let note = result.source === "wegene-input" ? t.wegeneInputNote :
     result.source === "mofang-converted" ? t.wegeneFromMofangNote : t.wegeneAncestorNote;
   if ((result.source === "wegene-input" || result.source === "ancestors") && Math.abs(result.total - 1) > 0.0005) {
