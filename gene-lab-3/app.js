@@ -720,7 +720,12 @@ function renderHeader() {
   $("#siteMenuToggle").setAttribute("aria-label", english ? "Toggle navigation" : "切换导航");
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
   const checkout = reportCheckout.status;
-  $("#planBadge").textContent = window.SJQMembership?.isUnlocked() ? (state.lang === "zh" ? "半年会员" : "6-month pass") : state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
+  const planBadge = $("#planBadge");
+  const planText = window.SJQMembership?.isUnlocked()
+    ? (state.lang === "zh" ? "半年会员" : "6-month pass")
+    : state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : "";
+  planBadge.textContent = planText;
+  planBadge.hidden = !planText;
   const orderStatus = checkout.status;
   const payButton = $("#payReport");
   const payStatus = $("#reportPaymentStatus");
