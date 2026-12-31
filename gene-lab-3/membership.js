@@ -134,7 +134,7 @@
       await goCheckout();
     });
     button(card, tr('使用免费宗亲分析', 'Use free ancestry review'), 'btn ghost membership-login', () => {
-      location.assign('../pages/private-service.html#member');
+      location.assign('../pages/private-service.html#memberRelative');
     });
     button(body, tr('退出登录', 'Sign out'), 'btn ghost', async () => {
       try { await call('logout'); } finally { clear(); dialog.close(); redraw(); }

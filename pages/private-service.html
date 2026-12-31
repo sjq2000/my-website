@@ -1184,6 +1184,7 @@
       var expiry = document.getElementById('memberRelativeExpiry');
       var reward = null;
       var lastLoaded = 0;
+      var hashHandled = false;
       if (!panel || !button || !note || !expiry) return;
 
       function setNote(text) {
@@ -1197,6 +1198,10 @@
         if (Date.now() - lastLoaded < 1500 && !panel.hidden) return;
         lastLoaded = Date.now();
         panel.hidden = false;
+        if (!hashHandled && location.hash === '#memberRelative') {
+          hashHandled = true;
+          setTimeout(function () { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
+        }
         button.disabled = true;
         button.textContent = '正在确认会员权益…';
         setNote('');
