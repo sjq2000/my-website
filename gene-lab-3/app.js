@@ -28,7 +28,7 @@ const I18N = {
     reportBuy: "解锁完整报告 · ¥29", reportPaid: "已解锁", reportRetry: "重新验证付款", reportNewCheckout: "重新付款",
     reportSupport: "如有特殊情况，没解锁报告，抖音联系@珏清TV",
     reportIntro: "用 G25 坐标或家族来源，看看哪些参考人群与你最接近。可先免费预览。",
-    reportStart: "获取本人报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本", privateAnalysis: "宗亲分析",
+    reportStart: "获取本人报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本",
     reportComplete: "完整祖源报告", reportPrice: "¥29", reportOneTime: "一次性付款",
     reportPurchase: "购买完整报告", reportContents: "报告内容", reportFullMatches: "完整人群匹配",
     reportPayStatus: {
@@ -149,7 +149,7 @@ const I18N = {
     reportBuy: "Unlock full report · US$9", reportPaid: "UNLOCKED", reportRetry: "Verify payment again", reportNewCheckout: "Pay again with a new checkout",
     reportSupport: "If you paid but the report is still locked, contact @珏清TV on Douyin.",
     reportIntro: "Use G25 coordinates or family origins to see which reference populations are closest to you. Preview your results for free.",
-    reportStart: "Get my report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report", privateAnalysis: "Kinship analysis",
+    reportStart: "Get my report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report",
     reportComplete: "Full ancestry report", reportPrice: "US$9", reportOneTime: "One-time payment",
     reportPurchase: "Buy full report", reportContents: "What’s in the report", reportFullMatches: "Full population matches",
     reportPayStatus: {
@@ -394,6 +394,15 @@ if (returningFromCheckout) {
 }
 const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked || state.sample?.src === "demo" || Boolean(window.SJQMembership?.isUnlocked());
 const canBuyCurrentReport = () => Boolean(state.sample && state.sample.src !== "demo");
+if (window.SJQMembership?.setSingleAction) {
+  window.SJQMembership.setSingleAction(() => {
+    if (!canBuyCurrentReport()) {
+      toast(T().noSample);
+      return;
+    }
+    return reportCheckout.start(state.sample, state.lang);
+  });
+}
 const needsPaymentRetry = status => status === "pending" || status === "unavailable";
 const purchaseBusy = ({ ready, status }) => !ready || status === "checking" || status === "opening";
 const el = (tag, cls, html) => {
@@ -812,12 +821,6 @@ function renderSidebar() {
     nav.appendChild(el("div", "nav-cap", t.tools));
     nav.appendChild(workbenchLink(t.advanced, state.sample && !workbenchFrame ? "fit-active" : "fit", "nav-item"));
   }
-  const privateAnalysis = el("a", "nav-item private-analysis");
-  privateAnalysis.href = "../pages/private-service.html";
-  const arrow = el("span", "ico", "→");
-  arrow.setAttribute("aria-hidden", "true");
-  privateAnalysis.append(arrow, el("span", "", t.privateAnalysis));
-  nav.appendChild(privateAnalysis);
 }
 
 function workbenchLink(label, section, className) {
@@ -882,10 +885,11 @@ async function purchaseReport() {
   if (!window.SJQMembership) { reportCheckout.start(state.sample, state.lang); return; }
   try {
     if (await window.SJQMembership.ensure() || reportCheckout.status.unlocked) { render(); return; }
-    window.SJQMembership.open(state.lang, () => reportCheckout.start(state.sample, state.lang), render);
   } catch {
     toast(state.lang === "zh" ? "会员状态暂时无法验证，请稍后重试。" : "Unable to verify membership. Please try again.");
+    return;
   }
+  reportCheckout.start(state.sample, state.lang);
 }
 
 function loadSampleAndCheckout(sample) {

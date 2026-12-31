@@ -162,6 +162,7 @@
       const b = document.getElementById('membershipAccount');
       if (b) { b.hidden = false; b.textContent = tr('会员中心', 'Membership'); b.onclick = async () => { await ensure(); redraw(); account(); }; }
     },
+    setSingleAction(action) { singleAction = action || (() => {}); },
     open(language, onSingle, callback) { lang = language; singleAction = onSingle; redraw = callback; plans(); }
   });
   window.addEventListener('focus', () => { if (token) ensure().then(redraw); });
