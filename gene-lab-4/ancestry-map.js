@@ -147,7 +147,8 @@
 
   function colorAt(value, min, max) {
     if (!Number.isFinite(value)) return null;
-    var t = max > min ? (value - min) / (max - min) : 0.5;
+    if (!(max > min)) return value > min ? COLORS[COLORS.length - 1] : COLORS[0];
+    var t = (value - min) / (max - min);
     t = Math.max(0, Math.min(1, t));
     var pos = t * (COLORS.length - 1), i = Math.floor(pos);
     if (i >= COLORS.length - 1) return COLORS[COLORS.length - 1];
