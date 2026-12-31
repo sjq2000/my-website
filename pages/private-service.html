@@ -8,7 +8,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="23魔方宗亲数据整理与 Excel 表格样例。">
+  <meta name="description" content="从数百位宗亲中提取常染成分、父系 Y、母系 mtDNA、姓氏与籍贯信息，整理成可检索的 Excel 宗亲数据档案。">
 
   <title>【SJQ】23魔方宗亲数据获取</title>
 
@@ -865,6 +865,108 @@
     .relative-scroll { overflow-x: auto; }
     .relative-scroll table { border-collapse: collapse; width: 100%; font-size: .9rem; }
     .relative-scroll th, .relative-scroll td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #87939a66; white-space: nowrap; }
+
+    .relative-intro {
+      position: relative; overflow: hidden; margin-bottom: 24px; padding: 32px;
+      border: 1px solid color-mix(in srgb, #c19a57 26%, var(--line, #dfe4e8));
+      border-radius: 16px;
+      background: linear-gradient(140deg, color-mix(in srgb, #c19a57 8%, var(--panel, #fff)), var(--panel, #fff) 60%);
+      box-shadow: 0 18px 44px rgba(26, 40, 52, 0.07);
+    }
+    .relative-intro::after {
+      content: "23"; position: absolute; right: 22px; top: -30px;
+      color: color-mix(in srgb, var(--text, #142332) 5%, transparent);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(110px, 16vw, 190px); line-height: 1; pointer-events: none;
+    }
+    .relative-intro .intro-copy { position: relative; z-index: 1; max-width: 770px; }
+    .relative-intro .intro-kicker {
+      margin: 0 0 12px; color: color-mix(in srgb, var(--text, #142332) 70%, #b58a43);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+    }
+    .relative-intro .intro-title {
+      max-width: 17em; margin: 0 0 14px; color: var(--text, #142332);
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, Georgia, serif;
+      font-size: clamp(26px, 3.6vw, 38px); font-weight: 700; line-height: 1.4; letter-spacing: 0.03em;
+    }
+    .relative-intro .intro-lead { max-width: 54em; margin: 0 0 10px; color: var(--text, #142332); font-size: 15px; font-weight: 500; line-height: 1.85; }
+    .relative-intro .intro-body { max-width: 60em; margin: 0; color: var(--muted, #4c5560); font-size: 14px; line-height: 1.85; }
+    .relative-intro .intro-features { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .relative-intro .intro-features span {
+      display: inline-flex; align-items: center; padding: 4px 12px;
+      border: 1px solid color-mix(in srgb, #a67e40 30%, var(--line, #dfe4e8));
+      border-radius: 999px; color: color-mix(in srgb, var(--text, #142332) 70%, #b58a43);
+      background: color-mix(in srgb, #c19a57 8%, transparent);
+      font-family: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
+      font-size: 12px; letter-spacing: 0.04em;
+    }
+    .relative-pay {
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr); gap: 28px; align-items: stretch;
+      margin-bottom: 24px; padding: 30px;
+      border: 1px solid var(--line, #dfe4e8); border-radius: 16px;
+      background: var(--panel, #fff);
+      box-shadow: 0 18px 44px rgba(20, 38, 54, 0.06);
+    }
+    .relative-pay .pay-copy { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-width: 0; }
+    .relative-pay .pay-eyebrow {
+      margin: 0; color: color-mix(in srgb, var(--text, #142332) 70%, #b58a43);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    .relative-pay .pay-title {
+      margin: 0; color: var(--text, #142332);
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, Georgia, serif;
+      font-size: clamp(24px, 2.8vw, 32px); font-weight: 700; line-height: 1.4; letter-spacing: 0.03em;
+    }
+    .relative-pay .pay-desc { margin: 0; color: var(--muted, #4c5560); font-size: 14px; line-height: 1.8; }
+    .relative-pay .pay-includes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 4px 0 0; padding: 0; list-style: none; }
+    .relative-pay .pay-includes li { position: relative; padding-left: 17px; color: var(--text, #142332); font-size: 13px; line-height: 1.6; }
+    .relative-pay .pay-includes li::before {
+      content: "✦"; position: absolute; left: 0; top: 0;
+      color: color-mix(in srgb, #c19a57 78%, var(--text, #142332)); font-size: 11px;
+    }
+    .relative-pay .pay-card {
+      display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 24px;
+      border: 1px solid rgba(208, 171, 94, 0.55); border-radius: 14px; color: #f7e7c2;
+      background:
+        radial-gradient(circle at 92% 0%, rgba(208, 171, 94, 0.30), transparent 42%),
+        linear-gradient(145deg, #102536 0%, #0d1d2c 65%, #171a20 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 244, 213, 0.15), 0 18px 36px rgba(15, 30, 45, 0.18);
+    }
+    .relative-pay .pay-card-kicker {
+      margin: 0; color: #d9b36b; font-family: Georgia, "Times New Roman", serif;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    }
+    .relative-pay .pay-price { display: flex; align-items: baseline; gap: 7px; margin: 2px 0 0; color: #f7e7c2; font-family: Georgia, "Times New Roman", serif; }
+    .relative-pay .pay-currency { font-size: 22px; }
+    .relative-pay .pay-price strong { font-size: 58px; font-weight: 700; line-height: 1; letter-spacing: 0; }
+    .relative-pay .pay-unit { color: rgba(247, 231, 194, 0.75); font-size: 14px; }
+    .relative-pay .pay-card-desc { margin: 0 0 10px; color: rgba(247, 231, 194, 0.65); font-size: 12px; letter-spacing: 0.03em; line-height: 1.6; }
+    .relative-pay .pay-card-desc span, .relative-pay .pay-after strong { white-space: nowrap; }
+    .relative-pay .pay-card .stripe-pay-btn {
+      width: 100%; min-height: 46px; border-radius: 11px;
+      background: linear-gradient(135deg, #f3dfb2 0%, #d6b16d 100%);
+      color: #21180c; font-family: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
+      font-size: 14px; font-weight: 700; letter-spacing: 0.06em;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .relative-pay .pay-card .stripe-pay-btn:hover { transform: translateY(-1px); }
+    .relative-pay .pay-after { margin: 8px 0 0; color: rgba(247, 231, 194, 0.68); font-size: 12px; line-height: 1.75; }
+    .relative-pay .pay-after strong { color: #f7e7c2; }
+
+    @media (max-width: 820px) {
+      .relative-intro { padding: 24px; }
+      .relative-pay { grid-template-columns: 1fr; padding: 22px; }
+    }
+    @media (max-width: 600px) {
+      .relative-intro { padding: 21px; }
+      .relative-intro .intro-title { font-size: 25px; }
+      .relative-intro::after { right: 8px; font-size: 120px; }
+      .relative-pay { gap: 18px; padding: 18px; }
+      .relative-pay .pay-card { padding: 20px; }
+      .relative-pay .pay-includes { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 
@@ -908,18 +1010,38 @@
     <a href="../index.html" class="back-link">&larr; 返回首页</a>
     <div class="page-header">
       <h1>23魔方<span>宗亲数据获取</span></h1>
-      <p>整理宗亲常染成分、亲缘对比及籍贯分布，提供 Excel 表格。</p>
+      <p>把可见宗亲的常染、父系、母系与家族信息，整理成一份可检索的 Excel 宗亲数据档案。</p>
     </div>
-    <section class="panel wide-panel relative-service">
-      <h2>服务价格</h2>
-      <p class="relative-price">39 元 / 次</p>
-      <div class="price-row">
-        <p class="relative-note">一次性付款，付款后提供订单截图即可开始处理。</p>
-        <a class="stripe-pay-btn" href="https://buy.stripe.com/9B63cx2Md5V7bJbggH3ZK0m">前往 Stripe 安全支付 ¥39</a>
+    <section class="relative-intro">
+      <div class="intro-copy">
+        <p class="intro-kicker">23魔方宗亲数据 · 深度整理</p>
+        <h2 class="intro-title">从数百位宗亲里，整理一份属于你的家族数据档案。</h2>
+        <p class="intro-lead">你的宗亲列表，不只是一串名字。它藏着你家族的迁徙、姓氏分布，以及父系与母系在不同宗亲身上的细微差异。</p>
+        <p class="intro-body">把账号中可见的宗亲信息，多时可达数百位，逐一提取出来，按常染成分、父系 Y、母系 mtDNA、姓氏与籍贯统一汇编，做横向统计与彼此对照。不是散落的截图，而是一份结构清晰、可检索、可留存的 Excel 宗亲数据档案。</p>
+        <div class="intro-features"><span>数百位宗亲</span><span>六类核心数据</span><span>结构化 Excel</span></div>
       </div>
-      <p>付款完成后，请提供 <strong>Stripe 订单截图</strong> 和你的 <strong>23魔方账号标识</strong>，通过抖音私信发给 @珏清TV。具体可获取的数据范围需根据账号权限确认。</p>
-      <p><strong>抖音联系 @珏清TV</strong></p>
-      <p class="relative-note">请勿发送密码或短信验证码。涉及他人信息时，请先取得对方同意。</p>
+    </section>
+    <section class="relative-pay">
+      <div class="pay-copy">
+        <p class="pay-eyebrow">私人分析 · 一次性交付</p>
+        <h2 class="pay-title">一份完整宗亲数据档案</h2>
+        <p class="pay-desc">把可见宗亲的常染、父系、母系、姓氏与籍贯信息统一整理。实际可获取范围以账号权限为准。</p>
+        <ul class="pay-includes">
+          <li>宗亲常染成分</li>
+          <li>父系 Y 统计</li>
+          <li>母系 mtDNA 统计</li>
+          <li>宗亲姓氏统计</li>
+          <li>宗亲与我对比</li>
+          <li>籍贯地分布</li>
+        </ul>
+      </div>
+      <div class="pay-card">
+        <p class="pay-card-kicker">私人分析 · 宗亲数据整理</p>
+        <div class="pay-price"><span class="pay-currency">¥</span><strong>39</strong><span class="pay-unit">/ 次</span></div>
+        <p class="pay-card-desc">Excel 表格交付 · Stripe 支持 <span>微信</span> / <span>银行卡</span> / <span>支付宝</span></p>
+        <a class="stripe-pay-btn" href="https://buy.stripe.com/9B63cx2Md5V7bJbggH3ZK0m">前往 Stripe 安全支付</a>
+        <p class="pay-after">付款完成后，请提供 <strong>Stripe 订单截图</strong> 和你的 <strong>23魔方账号标识</strong>，通过抖音私信发给 @珏清TV。</p>
+      </div>
     </section>
     <section class="payment-success" id="paymentSuccess">
       <h2>支付完成</h2>
