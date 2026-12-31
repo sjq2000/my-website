@@ -56,23 +56,32 @@
     return body;
   }
   function errorLine(body) { node(body, 'p', '', 'membership-error').setAttribute('role', 'status'); }
-  const singlePrice = () => tr('¥29', 'US$9');
   const passPrice = () => tr('¥69', 'US$29');
-  let singleAction = () => {};
+  function benefit(parent, symbol, title, desc) {
+    const card = node(parent, 'div', '', 'membership-benefit');
+    node(card, 'span', symbol, 'membership-benefit-icon');
+    const copy = node(card, 'div', '', 'membership-benefit-copy');
+    node(copy, 'strong', title);
+    node(copy, 'span', desc);
+  }
   function plans() {
-    const body = shell(tr('选择报告方案', 'Choose a report plan'));
-    node(body, 'p', tr('致力于做全中国第一的分子人类学网站——参考数据与分析模型持续更新，让每一份报告更完整、更准确。', 'Committed to building China’s #1 molecular anthropology website — reference data and analytical models are continuously updated, making every report more complete and accurate.'), 'membership-note');
-    const grid = node(body, 'div', '', 'membership-plans');
-    const single = node(grid, 'section', '', 'membership-card');
-    node(single, 'h3', tr('普通版', 'Single report')); node(single, 'p', singlePrice(), 'membership-price');
-    node(single, 'p', tr('解锁当前样本完整报告，无需登录。', 'Unlock one sample report without signing in.'));
-    button(single, tr('购买单次报告', 'Buy single report'), 'btn', () => { dialog.close(); return singleAction(); });
-    const pass = node(grid, 'section', '', 'membership-card featured');
-    node(pass, 'span', tr('适合多次分析', 'For repeated analysis'), 'membership-tag');
-    node(pass, 'h3', tr('半年会员', '6-month pass')); node(pass, 'p', passPrice(), 'membership-price');
-    node(pass, 'p', tr('6个月内不限次数生成完整报告，邮箱登录使用。', 'Unlimited full reports for 6 months with email sign-in.'));
-    button(pass, active() ? tr('查看会员', 'View membership') : tr('开通半年会员', 'Get 6-month pass'), 'btn primary', () => active() ? account() : token ? checkout() : emailStep('join'));
-    node(body, 'p', tr('一次付款，到期后手动续费。', 'One payment. Renew manually when the pass expires.'), 'membership-foot');
+    const body = shell(tr('全站会员', 'All-access membership'));
+    const hero = node(body, 'section', '', 'membership-hero');
+    node(hero, 'span', tr('全站通享 · 6 个月', 'ALL ACCESS · 6 MONTHS'), 'membership-kicker');
+    node(hero, 'h3', tr('全站所有内容，全部解锁', 'Everything in the lab, unlocked'), 'membership-hero-title');
+    node(hero, 'p', tr('无限制使用全部报告功能。人群匹配、成分拆解、基因热力图，一次全部打开。', 'Unlimited use of every report feature. Matches, components and heatmaps, all opened at once.'), 'membership-hero-text');
+    const price = node(hero, 'div', '', 'membership-hero-price');
+    node(price, 'b', passPrice(), 'membership-hero-amount');
+    node(price, 'span', tr('/ 6 个月 · 一次付款', '/ 6 months · one payment'), 'membership-hero-note');
+    button(hero, active() ? tr('查看会员权益', 'View membership') : tr('立即解锁全部内容', 'Unlock everything'), 'btn primary membership-cta', () => active() ? account() : token ? checkout() : emailStep('join'));
+    node(hero, 'p', tr('一次付款，到期后手动续费。', 'One payment. Renew manually when the pass expires.'), 'membership-hero-foot');
+    const benefits = node(body, 'div', '', 'membership-benefits');
+    benefit(benefits, '∞', tr('不限次数', 'Unlimited reports'), tr('6 个月内不限次数生成完整报告', 'Unlimited full reports for 6 months'));
+    benefit(benefits, '◎', tr('全部匹配', 'All matches'), tr('全部人群匹配结果，不再只显示前面几条', 'Every population match, no preview cut-off'));
+    benefit(benefits, '◈', tr('全部成分', 'All components'), tr('祖源、23魔方、微基因三个标签全部展开', 'Ancestry, 23Mofang and WeGene fully expanded'));
+    benefit(benefits, '▦', tr('完整热力图', 'Full heatmap'), tr('解锁色阶和完整地图，所有样本都能看', 'Unlock the colour scale and the full map for every sample'));
+    if (!active()) button(body, tr('已有会员？邮箱登录', 'Already a member? Sign in'), 'btn ghost membership-login', () => emailStep('login'));
+    node(body, 'p', tr('致力于做全中国第一的分子人类学网站——参考数据与分析模型持续更新，让每一份报告更完整、更准确。', 'Committed to building China’s #1 molecular anthropology website — reference data and analytical models are continuously updated, making every report more complete and accurate.'), 'membership-note membership-slogan');
     errorLine(body);
   }
   function emailStep(mode) {
@@ -111,22 +120,21 @@
   }
   function checkout() {
     const body = shell(tr('确认半年会员', 'Confirm 6-month pass'));
-    node(body, 'p', passPrice() + tr(' 一次付款，6个月内不限次数生成报告。', ' once for unlimited reports for 6 months.'));
+    node(body, 'p', passPrice() + tr(' 一次付款，6 个月内无限制使用，全站内容全部解锁。', ' once for six months of unlimited use with everything unlocked.'));
     button(body, tr('前往 Stripe 支付', 'Continue to Stripe'), 'btn primary', async () => {
       await goCheckout();
     });
     button(body, tr('返回方案', 'Back to plans'), 'btn ghost', plans); errorLine(body);
   }
   function account() {
+    if (!token || !active()) { plans(); return; }
     const body = shell(tr('会员中心', 'Membership account'));
-    if (!token) {
-      button(body, tr('邮箱登录', 'Sign in with email'), 'btn primary', () => emailStep('login'));
-      button(body, tr('查看会员方案', 'View plans'), 'btn ghost', plans); errorLine(body); return;
-    }
-    node(body, 'p', email);
-    node(body, 'p', active() ? tr('半年会员已开通', '6-month pass active') : tr('当前没有有效会员', 'No active membership'));
-    if (active()) node(body, 'p', tr('有效期至 ', 'Expires ') + new Date(expires).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU'));
-    button(body, active() ? tr('续费半年', 'Renew for 6 months') : tr('开通半年会员', 'Get 6-month pass'), 'btn primary', checkout);
+    const card = node(body, 'section', '', 'membership-hero membership-status-card');
+    node(card, 'span', tr('全站会员已开通', 'ALL ACCESS ACTIVE'), 'membership-kicker');
+    node(card, 'h3', tr('全站所有内容，全部解锁', 'Everything in the lab, unlocked'), 'membership-hero-title');
+    node(card, 'p', email, 'membership-hero-text');
+    node(card, 'p', tr('有效期至 ', 'Expires ') + new Date(expires).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU'), 'membership-hero-text');
+    button(card, tr('续费半年', 'Renew for 6 months'), 'btn primary membership-cta', checkout);
     button(body, tr('退出登录', 'Sign out'), 'btn ghost', async () => {
       try { await call('logout'); } finally { clear(); dialog.close(); redraw(); }
     }); errorLine(body);
@@ -162,8 +170,6 @@
       const b = document.getElementById('membershipAccount');
       if (b) { b.hidden = false; b.textContent = tr('会员中心', 'Membership'); b.onclick = async () => { await ensure(); redraw(); account(); }; }
     },
-    setSingleAction(action) { singleAction = action || (() => {}); },
-    open(language, onSingle, callback) { lang = language; singleAction = onSingle; redraw = callback; plans(); }
   });
   window.addEventListener('focus', () => { if (token) ensure().then(redraw); });
 })();

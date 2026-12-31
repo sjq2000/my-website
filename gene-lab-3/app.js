@@ -394,15 +394,6 @@ if (returningFromCheckout) {
 }
 const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked || state.sample?.src === "demo" || Boolean(window.SJQMembership?.isUnlocked());
 const canBuyCurrentReport = () => Boolean(state.sample && state.sample.src !== "demo");
-if (window.SJQMembership?.setSingleAction) {
-  window.SJQMembership.setSingleAction(() => {
-    if (!canBuyCurrentReport()) {
-      toast(T().noSample);
-      return;
-    }
-    return reportCheckout.start(state.sample, state.lang);
-  });
-}
 const needsPaymentRetry = status => status === "pending" || status === "unavailable";
 const purchaseBusy = ({ ready, status }) => !ready || status === "checking" || status === "opening";
 const el = (tag, cls, html) => {
