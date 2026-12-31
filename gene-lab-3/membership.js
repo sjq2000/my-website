@@ -5,7 +5,7 @@
   let token = '', email = '', expires = 0, checked = 0, lang = 'zh', redraw = () => {}, dialog;
   try { token = localStorage.getItem(storageKey) || ''; } catch {}
   const tr = (zh, en) => lang === 'zh' ? zh : en;
-  const active = () => Boolean(token && expires > Date.now() && checked > Date.now() - 300000);
+  const active = () => Boolean(token && expires > Date.now() && checked > Date.now() - 1800000);
   function saveToken(value) {
     token = value;
     try { value ? localStorage.setItem(storageKey, value) : localStorage.removeItem(storageKey); } catch {}
@@ -24,7 +24,7 @@
   async function ensure() {
     if (!token) return false;
     try { accept(await call('status')); return active(); }
-    catch (e) { expires = checked = 0; if (e.status === 401) clear(); return false; }
+    catch (e) { if (e.status === 401) clear(); return active(); }
   }
   function node(parent, tag, value, cls) {
     const n = document.createElement(tag); if (value) n.textContent = value; if (cls) n.className = cls; parent.append(n); return n;
@@ -69,21 +69,21 @@
     const hero = node(body, 'section', '', 'membership-hero');
     node(hero, 'span', tr('全站通享 · 6 个月', 'ALL ACCESS · 6 MONTHS'), 'membership-kicker');
     node(hero, 'h3', tr('全站所有内容，全部解锁', 'Everything in the lab, unlocked'), 'membership-hero-title');
-    node(hero, 'p', tr('无限制使用全部报告功能。人群匹配、成分拆解、基因热力图，一次全部打开。', 'Unlimited use of every report feature. Matches, components and heatmaps, all opened at once.'), 'membership-hero-text');
+    node(hero, 'p', tr('所有收费页面无需再次支付。基因分析、高级工作台、数据集、身高与完整报告全部打开，并含 1 次免费宗亲分析。', 'Every paid page opens without another payment. Gene analysis, the advanced workbench, datasets, height and full reports, plus one free ancestry data review.'), 'membership-hero-text');
     const price = node(hero, 'div', '', 'membership-hero-price');
     node(price, 'b', passPrice(), 'membership-hero-amount');
     node(price, 'span', tr('/ 6 个月 · 一次付款', '/ 6 months · one payment'), 'membership-hero-note');
-    button(hero, active() ? tr('查看会员权益', 'View membership') : tr('立即解锁全部内容', 'Unlock everything'), 'btn primary membership-cta', async () => {
+    button(hero, active() ? tr('查看会员权益', 'View membership') : tr('立即解锁全站', 'Unlock the whole site'), 'btn primary membership-cta', async () => {
       if (active()) { account(); return; }
       if (!token) { emailStep('join'); return; }
       await goCheckout();
     });
-    node(hero, 'p', tr('一次付款，到期后手动续费。', 'One payment. Renew manually when the pass expires.'), 'membership-hero-foot');
+    node(hero, 'p', tr('一次付款，到期后手动续费。有效期内全站通用，老会员同享。', 'One payment. Renew manually when the pass expires. Existing members receive the new benefits until their current expiry.'), 'membership-hero-foot');
     const benefits = node(body, 'div', '', 'membership-benefits');
-    benefit(benefits, '∞', tr('不限次数', 'Unlimited reports'), tr('6 个月内不限次数生成完整报告', 'Unlimited full reports for 6 months'));
-    benefit(benefits, '◎', tr('全部匹配', 'All matches'), tr('全部人群匹配结果，不再只显示前面几条', 'Every population match, no preview cut-off'));
-    benefit(benefits, '◈', tr('全部成分', 'All components'), tr('祖源、23魔方、微基因三个标签全部展开', 'Ancestry, 23Mofang and WeGene fully expanded'));
-    benefit(benefits, '▦', tr('完整热力图', 'Full heatmap'), tr('解锁色阶和完整地图，所有样本都能看', 'Unlock the colour scale and the full map for every sample'));
+    benefit(benefits, '✦', tr('全站解锁', 'All paid pages'), tr('所有收费页面与报告无需再次支付', 'Every paid page and report opens without paying again'));
+    benefit(benefits, '◈', tr('1 次宗亲分析', 'One ancestry review'), tr('含 1 次免费宗亲数据档案整理', 'Includes one free ancestry data file'));
+    benefit(benefits, '∞', tr('无限使用', 'Unlimited use'), tr('6 个月内全站付费内容不限次数', 'Every paid feature, unlimited for 6 months'));
+    benefit(benefits, '▦', tr('老会员同享', 'Existing members included'), tr('有效期内按原到期时间直接生效', 'Active members receive the new benefits until their current expiry'));
     if (!active()) button(body, tr('已有会员？邮箱登录', 'Already a member? Sign in'), 'btn ghost membership-login', () => emailStep('login'));
     node(body, 'p', tr('致力于做全中国第一的分子人类学网站——参考数据与分析模型持续更新，让每一份报告更完整、更准确。', 'Committed to building China’s #1 molecular anthropology website — reference data and analytical models are continuously updated, making every report more complete and accurate.'), 'membership-note membership-slogan');
     errorLine(body);
@@ -133,6 +133,9 @@
     button(card, tr('续费半年', 'Renew for 6 months'), 'btn primary membership-cta', async () => {
       await goCheckout();
     });
+    button(card, tr('使用免费宗亲分析', 'Use free ancestry review'), 'btn ghost membership-login', () => {
+      location.assign('../pages/private-service.html#member');
+    });
     button(body, tr('退出登录', 'Sign out'), 'btn ghost', async () => {
       try { await call('logout'); } finally { clear(); dialog.close(); redraw(); }
     }); errorLine(body);
@@ -170,4 +173,6 @@
     },
   });
   window.addEventListener('focus', () => { if (token) ensure().then(redraw); });
+  window.setInterval(() => { if (token) ensure().then(redraw); }, 300000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && token) ensure().then(redraw); });
 })();

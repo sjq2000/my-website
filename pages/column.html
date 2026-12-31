@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="中国人群基因与体成分数据集：省级父系 Y、母系 mtDNA、常染色体成分、Y 染色体支系频率矩阵、地级市汉族祖源成分谱。xlsx 表格与 PDF 报告，付款后立即下载。">
+  <meta name="gene-membership-api" content="https://gene-lab-checkout.sjqlab.workers.dev">
   <title>【SJQ】身体数据实验室 | 专栏 · 数据集</title>
   <link rel="canonical" href="https://sjqlab.top/pages/column.html">
   <style>
@@ -671,6 +672,7 @@
   </footer>
 
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+  <script src="../assets/membership-access.js?v=1"></script>
   <script>
     (function () {
       var CFG = {
@@ -681,8 +683,12 @@
       };
       var KEY = "sjq-col-sets";
 
+      function member() { return Boolean(window.SJQMemberAccess?.isUnlocked()); }
       function unlocked() {
-        try { return (localStorage.getItem(KEY) || "").split(",").filter(Boolean); } catch (e) { return []; }
+        var owned;
+        try { owned = (localStorage.getItem(KEY) || "").split(",").filter(Boolean); } catch (e) { owned = []; }
+        if (member()) Object.keys(CFG).forEach(function (id) { if (owned.indexOf(id) < 0) owned.push(id); });
+        return owned;
       }
       function addSet(id) {
         var cur = unlocked();
@@ -765,6 +771,7 @@
         input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
       })();
 
+      window.addEventListener("sjq-member-access-change", render);
       render();
     })();
   </script>

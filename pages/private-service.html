@@ -9,6 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <meta name="description" content="从数百位宗亲中提取常染成分、父系 Y、母系 mtDNA、姓氏与籍贯信息，整理成可检索的 Excel 宗亲数据档案。">
+  <meta name="gene-membership-api" content="https://gene-lab-checkout.sjqlab.workers.dev">
 
   <title>【SJQ】23魔方宗亲数据获取</title>
 
@@ -954,10 +955,44 @@
     .relative-pay .pay-card .stripe-pay-btn:hover { transform: translateY(-1px); }
     .relative-pay .pay-after { margin: 8px 0 0; color: rgba(247, 231, 194, 0.68); font-size: 12px; line-height: 1.75; }
     .relative-pay .pay-after strong { color: #f7e7c2; }
+    .relative-member {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(205px, auto); gap: 24px; align-items: center;
+      margin-bottom: 24px; padding: 24px 28px;
+      border: 1px solid rgba(208, 171, 94, 0.55); border-radius: 16px; color: #f7e7c2;
+      background:
+        radial-gradient(circle at 92% 0%, rgba(208, 171, 94, 0.28), transparent 42%),
+        linear-gradient(145deg, #102536 0%, #0d1d2c 65%, #171a20 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 244, 213, 0.15), 0 18px 36px rgba(15, 30, 45, 0.16);
+    }
+    .relative-member[hidden] { display: none !important; }
+    .relative-member .member-copy { min-width: 0; }
+    .relative-member .member-kicker {
+      margin: 0 0 8px; color: #d9b36b; font-family: Georgia, "Times New Roman", serif;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    }
+    .relative-member .member-title {
+      margin: 0 0 8px; color: #f7e7c2;
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, Georgia, serif;
+      font-size: clamp(20px, 2.4vw, 26px); font-weight: 700; line-height: 1.4; letter-spacing: 0.03em;
+    }
+    .relative-member .member-desc { margin: 0; color: rgba(247, 231, 194, 0.72); font-size: 13px; line-height: 1.75; }
+    .relative-member .member-actions { display: flex; flex-direction: column; align-items: stretch; gap: 9px; min-width: 0; }
+    .relative-member .member-button {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px;
+      border: 0; border-radius: 11px; cursor: pointer; text-decoration: none;
+      background: linear-gradient(135deg, #f3dfb2 0%, #d6b16d 100%); color: #21180c;
+      font-family: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
+      font-size: 14px; font-weight: 700; letter-spacing: 0.05em;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .relative-member .member-button:hover { transform: translateY(-1px); }
+    .relative-member .member-button:disabled { opacity: 0.58; cursor: not-allowed; transform: none; }
+    .relative-member .member-note { margin: 0; color: rgba(247, 231, 194, 0.65); font-size: 11px; line-height: 1.65; text-align: center; }
 
     @media (max-width: 820px) {
       .relative-intro { padding: 24px; }
       .relative-pay { grid-template-columns: 1fr; padding: 22px; }
+      .relative-member { grid-template-columns: 1fr; padding: 22px; }
     }
     @media (max-width: 600px) {
       .relative-intro { padding: 21px; }
@@ -966,6 +1001,7 @@
       .relative-pay { gap: 18px; padding: 18px; }
       .relative-pay .pay-card { padding: 20px; }
       .relative-pay .pay-includes { grid-template-columns: 1fr; }
+      .relative-member { gap: 18px; padding: 20px; }
     }
   </style>
 </head>
@@ -1019,6 +1055,17 @@
         <p class="intro-lead">你的宗亲列表，不只是一串名字。它藏着你家族的迁徙、姓氏分布，以及父系与母系在不同宗亲身上的细微差异。</p>
         <p class="intro-body">把账号中可见的宗亲信息，多时可达数百位，逐一提取出来，按常染成分、父系 Y、母系 mtDNA、姓氏与籍贯统一汇编，做横向统计与彼此对照。不是散落的截图，而是一份结构清晰、可检索、可留存的 Excel 宗亲数据档案。</p>
         <div class="intro-features"><span>数百位宗亲</span><span>六类核心数据</span><span>结构化 Excel</span></div>
+      </div>
+    </section>
+    <section class="relative-member" id="memberRelative" hidden>
+      <div class="member-copy">
+        <p class="member-kicker">全站会员 · 已生效</p>
+        <h2 class="member-title">本次会员含 1 次免费宗亲分析</h2>
+        <p class="member-desc">领取后在 Stripe 结账时自动抵扣 ¥39，应付为 ¥0。当前会员有效期至 <span id="memberRelativeExpiry"></span>。</p>
+      </div>
+      <div class="member-actions">
+        <button type="button" class="member-button" id="memberRelativeButton" disabled>正在确认会员权益…</button>
+        <p class="member-note" id="memberRelativeNote" hidden></p>
       </div>
     </section>
     <section class="relative-pay">
@@ -1116,6 +1163,7 @@
 
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
+  <script src="../assets/membership-access.js?v=1"></script>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -1126,6 +1174,98 @@
         success.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       history.replaceState({}, document.title, window.location.pathname);
+    })();
+  </script>
+  <script>
+    (function () {
+      var panel = document.getElementById('memberRelative');
+      var button = document.getElementById('memberRelativeButton');
+      var note = document.getElementById('memberRelativeNote');
+      var expiry = document.getElementById('memberRelativeExpiry');
+      var reward = null;
+      var lastLoaded = 0;
+      if (!panel || !button || !note || !expiry) return;
+
+      function setNote(text) {
+        note.textContent = text || '';
+        note.hidden = !text;
+      }
+
+      async function loadStatus() {
+        var access = window.SJQMemberAccess;
+        if (!access || !access.isUnlocked()) { panel.hidden = true; setNote(''); return; }
+        if (Date.now() - lastLoaded < 1500 && !panel.hidden) return;
+        lastLoaded = Date.now();
+        panel.hidden = false;
+        button.disabled = true;
+        button.textContent = '正在确认会员权益…';
+        setNote('');
+        try {
+          var data = await access.request('relative-reward', { action: 'status' });
+          reward = data.reward;
+          expiry.textContent = new Date(data.expires).toLocaleDateString('zh-CN');
+          if (reward.used) {
+            button.textContent = '本次免费权益已使用';
+            button.disabled = true;
+            setNote('本次会员周期的免费宗亲分析已核销。');
+          } else if (reward.issued) {
+            button.textContent = '继续免费结账';
+            button.disabled = false;
+            setNote('专属免费码：' + reward.code + ' · 每个会员周期限用一次');
+          } else {
+            button.textContent = '免费领取宗亲分析';
+            button.disabled = false;
+          }
+        } catch (error) {
+          if (error.status === 401 || (error.status === 403 && error.code === 'membership')) {
+            panel.hidden = true;
+            setNote('');
+            return;
+          }
+          button.textContent = '重新确认权益';
+          button.disabled = false;
+          setNote(error.status === 429 ? '查询次数过多，请稍后再试。' : '暂时无法读取会员权益，请稍后重试。');
+        }
+      }
+
+      button.addEventListener('click', async function () {
+        if (button.disabled) return;
+        var access = window.SJQMemberAccess;
+        if (!access || !access.isUnlocked()) { panel.hidden = true; return; }
+        if (reward && reward.url) { window.location.assign(reward.url); return; }
+        button.disabled = true;
+        button.textContent = '正在领取…';
+        setNote('');
+        try {
+          var data = await access.request('relative-reward', { action: 'claim' });
+          reward = data.reward;
+          if (reward.used) {
+            button.textContent = '本次免费权益已使用';
+            button.disabled = true;
+            setNote('本次会员周期的免费宗亲分析已核销。');
+            return;
+          }
+          if (reward.url) {
+            button.textContent = '前往 Stripe 免费结账';
+            window.location.assign(reward.url);
+            return;
+          }
+          lastLoaded = 0;
+          await loadStatus();
+        } catch (error) {
+          if (error.status === 401 || (error.status === 403 && error.code === 'membership')) {
+            panel.hidden = true;
+            setNote('');
+            return;
+          }
+          button.disabled = false;
+          button.textContent = '重新领取';
+          setNote(error.status === 429 ? '领取次数过多，请稍后再试。' : '暂时无法领取，请稍后重试。');
+        }
+      });
+
+      window.addEventListener('sjq-member-access-change', loadStatus);
+      loadStatus();
     })();
   </script>
 

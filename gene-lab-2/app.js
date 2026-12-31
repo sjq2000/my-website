@@ -248,7 +248,7 @@ if (returningFromCheckout) {
   cleanUrl.searchParams.delete("session_id");
   history.replaceState(null, "", cleanUrl.toString());
 }
-const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked;
+const hasFullReport = () => state.developerMode || reportCheckout.status.unlocked || Boolean(window.SJQMemberAccess?.isUnlocked());
 const canBuyCurrentReport = () => Boolean(state.sample && state.sample.src !== "demo");
 const needsPaymentRetry = status => status === "pending" || status === "unavailable";
 const purchaseBusy = ({ ready, status }) => !ready || status === "checking" || status === "opening";
@@ -498,7 +498,8 @@ function renderHeader() {
   $("#sampleChip").title = t.pickSample;
   $("#sampleName").textContent = state.sample ? state.sample.name : t.noSample;
   const checkout = reportCheckout.status;
-  $("#planBadge").textContent = state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : t.planFree;
+  const member = Boolean(window.SJQMemberAccess?.isUnlocked());
+  $("#planBadge").textContent = state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : member ? (state.lang === "zh" ? "全站会员" : "ALL ACCESS") : t.planFree;
   const orderStatus = checkout.status;
   const payButton = $("#payReport");
   const payStatus = $("#reportPaymentStatus");
@@ -1491,6 +1492,7 @@ function render() {
 /* ---------------- events ---------------- */
 function bind() {
   $("#payReport").onclick = purchaseReport;
+  window.addEventListener("sjq-member-access-change", render);
   window.addEventListener("pageshow", event => {
     if (!event.persisted) return;
     const developerMode = developerModeFromSession();

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="中文基因坐标分析工具：在浏览器本地完成数据导入、参考群体、目标样本、基因距离、单样本拟合和多样本拟合。">
+  <meta name="gene-membership-api" content="https://gene-lab-checkout.sjqlab.workers.dev">
   <title>【SJQ】基因分析实验室 · 高级工作台</title>
   <link rel="canonical" href="https://sjqlab.top/pages/gene-lab.html">
   <style>
@@ -884,6 +885,7 @@
 
   <script src="../assets/gene-sample.js?v=1"></script>
   <script src="../assets/g25-fit.js?v=1"></script>
+  <script src="../assets/membership-access.js?v=1"></script>
   <script>
     const DIMENSIONS = 25;
     const state = { source: [], target: [], sourceError: "", targetError: "", files: [], activeFile: -1, filteredLines: [], library: { loading: true, rows: [], sources: [], total: 0 }, distanceBlocks: [], distanceText: [], singleBlocks: [], singleText: [], multiCsv: "", multiTsv: "" };
@@ -1030,6 +1032,12 @@
   document.getElementById("convertRun").addEventListener("click", () => {
     const line = computeConvert();          // 先算出来
     if (!line) return;
+    if (memberActive()) {
+      lockResult(false);
+      const m = document.getElementById("convertMessage");
+      if (m) { m.className = "validation ok"; m.textContent = "全站会员已解锁，可查看与复制上方坐标。"; }
+      return;
+    }
     if (getCredits() <= 0) {
       lockResult(true);                     // 结果先锁住
       openPay();                            // 然后弹付费窗
@@ -1050,6 +1058,7 @@
     if (m && !on) { m.className = "validation ok"; }
   }
   function requireUnlocked() {
+    if (memberActive()) { if (resultLocked) lockResult(false); return true; }
     if (resultLocked || getCredits() <= 0) { openPay(); return false; }
     return true;
   }
@@ -1097,15 +1106,17 @@
   function setCredits(n) { try { localStorage.setItem(CREDIT_KEY, String(Math.max(0, n))); } catch (e) {} renderPaywall(); }
   function hasBought() { try { return localStorage.getItem(BOUGHT_KEY) === "1"; } catch (e) { return false; } }
   function markBought() { try { localStorage.setItem(BOUGHT_KEY, "1"); } catch (e) {} }
+  function memberActive() { return Boolean(window.SJQMemberAccess?.isUnlocked()); }
 
   function renderPaywall() {
+    const member = memberActive();
     const left = getCredits();
     const chip = document.getElementById("creditChip");
-    if (left > 0) { closePay(); lockResult(false); if (document.getElementById("convertOutput")?.value) {
-      const m = document.getElementById("convertMessage"); if (m) { m.className = "validation ok"; m.textContent = "已解锁，可查看与复制上方坐标。"; } } }
-    if (chip) chip.textContent = left > 0 ? `剩余 ${left} 次换算` : "剩余 0 次 · 需解锁";
+    if (left > 0 || member) { closePay(); lockResult(false); if (document.getElementById("convertOutput")?.value) {
+      const m = document.getElementById("convertMessage"); if (m) { m.className = "validation ok"; m.textContent = member ? "全站会员已解锁，可查看与复制上方坐标。" : "已解锁，可查看与复制上方坐标。"; } } }
+    if (chip) chip.textContent = member ? "全站会员 · 自动解锁" : left > 0 ? `剩余 ${left} 次换算` : "剩余 0 次 · 需解锁";
     const lock = document.getElementById("lockChip");
-    if (lock) lock.textContent = left > 0 ? `已解锁 · 剩余 ${left} 次` : "未解锁 · 单次 ¥29 / 双套餐 ¥40";
+    if (lock) lock.textContent = member ? "全站会员 · 无需支付" : left > 0 ? `已解锁 · 剩余 ${left} 次` : "未解锁 · 单次 ¥29 / 双套餐 ¥40";
     ["payOne","payBundle"].forEach((id, i) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1131,6 +1142,7 @@
     }, 300);
   })();
 
+  window.addEventListener("sjq-member-access-change", renderPaywall);
   renderPaywall();
 
   const quickRun = document.getElementById("quickRun");
@@ -2215,6 +2227,7 @@
       function credits() {
         try { return Math.max(0, Number(localStorage.getItem(CREDIT_KEY)) || 0); } catch (e) { return 0; }
       }
+      function unlocked() { return credits() > 0 || Boolean(window.SJQMemberAccess?.isUnlocked()); }
 
       function saveDraft() {
         var ins = fieldInputs();
@@ -2266,7 +2279,7 @@
       }
 
       function autoRunIfPossible() {
-        if (credits() <= 0) return false;
+        if (!unlocked()) return false;
         if (!hasInput()) return false;
         if (hasOutput()) return false;
         var btn = el("convertRun");
@@ -2297,12 +2310,17 @@
       // 3) 回到本页（含支付回跳）：若有草稿且已解锁，自动填回并重算
       window.addEventListener("load", function () {
         setTimeout(function () {
-          if (credits() <= 0) { restoreDraft(); return; }
+          if (!unlocked()) { restoreDraft(); return; }
           var ok = restoreDraft();
           setTimeout(function () {
             if (!autoRunIfPossible() && ok && hasOutput()) closePaywall();
           }, 120);
         }, 400);
+      });
+      window.addEventListener("sjq-member-access-change", function () {
+        if (!window.SJQMemberAccess?.isUnlocked()) return;
+        restoreDraft();
+        setTimeout(function () { if (!autoRunIfPossible()) closePaywall(); }, 180);
       });
     })();
   </script>

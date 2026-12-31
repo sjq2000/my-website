@@ -713,7 +713,7 @@ function renderHeader() {
   const checkout = reportCheckout.status;
   const planBadge = $("#planBadge");
   const planText = window.SJQMembership?.isUnlocked()
-    ? (state.lang === "zh" ? "半年会员" : "6-month pass")
+    ? (state.lang === "zh" ? "全站会员" : "All-access")
     : state.developerMode ? t.planPro : checkout.unlocked ? t.reportPaid : "";
   planBadge.textContent = planText;
   planBadge.hidden = !planText;

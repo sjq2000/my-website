@@ -35,6 +35,7 @@
   };
   let developerUntil = 0;
   let developerActive = false;
+  const memberActive = () => Boolean(window.SJQMemberAccess?.isUnlocked());
 
   function read(storage, key) {
     try { return JSON.parse(window[storage].getItem(key)) || {}; }
@@ -82,7 +83,7 @@
   }
 
   function owns(product) {
-    return (developerActive && Date.now() < developerUntil) || previous[product] === true || state.receipts.some(receipt =>
+    return memberActive() || (developerActive && Date.now() < developerUntil) || previous[product] === true || state.receipts.some(receipt =>
       receipt.measurement === measurementKey() && products[receipt.product]?.includes(product));
   }
 
@@ -261,6 +262,7 @@
   });
 
   window.addEventListener('sjq-height-result', update);
+  window.addEventListener('sjq-member-access-change', update);
   for (const id of predictionIds) {
     field(id).addEventListener('input', () => {
       window.heightPredictionData = null;

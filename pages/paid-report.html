@@ -10,6 +10,8 @@
 
   <meta name="description" content="【SJQ】身体数据实验室完整分析报告页面，展示计算器生成的身体数据解读、图表和行动建议。">
 
+  <meta name="gene-membership-api" content="https://gene-lab-checkout.sjqlab.workers.dev">
+
   <title>【SJQ】身体数据实验室 | 完整分析报告</title>
 
   <link rel="canonical" href="https://sjqlab.top/pages/paid-report.html">
@@ -1556,7 +1558,7 @@
 
       <h1>完整<span>分析报告</span></h1>
 
-      <p>从计算器结果生成报告，通过 Stripe 安全支付后自动返回并解锁。</p>
+      <p>从计算器结果生成报告；全站会员自动解锁，非会员可通过 Stripe 安全支付后解锁。</p>
 
     </div>
 
@@ -1641,6 +1643,7 @@
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
   <script src="../assets/height-growth-report.js"></script>
+  <script src="../assets/membership-access.js?v=1"></script>
   <script>
 
     function escapeHtml(text) {
@@ -2771,7 +2774,7 @@
 
       var currentKey = getReportUnlockKey(data);
 
-      if (!ownerUnlocked && unlockedKey !== currentKey) {
+      if (!ownerUnlocked && !window.SJQMemberAccess?.isUnlocked() && unlockedKey !== currentKey) {
 
         if (payStrip) payStrip.style.display = '';
 
@@ -2826,6 +2829,8 @@
     applyPaymentReturn();
 
     renderGeneratedReport();
+
+    window.addEventListener('sjq-member-access-change', renderGeneratedReport);
 
 
 
@@ -2902,8 +2907,6 @@
 </body>
 
 </html>
-
-
 
 
 
