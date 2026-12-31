@@ -73,7 +73,11 @@
     const price = node(hero, 'div', '', 'membership-hero-price');
     node(price, 'b', passPrice(), 'membership-hero-amount');
     node(price, 'span', tr('/ 6 个月 · 一次付款', '/ 6 months · one payment'), 'membership-hero-note');
-    button(hero, active() ? tr('查看会员权益', 'View membership') : tr('立即解锁全部内容', 'Unlock everything'), 'btn primary membership-cta', () => active() ? account() : token ? checkout() : emailStep('join'));
+    button(hero, active() ? tr('查看会员权益', 'View membership') : tr('立即解锁全部内容', 'Unlock everything'), 'btn primary membership-cta', async () => {
+      if (active()) { account(); return; }
+      if (!token) { emailStep('join'); return; }
+      await goCheckout();
+    });
     node(hero, 'p', tr('一次付款，到期后手动续费。', 'One payment. Renew manually when the pass expires.'), 'membership-hero-foot');
     const benefits = node(body, 'div', '', 'membership-benefits');
     benefit(benefits, '∞', tr('不限次数', 'Unlimited reports'), tr('6 个月内不限次数生成完整报告', 'Unlimited full reports for 6 months'));
@@ -107,7 +111,7 @@
       saveToken(result.token); accept(result); redraw();
       if (mode === 'join' && !active()) {
         try { await goCheckout(); }
-        catch { checkout(); message(tr('支付页面暂时无法打开，请重试。', 'Unable to open checkout. Please retry.')); }
+        catch { message(tr('支付页面暂时无法打开，请重试。', 'Unable to open checkout. Please retry.')); }
       } else account();
     });
     button(body, tr('重新输入邮箱', 'Use another email'), 'btn ghost', () => emailStep(mode)); errorLine(body); input.focus();
@@ -118,14 +122,6 @@
     if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('checkout');
     location.assign(url.href);
   }
-  function checkout() {
-    const body = shell(tr('确认半年会员', 'Confirm 6-month pass'));
-    node(body, 'p', passPrice() + tr(' 一次付款，6 个月内无限制使用，全站内容全部解锁。', ' once for six months of unlimited use with everything unlocked.'));
-    button(body, tr('前往 Stripe 支付', 'Continue to Stripe'), 'btn primary', async () => {
-      await goCheckout();
-    });
-    button(body, tr('返回方案', 'Back to plans'), 'btn ghost', plans); errorLine(body);
-  }
   function account() {
     if (!token || !active()) { plans(); return; }
     const body = shell(tr('会员中心', 'Membership account'));
@@ -134,7 +130,9 @@
     node(card, 'h3', tr('全站所有内容，全部解锁', 'Everything in the lab, unlocked'), 'membership-hero-title');
     node(card, 'p', email, 'membership-hero-text');
     node(card, 'p', tr('有效期至 ', 'Expires ') + new Date(expires).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-AU'), 'membership-hero-text');
-    button(card, tr('续费半年', 'Renew for 6 months'), 'btn primary membership-cta', checkout);
+    button(card, tr('续费半年', 'Renew for 6 months'), 'btn primary membership-cta', async () => {
+      await goCheckout();
+    });
     button(body, tr('退出登录', 'Sign out'), 'btn ghost', async () => {
       try { await call('logout'); } finally { clear(); dialog.close(); redraw(); }
     }); errorLine(body);
