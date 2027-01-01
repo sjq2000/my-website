@@ -290,7 +290,7 @@ async function loadLibrary() {
 }
 
 async function loadAncestryModels() {
-  const data = await fetchJson(["assets/data/ancestry-models.json?v=1"]);
+  const data = await fetchJson(["assets/data/ancestry-models.json?v=2"]);
   const bySource = new Map(state.sources.map(source => [source.id, new Map(source.rows.map(row => [row[0], row]))]));
   const references = new Map(Object.entries(data.references).map(([id, ref]) => {
     const v = bySource.get(ref.source)?.get(ref.sample)?.slice(1, 26).map(Number);
