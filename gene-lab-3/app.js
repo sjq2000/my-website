@@ -74,7 +74,7 @@ const I18N = {
     legacyModel: "23魔方原成分模型", residualUnits: "G25 距离 × 100",
     autoModelMeaning: "自动模式先比较各模型的区域主参考，再用选中模型的完整成分拟合。",
     breakdownMeaning: "比例取决于所选参考样本。拟合距离越小，表示参考混合越接近当前坐标。",
-    breakdownView: "结果视图", detailModel: "细分模型", mixedModel: "混合模型",
+    mixedModel: "混合模型", baseModel: "基础模型",
     mixedModelNote: "混合模型按每个参考人群的主归属整项归类后相加，不重新做拟合；本身混合的参考样本不拆分。",
     mixedModelGrouping: "查看混合模型归类",
     referenceKinds: { ancient: "古代参考", modern: "现代代理", simulated: "模拟代理" },
@@ -198,7 +198,7 @@ const I18N = {
     legacyModel: "23Mofang legacy components", residualUnits: "G25 distance × 100",
     autoModelMeaning: "Auto compares the primary regional references before fitting the complete selected model.",
     breakdownMeaning: "Proportions depend on the selected references. A smaller fit distance means the reference mixture is closer to the target coordinates.",
-    breakdownView: "View", detailModel: "Detailed", mixedModel: "Mixed model",
+    mixedModel: "Mixed model", baseModel: "Base model",
     mixedModelNote: "The mixed model groups each reference under its primary macro-ancestry and sums the current fit. It does not refit, and mixed reference samples are not split.",
     mixedModelGrouping: "View mixed-model grouping",
     referenceKinds: { ancient: "Ancient reference", modern: "Modern proxy", simulated: "Simulated proxy" },
@@ -382,8 +382,17 @@ const state = {
   wegeneCities: null,
   results: [],
   ancestryModels: [],
-  breakdownModel: (() => { const saved = LS.get("gl2-breakdown-model", "east-eurasian"); return !saved || saved === "auto" || saved === "mofang" ? "east-eurasian" : saved; })(),
-  breakdownView: LS.get("gl2-breakdown-view", "detail") === "mixed" ? "mixed" : "detail",
+  breakdownModel: (() => {
+    const saved = LS.get("gl2-breakdown-model", "east-eurasian");
+    let model = !saved || saved === "auto" || saved === "mofang" ? "east-eurasian" : saved;
+    const oldView = LS.get("gl2-breakdown-view", "detail");
+    if (oldView === "mixed") {
+      model = "mixed";
+      LS.set("gl2-breakdown-model", "mixed");
+    }
+    try { localStorage.removeItem("gl2-breakdown-view"); } catch {}
+    return model;
+  })(),
   breakdownTab: LS.get("gl2-breakdown-tab", ""),
   heatmapScope: (() => { const savedScope = LS.get("gl2-heatmap-scope", "han"); return savedScope === "all" || savedScope === "world" ? savedScope : "han"; })(),
   showAllComponents: LS.get("gl2-all-components", false),
@@ -630,7 +639,6 @@ function persist() {
   LS.set("gl2-match-era", state.matchEra);
   LS.set("gl2-est-size", state.estSize);
   LS.set("gl2-breakdown-model", state.breakdownModel);
-  LS.set("gl2-breakdown-view", state.breakdownView);
   LS.set("gl2-breakdown-tab", state.breakdownTab);
   LS.set("gl2-all-components", state.showAllComponents);
 }
@@ -1089,6 +1097,7 @@ function breakdownControls(t) {
   const select = el("select");
   select.id = "breakdownModel";
   select.add(new Option(t.autoModel, "auto"));
+  if (hasFullReport()) select.add(new Option(t.mixedModel, "mixed"));
   for (const [regional, groupLabel] of [[true, t.regionalModels], [false, t.periodModels]]) {
     const group = el("optgroup");
     group.label = groupLabel;
@@ -1109,29 +1118,7 @@ function breakdownControls(t) {
 
   controls.appendChild(label);
   if (!hasFullReport()) return controls;
-
-  const viewField = el("div", "breakdown-view-field");
-  viewField.appendChild(el("span", "", t.breakdownView));
-  const viewSwitch = el("div", "era-switch breakdown-view-switch");
-  viewSwitch.setAttribute("role", "group");
-  viewSwitch.setAttribute("aria-label", t.breakdownView);
-  [["detail", t.detailModel, "breakdownViewDetail"], ["mixed", t.mixedModel, "breakdownViewMixed"]].forEach(([value, text, id]) => {
-    const button = el("button", "era-btn" + (state.breakdownView === value ? " active" : ""), text);
-    button.type = "button";
-    button.id = id;
-    button.setAttribute("aria-pressed", String(state.breakdownView === value));
-    button.onclick = () => {
-      if (state.breakdownView === value) return;
-      state.breakdownView = value;
-      persist();
-      render();
-      $("#" + id)?.focus({ preventScroll: true });
-    };
-    viewSwitch.appendChild(button);
-  });
-  viewField.appendChild(viewSwitch);
-  controls.appendChild(viewField);
-  if (state.breakdownView === "mixed") return controls;
+  if (state.breakdownModel === "mixed") return controls;
 
   const showAll = el("label", "breakdown-toggle");
   const checkbox = el("input");
@@ -1447,7 +1434,7 @@ function breakdownCard(preview) {
     return card;
   }
 
-  const mixedView = hasFullReport() && state.breakdownView === "mixed";
+  const mixedView = hasFullReport() && state.breakdownModel === "mixed";
   const parts = mixedView
     ? mixedBreakdown(result)
     : (!preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005));
@@ -1458,7 +1445,9 @@ function breakdownCard(preview) {
   }));
 
   const meta = el("p", "note-line");
-  meta.textContent = t.modelResolved + " · " + result.model[state.lang] + (mixedView ? " · " + t.mixedModel : "");
+  meta.textContent = mixedView
+    ? t.mixedModel + " · " + t.baseModel + " " + result.model[state.lang]
+    : t.modelResolved + " · " + result.model[state.lang];
   card.appendChild(meta);
   if (!preview && hasFullReport()) {
     const note = el("p", "note-line");
