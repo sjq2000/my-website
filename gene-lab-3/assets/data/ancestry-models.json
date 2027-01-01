@@ -166,308 +166,352 @@
       "en": "Yellow River Neolithic Farmer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "China_Henan_MN_Yangshao_Wanggou_(n=4)"
+      "sample": "China_Henan_MN_Yangshao_Wanggou_(n=4)",
+      "macro": "east"
     },
     "amur": {
       "zh": "黑龙江流域狩猎采集者",
       "en": "Amur Basin Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Primorye_N_Devils_Gate_Cave_(n=6)"
+      "sample": "Primorye_N_Devils_Gate_Cave_(n=6)",
+      "macro": "east"
     },
     "jomon": {
       "zh": "绳文狩猎采集者",
       "en": "Jomon Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Japan_Jomon_Early_(n=8)"
+      "sample": "Japan_Jomon_Early_(n=8)",
+      "macro": "east"
     },
     "tibet": {
       "zh": "青藏高原新石器",
       "en": "Tibetan Plateau Neolithic",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Tibet_N_Zongri_4.5k_BP_(n=14)"
+      "sample": "Tibet_N_Zongri_4.5k_BP_(n=14)",
+      "macro": "east"
     },
     "hoabinh": {
       "zh": "和平文化狩猎采集者",
       "en": "Hoabinhian Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Laos_Hoabinhian_(n=1)"
+      "sample": "Laos_Hoabinhian_(n=1)",
+      "macro": "east"
     },
     "austronesian": {
       "zh": "南岛相关",
       "en": "Austronesian-related",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Taiwan_Pre-IA_Hanben_(n=9)"
+      "sample": "Taiwan_Pre-IA_Hanben_(n=9)",
+      "macro": "east"
     },
     "mainland-se-asia": {
       "zh": "大陆东南亚新石器",
       "en": "Mainland Southeast Asian Neolithic",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Vietnam_N_Man_Bac_(n=4)"
+      "sample": "Vietnam_N_Man_Bac_(n=4)",
+      "macro": "east"
     },
     "papuan": {
       "zh": "巴布亚高地相关",
       "en": "Papuan Highland-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Papuan_Highland_(n=7)"
+      "sample": "Papuan_Highland_(n=7)",
+      "macro": "australasian"
     },
     "mongolia": {
       "zh": "蒙古高原石板墓",
       "en": "Mongolian Plateau Slab Grave",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Mongolia_EIA_Slab_Grave_(n=19)"
+      "sample": "Mongolia_EIA_Slab_Grave_(n=19)",
+      "macro": "east"
     },
     "north-siberia": {
       "zh": "北西伯利亚相关",
       "en": "North Siberian-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Nganasan_(n=62)"
+      "sample": "Nganasan_(n=62)",
+      "macro": "east"
     },
     "beringia": {
       "zh": "古白令地区相关",
       "en": "Ancient Beringian-related",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "USA_Alaska_Ancient_Beringian_(n=2)"
+      "sample": "USA_Alaska_Ancient_Beringian_(n=2)",
+      "macro": "native-american"
     },
     "steppe-mlba": {
       "zh": "青铜时代中晚期草原牧民",
       "en": "Middle–Late Bronze Age Steppe Herder",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Chelyabinsk_MLBA_Sintashta_(n=32)"
+      "sample": "Chelyabinsk_MLBA_Sintashta_(n=32)",
+      "macro": "west"
     },
     "zagros": {
       "zh": "扎格罗斯新石器农民",
       "en": "Zagros Neolithic Farmer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Iran_N_Ganj_Dareh_(n=7)"
+      "sample": "Iran_N_Ganj_Dareh_(n=7)",
+      "macro": "west"
     },
     "indus": {
       "zh": "印度河流域外围代理",
       "en": "Indus Periphery proxy",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Turkmenistan_BA_Gonur_Tepe_o3_(IVC_Profile)_(n=2)"
+      "sample": "Turkmenistan_BA_Gonur_Tepe_o3_(IVC_Profile)_(n=2)",
+      "macro": "west"
     },
     "west-africa": {
       "zh": "西非相关",
       "en": "West African-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Yoruba_Nigeria_(n=38)"
+      "sample": "Yoruba_Nigeria_(n=38)",
+      "macro": "ssa"
     },
     "amerindian": {
       "zh": "美洲原住民相关",
       "en": "Indigenous American-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Karitiana_(n=14)"
+      "sample": "Karitiana_(n=14)",
+      "macro": "native-american"
     },
     "anatolia": {
       "zh": "安纳托利亚新石器农民",
       "en": "Anatolian Neolithic Farmer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Turkey_Anatolia_N_Ceramic_Barcin_(n=22)"
+      "sample": "Turkey_Anatolia_N_Ceramic_Barcin_(n=22)",
+      "macro": "west"
     },
     "west-steppe": {
       "zh": "西部草原牧民",
       "en": "Western Steppe Herder",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Russia_Samara_EBA_Yamnaya_(n=29)"
+      "sample": "Russia_Samara_EBA_Yamnaya_(n=29)",
+      "macro": "west"
     },
     "whg": {
       "zh": "西欧狩猎采集者",
       "en": "Western Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Luxembourg_Mesolithic_Loschbour_(n=1)"
+      "sample": "Luxembourg_Mesolithic_Loschbour_(n=1)",
+      "macro": "west"
     },
     "chg": {
       "zh": "高加索狩猎采集者",
       "en": "Caucasus Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Georgia_Mesolithic_Trialetian_Kotias_Klde_(CHG)_(n=1)"
+      "sample": "Georgia_Mesolithic_Trialetian_Kotias_Klde_(CHG)_(n=1)",
+      "macro": "west"
     },
     "natufian": {
       "zh": "纳图夫狩猎采集者",
       "en": "Natufian Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Israel_Epipaleolithic_Natufian_(n=2)"
+      "sample": "Israel_Epipaleolithic_Natufian_(n=2)",
+      "macro": "basal"
     },
     "iberomaurusian": {
       "zh": "北非伊贝罗毛鲁斯文化",
       "en": "Iberomaurusian",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Morocco_UP_Iberomaurusian_Taforalt_(n=6)"
+      "sample": "Morocco_UP_Iberomaurusian_Taforalt_(n=6)",
+      "macro": "basal"
     },
     "onge": {
       "zh": "安达曼翁格相关",
       "en": "Andamanese Onge-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Onge_(n=40)"
+      "sample": "Onge_(n=40)",
+      "macro": "east"
     },
     "east-asian": {
       "zh": "东亚相关",
       "en": "East Asian-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Han_Henan_Zhengzhou_(n=5)"
+      "sample": "Han_Henan_Zhengzhou_(n=5)",
+      "macro": "east"
     },
     "siberia": {
       "zh": "西伯利亚东北部相关",
       "en": "Northeastern Siberian-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Koryak_(n=24)"
+      "sample": "Koryak_(n=24)",
+      "macro": "east"
     },
     "aasi": {
       "zh": "古代南亚祖源代理（AASI）",
       "en": "Ancient Ancestral South Indian proxy (AASI)",
       "kind": "simulated",
       "source": "ancient",
-      "sample": "AASI_South_Simulation_(n=1)"
+      "sample": "AASI_South_Simulation_(n=1)",
+      "macro": "east"
     },
     "bmac": {
       "zh": "巴克特里亚—马尔吉亚纳青铜时代",
       "en": "Bactria–Margiana Bronze Age",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Turkmenistan_BA_Gonur_Tepe_(n=12)"
+      "sample": "Turkmenistan_BA_Gonur_Tepe_(n=12)",
+      "macro": "west"
     },
     "bantu": {
       "zh": "班图扩张相关",
       "en": "Bantu Expansion-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "South_African_Bantu_(n=92)"
+      "sample": "South_African_Bantu_(n=92)",
+      "macro": "ssa"
     },
     "south-africa-hg": {
       "zh": "南部非洲狩猎采集者",
       "en": "Southern African Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "South_Africa_LSA_Oakhurst_Matjes_River_10200BP_(n=1)"
+      "sample": "South_Africa_LSA_Oakhurst_Matjes_River_10200BP_(n=1)",
+      "macro": "ssa"
     },
     "nilotic": {
       "zh": "尼罗特相关",
       "en": "Nilotic-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Dinka_(n=33)"
+      "sample": "Dinka_(n=33)",
+      "macro": "ssa"
     },
     "eef": {
       "zh": "早期欧洲农民",
       "en": "Early European Farmer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Germany_EN_LBK_Derenburg-Meerenstieg_(n=28)"
+      "sample": "Germany_EN_LBK_Derenburg-Meerenstieg_(n=28)",
+      "macro": "west"
     },
     "rainforest-hg": {
       "zh": "中非雨林狩猎采集者相关",
       "en": "Central African Rainforest Hunter-Gatherer-related",
       "kind": "modern",
       "source": "modern_worldgenetics",
-      "sample": "Mbuti_(n=5)"
+      "sample": "Mbuti_(n=5)",
+      "macro": "ssa"
     },
     "east-africa-hg": {
       "zh": "东非古代狩猎采集者",
       "en": "Ancient East African Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Ethiopia_LSA_Mota_4500BP_(n=1)"
+      "sample": "Ethiopia_LSA_Mota_4500BP_(n=1)",
+      "macro": "ssa"
     },
     "east-africa-pastoral": {
       "zh": "东非新石器牧民",
       "en": "East African Neolithic Pastoralist",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Kenya_Pastoral_N_(n=10)"
+      "sample": "Kenya_Pastoral_N_(n=10)",
+      "macro": "ssa"
     },
     "ehg": {
       "zh": "东欧狩猎采集者",
       "en": "Eastern Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Russia_Karelia_Mesolithic_(EHG)_(n=15)"
+      "sample": "Russia_Karelia_Mesolithic_(EHG)_(n=15)",
+      "macro": "west"
     },
     "west-siberia-hg": {
       "zh": "西西伯利亚新石器狩猎采集者",
       "en": "West Siberian Neolithic Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Tyumen_N_Koshkino-Boborykino_Mergen_(n=2)"
+      "sample": "Tyumen_N_Koshkino-Boborykino_Mergen_(n=2)",
+      "macro": "west"
     },
     "baltic-hg": {
       "zh": "波罗的海狩猎采集者",
       "en": "Baltic Hunter-Gatherer",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Latvia_Mesolithic_Zvejnieki_(n=8)"
+      "sample": "Latvia_Mesolithic_Zvejnieki_(n=8)",
+      "macro": "west"
     },
     "west-siberia": {
       "zh": "西西伯利亚铜石并用时代",
       "en": "West Siberian Eneolithic",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Omsk_Eneolithic_Comb-Pit_Ware_Borovyanka_(n=11)"
+      "sample": "Omsk_Eneolithic_Comb-Pit_Ware_Borovyanka_(n=11)",
+      "macro": "west"
     },
     "dzudzuana": {
       "zh": "祖祖阿纳洞穴",
       "en": "Dzudzuana Cave",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Georgia_UP_Dzudzuana_(n=1)"
+      "sample": "Georgia_UP_Dzudzuana_(n=1)",
+      "macro": "basal"
     },
     "iran-meso": {
       "zh": "伊朗早期猎采相关（霍图洞穴）",
       "en": "Early Iranian Hunter-Gatherer (Hotu Cave)",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Iran_Mesolithic_Hotu_(n=1)"
+      "sample": "Iran_Mesolithic_Hotu_(n=1)",
+      "macro": "basal"
     },
     "sahul": {
       "zh": "澳大利亚古代样本相关",
       "en": "Ancient Australian-related",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Australia_Willandra_Lakes_4000BP_(n=1)"
+      "sample": "Australia_Willandra_Lakes_4000BP_(n=1)",
+      "macro": "australasian"
     },
     "oceania": {
       "zh": "大洋洲相关（巴布亚古样本）",
       "en": "Oceanian-related (ancient Papua)",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Papua_New_Guinea_Nebira_Precolonial_(n=21)"
+      "sample": "Papua_New_Guinea_Nebira_Precolonial_(n=21)",
+      "macro": "australasian"
     },
     "tianyuan": {
       "zh": "北方东亚古代参考（田园人）",
       "en": "Ancient Northern East Asian (Tianyuan)",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "China_Beijing_EUP_Tianyuan_(n=1)"
+      "sample": "China_Beijing_EUP_Tianyuan_(n=1)",
+      "macro": "east"
     },
     "ane": {
       "zh": "古北欧亚相关（马耳他遗址）",
       "en": "Ancient North Eurasian-related (Mal’ta)",
       "kind": "ancient",
       "source": "ancient",
-      "sample": "Irkutsk_UP_Mal'ta'-Buret'_(n=1)"
+      "sample": "Irkutsk_UP_Mal'ta'-Buret'_(n=1)",
+      "macro": "ane"
     }
   }
 }

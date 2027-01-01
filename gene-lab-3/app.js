@@ -74,6 +74,9 @@ const I18N = {
     legacyModel: "23魔方原成分模型", residualUnits: "G25 距离 × 100",
     autoModelMeaning: "自动模式先比较各模型的区域主参考，再用选中模型的完整成分拟合。",
     breakdownMeaning: "比例取决于所选参考样本。拟合距离越小，表示参考混合越接近当前坐标。",
+    breakdownView: "结果视图", detailModel: "细分模型", mixedModel: "混合模型",
+    mixedModelNote: "混合模型按每个参考人群的主归属整项归类后相加，不重新做拟合；本身混合的参考样本不拆分。",
+    mixedModelGrouping: "查看混合模型归类",
     referenceKinds: { ancient: "古代参考", modern: "现代代理", simulated: "模拟代理" },
     noModelFit: "当前坐标无法用此模型进行拟合。",
 
@@ -195,6 +198,9 @@ const I18N = {
     legacyModel: "23Mofang legacy components", residualUnits: "G25 distance × 100",
     autoModelMeaning: "Auto compares the primary regional references before fitting the complete selected model.",
     breakdownMeaning: "Proportions depend on the selected references. A smaller fit distance means the reference mixture is closer to the target coordinates.",
+    breakdownView: "View", detailModel: "Detailed", mixedModel: "Mixed model",
+    mixedModelNote: "The mixed model groups each reference under its primary macro-ancestry and sums the current fit. It does not refit, and mixed reference samples are not split.",
+    mixedModelGrouping: "View mixed-model grouping",
     referenceKinds: { ancient: "Ancient reference", modern: "Modern proxy", simulated: "Simulated proxy" },
     noModelFit: "This model could not fit the current coordinates.",
 
@@ -377,6 +383,7 @@ const state = {
   results: [],
   ancestryModels: [],
   breakdownModel: (() => { const saved = LS.get("gl2-breakdown-model", "east-eurasian"); return !saved || saved === "auto" || saved === "mofang" ? "east-eurasian" : saved; })(),
+  breakdownView: LS.get("gl2-breakdown-view", "detail") === "mixed" ? "mixed" : "detail",
   breakdownTab: LS.get("gl2-breakdown-tab", ""),
   heatmapScope: (() => { const savedScope = LS.get("gl2-heatmap-scope", "han"); return savedScope === "all" || savedScope === "world" ? savedScope : "han"; })(),
   showAllComponents: LS.get("gl2-all-components", false),
@@ -488,7 +495,7 @@ async function loadLibrary() {
 }
 
 async function loadAncestryModels() {
-  const data = await fetchJson(["assets/data/ancestry-models.json?v=2"]);
+  const data = await fetchJson(["assets/data/ancestry-models.json?v=3"]);
   const bySource = new Map(state.sources.map(source => [source.id, new Map(source.rows.map(row => [row[0], row]))]));
   const references = new Map(Object.entries(data.references).map(([id, ref]) => {
     const v = bySource.get(ref.source)?.get(ref.sample)?.slice(1, 26).map(Number);
@@ -576,6 +583,45 @@ function breakdown(sample) {
   return { model, parts, residual };
 }
 
+const MIXED_GROUPS = Object.freeze([
+  { id: "east", zh: "东欧亚", en: "East Eurasian" },
+  { id: "west", zh: "西欧亚", en: "West Eurasian" },
+  { id: "basal", zh: "基底欧亚", en: "Basal Eurasian" },
+  { id: "ane", zh: "古北欧亚", en: "Ancient North Eurasian" },
+  { id: "australasian", zh: "澳大拉西亚", en: "Australasian" },
+  { id: "ssa", zh: "撒哈拉以南非洲", en: "Sub-Saharan African" },
+  { id: "native-american", zh: "美洲原住民", en: "Native American" }
+]);
+
+function mixedBreakdown(result) {
+  if (!result || !Array.isArray(result.parts)) return [];
+  const total = result.parts.reduce((sum, part) => sum + Math.max(0, Number(part.value) || 0), 0);
+  const share = value => total > 0 ? Math.max(0, Number(value) || 0) / total : 0;
+  const groups = MIXED_GROUPS.map(group => {
+    const members = result.parts
+      .filter(part => part.macro === group.id)
+      .map(part => ({ ...part, value: share(part.value) }))
+      .sort((a, b) => b.value - a.value);
+    return {
+      ...group,
+      value: members.reduce((sum, part) => sum + part.value, 0),
+      members
+    };
+  });
+  const others = result.parts
+    .filter(part => part.value > 0 && !MIXED_GROUPS.some(group => group.id === part.macro))
+    .map(part => ({ ...part, value: share(part.value) }))
+    .sort((a, b) => b.value - a.value);
+  if (others.length) {
+    groups.push({
+      id: "other", zh: "未归类", en: "Other",
+      value: others.reduce((sum, part) => sum + part.value, 0),
+      members: others
+    });
+  }
+  return groups.sort((a, b) => b.value - a.value);
+}
+
 /* ---------------- persistence ---------------- */
 function persist() {
   LS.set("gl2-lang", state.lang);
@@ -584,6 +630,7 @@ function persist() {
   LS.set("gl2-match-era", state.matchEra);
   LS.set("gl2-est-size", state.estSize);
   LS.set("gl2-breakdown-model", state.breakdownModel);
+  LS.set("gl2-breakdown-view", state.breakdownView);
   LS.set("gl2-breakdown-tab", state.breakdownTab);
   LS.set("gl2-all-components", state.showAllComponents);
 }
@@ -1063,6 +1110,29 @@ function breakdownControls(t) {
   controls.appendChild(label);
   if (!hasFullReport()) return controls;
 
+  const viewField = el("div", "breakdown-view-field");
+  viewField.appendChild(el("span", "", t.breakdownView));
+  const viewSwitch = el("div", "era-switch breakdown-view-switch");
+  viewSwitch.setAttribute("role", "group");
+  viewSwitch.setAttribute("aria-label", t.breakdownView);
+  [["detail", t.detailModel, "breakdownViewDetail"], ["mixed", t.mixedModel, "breakdownViewMixed"]].forEach(([value, text, id]) => {
+    const button = el("button", "era-btn" + (state.breakdownView === value ? " active" : ""), text);
+    button.type = "button";
+    button.id = id;
+    button.setAttribute("aria-pressed", String(state.breakdownView === value));
+    button.onclick = () => {
+      if (state.breakdownView === value) return;
+      state.breakdownView = value;
+      persist();
+      render();
+      $("#" + id)?.focus({ preventScroll: true });
+    };
+    viewSwitch.appendChild(button);
+  });
+  viewField.appendChild(viewSwitch);
+  controls.appendChild(viewField);
+  if (state.breakdownView === "mixed") return controls;
+
   const showAll = el("label", "breakdown-toggle");
   const checkbox = el("input");
   checkbox.type = "checkbox";
@@ -1336,6 +1406,26 @@ function compositionPieBlock(parts, options = {}) {
   return layout;
 }
 
+function mixedModelDetails(groups, t) {
+  const details = el("details", "breakdown-references mixed-model-groups");
+  const summary = el("summary");
+  summary.textContent = t.mixedModelGrouping;
+  const list = el("ul");
+  groups.filter(group => group.members.length).forEach(group => {
+    const item = el("li");
+    const heading = el("strong");
+    heading.textContent = group[state.lang] + " · " + (group.value * 100).toFixed(1) + "%";
+    const detail = el("span");
+    detail.textContent = group.members
+      .map(part => part[state.lang] + " " + (part.value * 100).toFixed(1) + "%")
+      .join(" + ");
+    item.append(heading, detail);
+    list.appendChild(item);
+  });
+  details.append(summary, list);
+  return details;
+}
+
 function breakdownCard(preview) {
   const t = T();
   const zh = state.lang === "zh";
@@ -1357,16 +1447,26 @@ function breakdownCard(preview) {
     return card;
   }
 
-  const parts = !preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005);
-  card.appendChild(compositionPieBlock(parts, { key: preview ? "g25-preview" : "g25", locked: !hasFullReport(), freeLimit: freeCoreComponentLimit }));
+  const mixedView = hasFullReport() && state.breakdownView === "mixed";
+  const parts = mixedView
+    ? mixedBreakdown(result)
+    : (!preview && hasFullReport() && state.showAllComponents ? result.parts : result.parts.filter(part => part.value >= 0.0005));
+  card.appendChild(compositionPieBlock(parts, {
+    key: mixedView ? (preview ? "g25-preview-mixed" : "g25-mixed") : (preview ? "g25-preview" : "g25"),
+    locked: !hasFullReport(),
+    freeLimit: mixedView ? parts.length : freeCoreComponentLimit
+  }));
 
   const meta = el("p", "note-line");
-  meta.textContent = t.modelResolved + " · " + result.model[state.lang];
+  meta.textContent = t.modelResolved + " · " + result.model[state.lang] + (mixedView ? " · " + t.mixedModel : "");
   card.appendChild(meta);
   if (!preview && hasFullReport()) {
     const note = el("p", "note-line");
-    note.textContent = state.breakdownModel === "auto" ? t.autoModelMeaning + " " + t.breakdownMeaning : t.breakdownMeaning;
+    note.textContent = mixedView
+      ? t.mixedModelNote
+      : (state.breakdownModel === "auto" ? t.autoModelMeaning + " " + t.breakdownMeaning : t.breakdownMeaning);
     card.appendChild(note);
+    if (mixedView) card.appendChild(mixedModelDetails(parts, t));
     if (result.model.id !== "mofang") {
       const details = el("details", "breakdown-references");
       const summary = el("summary");
@@ -2617,6 +2717,10 @@ function pickForSlot(index) {
 
 /* gene-lab-3 简版：从《全国334市_G25_ridge反推版.xlsx》的中文地级市、
    本地少数民族库和现代世界 G25 库中选参考人群。 */
+function hasChineseLocationToken(name) {
+  return /(?:^|[_ (\/-])(?:beijing|tianjin|hebei|shanxi|liaoning|jilin|heilongjiang|shanghai|jiangsu|zhejiang|anhui|fujian|jiangxi|shandong|henan|hubei|hunan|guangdong|guangxi|hainan|chongqing|sichuan|guizhou|yunnan|tibet|shaanxi|gansu|qinghai|ningxia|xinjiang|taiwan|yanbian|macau|inner[_ ]mongolia|hong[_ ]kong|xishuangbanna|liangshan|qiandongnan|qianxinan|qiannan|ganzi|aba|ngari|qamdo|lhasa|shigatse|shannan|nyingchi|nagqu|ili|kashgar|hotan|aksu|bayingolin|changji|kizilsu|karamay|turpan|hami|xilingol|hulunbuir|hinggan|tongliao|chifeng|ulanqab|ordos|alxa)(?=[_ )\/-]|$)/i.test(name);
+}
+
 function loadForeignReferenceItems() {
   if (foreignReferenceItems) return Promise.resolve(foreignReferenceItems);
   if (foreignReferenceRequest) return foreignReferenceRequest;
@@ -2632,8 +2736,9 @@ function loadForeignReferenceItems() {
       .filter(row => {
         const name = row.sample.name;
         return row.sample.src.startsWith("modern") && row.country !== "中国" &&
-          !picker.provinceOf(name) &&
-          !/(^|[_ (])(Han|Chinese|China|Formosan)([_ )-]|$)/i.test(name);
+          !hasChineseLocationToken(name) &&
+          !/(^|[_ (])(Han|Chinese|China|Formosan)([_ )-]|$)/i.test(name) &&
+          (row.country !== "其他" || !picker.provinceOf(name));
       })
       .sort((a, b) => a.sample.name.replace(/^[^A-Za-z0-9]+/, "")
         .localeCompare(b.sample.name.replace(/^[^A-Za-z0-9]+/, ""), "en"))

@@ -401,6 +401,8 @@ textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consol
 .mofang-origin-count { color: var(--dim); font-size: 12px; }
 .mofang-origin-cities { color: var(--text); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .breakdown-model-field { display: grid; gap: 4px; min-width: min(225px, 100%); color: var(--dim); font-size: 12px; }
+.breakdown-view-field { display: grid; gap: 4px; color: var(--dim); font-size: 12px; }
+.breakdown-view-switch { margin: 0; }
 .breakdown-toggle { display: flex; align-items: center; gap: 7px; min-height: 38px; color: var(--muted); font-size: 13px; }
 .breakdown-layout { display: grid; grid-template-columns: minmax(180px, 224px) minmax(0, 1fr); gap: clamp(20px, 4vw, 44px); align-items: center; margin-top: 4px; }
 .breakdown-pie-wrap { display: grid; place-items: center; min-width: 0; }
