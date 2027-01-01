@@ -2624,7 +2624,7 @@ function loadForeignReferenceItems() {
     populationFacetsRequest = null;
     return null;
   });
-  foreignReferenceRequest = Promise.resolve(populationFacetsRequest).then(facets => {
+  foreignReferenceRequest = Promise.all([libraryReady, Promise.resolve(populationFacetsRequest)]).then(([, facets]) => {
     if (!facets) return null;
     const picker = window.SJQPopulationPicker;
     if (!picker?.prepareRows || !picker?.provinceOf) return null;
@@ -2658,10 +2658,20 @@ function cityPicker(onPick) {
   const select = el("select");
   select.id = "cityPickProvince";
   select.append(new Option("全部省份", ""));
-  const cityItems = state.lib.filter(item => item.prov);
-  const minorityItems = state.lib.filter(item => item.src === "minority");
-  const provinces = [...new Set(cityItems.map(item => item.prov))].sort((a, b) => a.localeCompare(b, "zh-CN"));
-  for (const p of provinces) select.append(new Option(p, p));
+  let cityItems = [];
+  let minorityItems = [];
+  let sourcesReady = state.lib.length > 0;
+  let sourcesFailed = false;
+  function refreshSources() {
+    cityItems = state.lib.filter(item => item.prov);
+    minorityItems = state.lib.filter(item => item.src === "minority");
+    const current = select.value;
+    select.replaceChildren(new Option("全部省份", ""));
+    const provinces = [...new Set(cityItems.map(item => item.prov))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+    for (const p of provinces) select.append(new Option(p, p));
+    select.value = [...select.options].some(option => option.value === current) ? current : "";
+  }
+  refreshSources();
   field.append(caption, select);
   filters.append(field);
   const search = el("input");
@@ -2742,6 +2752,14 @@ function cityPicker(onPick) {
   function show() {
     const isMinority = mode === "minority";
     const isForeign = mode === "foreign";
+    if (!isForeign && !sourcesReady) {
+      currentRows = [];
+      shown = 0;
+      list.replaceChildren();
+      more.hidden = true;
+      status.textContent = sourcesFailed ? "人群库加载失败，请刷新重试" : "正在加载人群库…";
+      return;
+    }
     if (isForeign && !foreignReferenceItems) {
       currentRows = [];
       shown = 0;
@@ -2797,6 +2815,16 @@ function cityPicker(onPick) {
     appendForeignPage();
     list.children[firstNew]?.focus();
   };
+  if (!sourcesReady) {
+    libraryReady.then(() => {
+      sourcesReady = true;
+      refreshSources();
+      if (mode !== "foreign") show();
+    }).catch(() => {
+      sourcesFailed = true;
+      if (mode !== "foreign") show();
+    });
+  }
   show();
   return box;
 }
