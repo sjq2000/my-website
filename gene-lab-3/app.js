@@ -597,7 +597,7 @@ const MIXED_GROUPS = Object.freeze([
   { id: "west", zh: "西欧亚", en: "West Eurasian" },
   { id: "basal", zh: "基底欧亚", en: "Basal Eurasian" },
   { id: "ane", zh: "古北欧亚", en: "Ancient North Eurasian" },
-  { id: "australasian", zh: "澳大拉西亚", en: "Australasian" },
+  { id: "australasian", zh: "澳大利亚-巴布亚（Australasian）", en: "Australasian" },
   { id: "ssa", zh: "撒哈拉以南非洲", en: "Sub-Saharan African" },
   { id: "native-american", zh: "美洲原住民", en: "Native American" }
 ]);
