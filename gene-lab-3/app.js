@@ -47,7 +47,7 @@ const I18N = {
     mofangFromWegeneSub: "由微基因按统计公式反推",
     mofangLoading: "正在加载23魔方数据…",
     mofangNoOrigins: "当前样本没有可用于23魔方成分的数据",
-    mofangNoOriginsHint: "可在「上传 / 坐标 → 两者都没有 → 祖源估算」选择地级市或少数民族，或在「有23魔方/微基因数据」输入原始成分。",
+    mofangNoOriginsHint: "可在「上传 / 坐标 → 两者都没有 → 祖源估算」选择地级市、少数民族或外国样本，或在「有23魔方/微基因数据」输入原始成分。",
     mofangNoCityMatch: "输入里没有可用于23魔方计算的来源",
     mofangCityAverage: n => `按 ${n} 个地级市等权平均`,
     mofangSourceAverage: n => `按 ${n} 个来源等权平均`,
@@ -168,7 +168,7 @@ const I18N = {
     mofangFromWegeneSub: "Inferred from WeGene by statistical formulas",
     mofangLoading: "Loading 23Mofang data…",
     mofangNoOrigins: "No data available for 23Mofang components in this sample",
-    mofangNoOriginsHint: "Choose prefecture-level cities or ethnic minorities under Upload / coordinates → I have neither → Ancestry estimate, or enter original components under I have 23Mofang / WeGene data.",
+    mofangNoOriginsHint: "Choose prefecture-level cities, ethnic minorities or foreign population samples under Upload / coordinates → I have neither → Ancestry estimate, or enter original components under I have 23Mofang / WeGene data.",
     mofangNoCityMatch: "No usable sources for the 23Mofang calculation",
     mofangCityAverage: n => `Equal-weight average of ${n} prefecture-level cities`,
     mofangSourceAverage: n => `Equal-weight average of ${n} sources`,
@@ -2388,8 +2388,8 @@ function viewUpload() {
   h2.append(el("h3", "", t.srcEst), el("span", "sub", t.srcEstHint));
   c2.appendChild(h2);
   c2.appendChild(el("p", "note-line upload-estimate-note", state.lang === "zh"
-    ? "通过多位祖先（推荐4位或8位）的籍贯信息，计算G25坐标"
-    : "Calculate G25 coordinates from the hometowns of multiple ancestors (4 or 8 recommended)."));
+    ? "从多位祖先（推荐4位或8位）的籍贯或所选参考人群，计算G25坐标"
+    : "Calculate G25 coordinates from the hometowns or selected reference populations of multiple ancestors (4 or 8 recommended)."));
 
   const accRow = el("div", "field");
   const accSel = document.createElement("select");
@@ -2415,7 +2415,7 @@ function viewUpload() {
     const label = el("span", "sl", ancestor);
     const val = el("span", "sv", slot ? slot.name : t.empty2);
     if (!slot) val.classList.add("empty2");
-    const pickText = SIMPLE_LAB ? "选城市 / 少数民族" : t.pickPop;
+    const pickText = SIMPLE_LAB ? "选城市 / 少数民族 / 外国" : t.pickPop;
     const bPick = el("button", "btn ghost small", pickText);
     bPick.setAttribute("aria-label", ancestor + " · " + pickText);
     bPick.onclick = () => pickForSlot(i);
@@ -2528,6 +2528,8 @@ function viewSaved() {
 
 /* ---------------- sample picker ---------------- */
 let populationFacetsRequest;
+let foreignReferenceItems;
+let foreignReferenceRequest;
 
 function populationPicker(onPick, modernOnly) {
   populationFacetsRequest ??= fetchJson(["../assets/data/g25-facets.json?v=2"]).catch(() => {
@@ -2558,12 +2560,12 @@ function openPicker() {
     tabs.appendChild(b);
     return b;
   };
-  mk("lib", SIMPLE_LAB ? "汉族·地级市 / 少数民族" : t.tabLibrary).classList.add("active");
+  mk("lib", SIMPLE_LAB ? "汉族·地级市 / 少数民族 / 外国" : t.tabLibrary).classList.add("active");
   mk("comp", t.tabComposition);
   mk("paste", t.tabPaste);
 
   const picker = SIMPLE_LAB
-    ? cityPicker(sample => loadSample({ name: sample.name, v: sample.v.slice(), src: "china_ridge" }))
+    ? cityPicker(sample => loadSample({ name: sample.name, v: sample.v.slice(), src: sample.src }))
     : populationPicker(sample => loadSample({ name: sample.name, v: sample.v.slice(), src: sample.src }));
   pLib.append(picker);
 
@@ -2593,7 +2595,7 @@ function pickForSlot(index) {
   const t = T();
   let activeSlot = index;
   const title = $("#modalTitle");
-  const pickLabel = SIMPLE_LAB ? "选城市 / 少数民族" : t.pickPop;
+  const pickLabel = SIMPLE_LAB ? "选城市 / 少数民族 / 外国" : t.pickPop;
   const slotTitle = () => slotLabel(activeSlot, state.estSize) + " · " + pickLabel;
   const onPick = sample => {
     state.estSlots[activeSlot] = { name: sample.name, v: sample.v.slice() };
@@ -2613,7 +2615,39 @@ function pickForSlot(index) {
   title.focus();
 }
 
-/* gene-lab-3 简版：从《全国334市_G25_ridge反推版.xlsx》的中文地级市里选（不用本地 G25 库） */
+/* gene-lab-3 简版：从《全国334市_G25_ridge反推版.xlsx》的中文地级市、
+   本地少数民族库和现代世界 G25 库中选参考人群。 */
+function loadForeignReferenceItems() {
+  if (foreignReferenceItems) return Promise.resolve(foreignReferenceItems);
+  if (foreignReferenceRequest) return foreignReferenceRequest;
+  populationFacetsRequest ??= fetchJson(["../assets/data/g25-facets.json?v=2"]).catch(() => {
+    populationFacetsRequest = null;
+    return null;
+  });
+  foreignReferenceRequest = Promise.resolve(populationFacetsRequest).then(facets => {
+    if (!facets) return null;
+    const picker = window.SJQPopulationPicker;
+    if (!picker?.prepareRows || !picker?.provinceOf) return null;
+    foreignReferenceItems = picker.prepareRows(state.lib, facets, "en")
+      .filter(row => {
+        const name = row.sample.name;
+        return row.sample.src.startsWith("modern") && row.country !== "中国" &&
+          !picker.provinceOf(name) &&
+          !/(^|[_ (])(Han|Chinese|China|Formosan)([_ )-]|$)/i.test(name);
+      })
+      .sort((a, b) => a.sample.name.replace(/^[^A-Za-z0-9]+/, "")
+        .localeCompare(b.sample.name.replace(/^[^A-Za-z0-9]+/, ""), "en"))
+      .map(row => ({
+        ...row.sample,
+        countryName: row.countryName,
+        country: row.country,
+        continentName: row.continentName
+      }));
+    return foreignReferenceItems;
+  }).catch(() => null).finally(() => { foreignReferenceRequest = null; });
+  return foreignReferenceRequest;
+}
+
 function cityPicker(onPick) {
   const box = el("div", "population-picker city-picker");
   const filters = el("div", "population-filters");
@@ -2632,55 +2666,137 @@ function cityPicker(onPick) {
   filters.append(field);
   const search = el("input");
   search.type = "search";
-  search.placeholder = "搜索城市、省份或少数民族";
-  search.setAttribute("aria-label", "搜索城市、省份或少数民族");
+  search.placeholder = "搜索城市或省份";
+  search.setAttribute("aria-label", search.placeholder);
   const status = el("p", "note-line", "");
   status.setAttribute("role", "status");
   const list = el("div", "population-results");
+  const more = el("button", "btn ghost small", "显示更多");
+  more.type = "button";
+  more.hidden = true;
   let mode = "city";
+  let foreignState = foreignReferenceItems ? "ready" : "idle";
+  let currentRows = [];
+  let shown = 0;
+  const pageSize = 80;
   const modeBar = el("div", "era-switch");
   const cityTab = el("button", "era-btn active", "汉族·地级市");
   const minorityTab = el("button", "era-btn", "少数民族");
+  const foreignTab = el("button", "era-btn", "外国");
   cityTab.type = "button";
   minorityTab.type = "button";
-  cityTab.onclick = () => {
-    if (mode === "city") return;
-    mode = "city";
-    cityTab.classList.add("active");
-    minorityTab.classList.remove("active");
-    filters.hidden = false;
+  foreignTab.type = "button";
+
+  function normalizeSearch(value) {
+    return String(value || "").normalize("NFKC").toLowerCase()
+      .replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function ensureForeign() {
+    if (foreignReferenceItems) { foreignState = "ready"; return; }
+    if (foreignState === "loading") return;
+    foreignState = "loading";
+    loadForeignReferenceItems().then(items => {
+      foreignState = items ? "ready" : "failed";
+      if (mode === "foreign") show();
+    });
+  }
+
+  function setMode(next) {
+    if (mode === next) return;
+    mode = next;
+    cityTab.classList.toggle("active", mode === "city");
+    minorityTab.classList.toggle("active", mode === "minority");
+    foreignTab.classList.toggle("active", mode === "foreign");
+    filters.hidden = mode !== "city";
+    search.placeholder = mode === "city" ? "搜索城市或省份"
+      : mode === "minority" ? "搜索少数民族" : "搜索外国样本名称或地区（英文）";
+    search.setAttribute("aria-label", search.placeholder);
+    if (mode === "foreign") ensureForeign();
     show();
-  };
-  minorityTab.onclick = () => {
-    if (mode === "minority") return;
-    mode = "minority";
-    minorityTab.classList.add("active");
-    cityTab.classList.remove("active");
-    filters.hidden = true;
-    show();
-  };
-  modeBar.append(cityTab, minorityTab);
-  box.append(modeBar, filters, search, status, list);
+  }
+
+  function addRow(item, isMinority, isForeign) {
+    const button = el("button", "pick-item");
+    button.type = "button";
+    let tag;
+    if (isForeign) {
+      tag = item.country === "其他"
+        ? (item.continentName && item.continentName !== "Unclassified" ? item.continentName : "Foreign")
+        : item.countryName;
+    } else {
+      tag = isMinority ? "少数民族" : item.prov;
+    }
+    button.append(el("span", "nm", item.name), el("span", "src", tag));
+    button.onclick = event => { if (event.detail <= 1) onPick(item); };
+    list.append(button);
+  }
+
+  function appendForeignPage() {
+    const end = Math.min(shown + pageSize, currentRows.length);
+    for (let index = shown; index < end; index++) addRow(currentRows[index], false, true);
+    shown = end;
+    more.hidden = shown >= currentRows.length;
+  }
 
   function show() {
-    const term = search.value.trim().toLowerCase();
-    const prov = select.value;
     const isMinority = mode === "minority";
-    const source = isMinority ? minorityItems : cityItems;
-    const rows = source.filter(item => (isMinority || !prov || item.prov === prov) &&
-      (!term || (item.name + " " + (isMinority ? "少数民族" : item.prov)).toLowerCase().includes(term)));
-    list.replaceChildren();
-    for (const item of rows) {
-      const button = el("button", "pick-item");
-      button.type = "button";
-      button.append(el("span", "nm", item.name), el("span", "src", isMinority ? "少数民族" : item.prov));
-      button.onclick = event => { if (event.detail <= 1) onPick(item); };
-      list.append(button);
+    const isForeign = mode === "foreign";
+    if (isForeign && !foreignReferenceItems) {
+      currentRows = [];
+      shown = 0;
+      list.replaceChildren();
+      more.hidden = true;
+      status.textContent = foreignState === "failed" ? "外国样本加载失败，请稍后重试" : "正在加载外国样本…";
+      return;
     }
-    status.textContent = rows.length ? "共 " + rows.length + (isMinority ? " 个少数民族" : " 个地级市") : (isMinority ? "没有匹配的少数民族" : "没有匹配的城市");
+    const terms = normalizeSearch(search.value).split(" ").filter(Boolean);
+    const prov = select.value;
+    const source = isForeign ? foreignReferenceItems : isMinority ? minorityItems : cityItems;
+    currentRows = source.filter(item => {
+      if (mode === "city" && prov && item.prov !== prov) return false;
+      if (!terms.length) return true;
+      const haystack = isForeign
+        ? normalizeSearch([item.name, item.countryName, item.country, item.continentName,
+            item.country === "其他" ? "Foreign" : ""].join(" "))
+        : normalizeSearch([item.name, isMinority ? "少数民族" : item.prov].join(" "));
+      return terms.every(term => haystack.includes(term));
+    });
+    shown = 0;
+    list.replaceChildren();
+    if (isForeign) {
+      appendForeignPage();
+    } else {
+      currentRows.forEach(item => addRow(item, isMinority, false));
+      more.hidden = true;
+    }
+    if (!currentRows.length) {
+      status.textContent = isForeign ? "没有匹配的外国样本" : (isMinority ? "没有匹配的少数民族" : "没有匹配的城市");
+      return;
+    }
+    status.textContent = isForeign
+      ? "共 " + currentRows.length + " 个外国样本 · 名称为英文原文"
+      : "共 " + currentRows.length + (isMinority ? " 个少数民族" : " 个地级市");
   }
+
+  cityTab.onclick = () => setMode("city");
+  minorityTab.onclick = () => setMode("minority");
+  foreignTab.onclick = () => {
+    if (mode === "foreign") {
+      if (foreignState === "failed") { ensureForeign(); show(); }
+      return;
+    }
+    setMode("foreign");
+  };
+  modeBar.append(cityTab, minorityTab, foreignTab);
+  box.append(modeBar, filters, search, status, list, more);
   select.onchange = show;
   search.oninput = show;
+  more.onclick = () => {
+    const firstNew = shown;
+    appendForeignPage();
+    list.children[firstNew]?.focus();
+  };
   show();
   return box;
 }

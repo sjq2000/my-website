@@ -242,5 +242,5 @@
     return box;
   }
 
-  window.SJQPopulationPicker = { create };
+  window.SJQPopulationPicker = { create, prepareRows, provinceOf };
 })();
