@@ -2188,7 +2188,7 @@ function overviewMembershipBanner() {
   copy.append(el("strong", "", t.overviewMemberTitle), el("span", "", t.overviewMemberSub));
   banner.appendChild(copy);
   const actions = el("div", "ov-banner-actions");
-  const account = el("button", "btn primary", t.overviewMemberCta);
+  const account = el("button", "btn membership-entry", t.overviewMemberCta);
   account.type = "button";
   account.onclick = () => document.getElementById("membershipAccount")?.click();
   actions.appendChild(account);
@@ -2218,7 +2218,7 @@ function overviewBanner(reportReady, unlocked) {
     again.onclick = () => reportCheckout.restart(state.sample, state.lang);
     actions.appendChild(again);
   }
-  const account = el("button", "btn", t.overviewMemberCta);
+  const account = el("button", "btn membership-entry", t.overviewMemberCta);
   account.type = "button";
   account.onclick = () => document.getElementById("membershipAccount")?.click();
   actions.appendChild(account);
