@@ -106,6 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: var(--muted); font-size: 13.5px; text-align: left;
 }
 .nav-item .ico { width: 16px; text-align: center; opacity: .8; }
+.nav-item.private-analysis { text-decoration: none; }
 .nav-item:hover { color: var(--text); background: var(--panel); }
 .nav-item.active {
   color: var(--text); background: var(--panel);
