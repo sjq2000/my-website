@@ -31,6 +31,13 @@ const I18N = {
     reportStart: "获取本人报告", reportNew: "新建报告", reportExample: "查看示例报告", reportDemoLabel: "示例样本", privateAnalysis: "宗亲分析",
     reportComplete: "完整祖源报告", reportPrice: "¥29", reportOneTime: "一次性付款",
     reportPurchase: "购买完整报告", reportContents: "报告内容", reportFullMatches: "完整人群匹配",
+    overviewTitle: "祖源总览", overviewMatches: "最接近的人群", overviewAllMatches: "全部匹配",
+    overviewBreakdown: "祖源成分", overviewFullBreakdown: "完整拆解",
+    overviewHeatmap: "基因热力图", overviewExploreHeatmap: "查看热力图",
+    overviewLimited: "免费预览仅显示部分内容",
+    overviewPopulation: "人群", overviewDistance: "距离",
+    overviewMemberTitle: "SJQ 全站会员", overviewMemberSub: "6 个月全站通用 · 含 1 次免费宗亲分析", overviewMemberCta: "会员中心",
+    overviewStartTitle: "从你的数据开始",
     reportPayStatus: {
       opening: "正在打开 Stripe…", checking: "正在验证付款…", paid: "已解锁当前样本的完整报告。",
       pending: "Stripe 仍在确认付款。请稍后重新验证。",
@@ -155,6 +162,13 @@ const I18N = {
     reportStart: "Get my report", reportNew: "Start another report", reportExample: "View a sample report", reportDemoLabel: "Sample report", privateAnalysis: "Kinship analysis",
     reportComplete: "Full ancestry report", reportPrice: "US$9", reportOneTime: "One-time payment",
     reportPurchase: "Buy full report", reportContents: "What’s in the report", reportFullMatches: "Full population matches",
+    overviewTitle: "Ancestry overview", overviewMatches: "Closest matches", overviewAllMatches: "All matches",
+    overviewBreakdown: "Ancestral breakdown", overviewFullBreakdown: "Full breakdown",
+    overviewHeatmap: "Genetic heatmap", overviewExploreHeatmap: "Explore the heatmap",
+    overviewLimited: "Free preview shows only part of the report",
+    overviewPopulation: "Population", overviewDistance: "Distance",
+    overviewMemberTitle: "SJQ All-Access", overviewMemberSub: "6 months site-wide access · includes 1 free kinship analysis", overviewMemberCta: "Membership",
+    overviewStartTitle: "Start with your data",
     reportPayStatus: {
       opening: "Opening Stripe…", checking: "Verifying payment…", paid: "The full report for this sample is unlocked.",
       pending: "Stripe is still confirming your payment. Check again shortly.",
@@ -2020,8 +2034,246 @@ function heatmapCard(preview = false) {
   return card;
 }
 
+/* ---------------- compact overview ---------------- */
+function overviewBannerIcon() {
+  const icon = el("span", "ov-banner-icon");
+  icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.5 4 5.7 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.7-4-9s1.5-6.5 4-9Z"></path></svg>';
+  return icon;
+}
+
+function overviewMatchRow(row, index, era) {
+  const zh = state.lang === "zh";
+  const item = el("div", "ov-match");
+  item.appendChild(el("span", "ov-rank", String(index + 1)));
+  const main = el("div", "ov-match-main");
+  const name = el("strong", "ov-match-name");
+  name.textContent = zh && row.zh ? row.zh : row.name;
+  const sub = el("span", "ov-match-sub");
+  if (era === "modern") {
+    const hit = state.lib.find(entry => entry.name === row.name);
+    sub.textContent = hit && hit.prov ? provinceLabel(hit.prov) : (zh ? "现代人群" : "Modern population");
+  } else if (era === "ancient") {
+    sub.textContent = zh ? "古代参考样本" : "Ancient reference";
+  } else {
+    sub.textContent = zh ? "少数民族参考" : "Ethnic minority reference";
+  }
+  main.append(name, sub);
+  item.append(main, el("span", "ov-distance", row.d.toFixed(era === "ancient" ? 3 : 4)));
+  return item;
+}
+
+function overviewMatchesCard() {
+  const t = T();
+  const zh = state.lang === "zh";
+  const card = el("section", "ov-card ov-matches");
+  const head = el("div", "ov-card-head");
+  head.appendChild(el("h2", "", t.overviewMatches));
+  const era = state.matchEra === "ancient" || state.matchEra === "minority" ? state.matchEra : "modern";
+  if (era !== "modern") {
+    head.appendChild(el("span", "ov-tag", zh ? (era === "ancient" ? "古代" : "少数民族") : (era === "ancient" ? "Ancient" : "Ethnic minorities")));
+  }
+  card.appendChild(head);
+  const rows = filteredResults();
+  if (!rows.length) {
+    card.appendChild(el("p", "empty", zh ? "还没有匹配数据。" : "No matches yet."));
+  } else {
+    const unlocked = hasFullReport();
+    const limit = unlocked ? 5 : Math.min(5, freeMatchLimit);
+    const cols = el("div", "ov-match-cols");
+    cols.append(el("span"), el("span", "", t.overviewPopulation), el("span", "", t.overviewDistance));
+    card.appendChild(cols);
+    const list = el("div", "ov-match-list");
+    rows.slice(0, limit).forEach((row, index) => list.appendChild(overviewMatchRow(row, index, era)));
+    card.appendChild(list);
+    if (!unlocked && rows.length > limit) card.appendChild(el("p", "ov-note", t.overviewLimited));
+  }
+  const foot = el("div", "ov-card-foot");
+  const all = el("button", "ov-link", t.overviewAllMatches);
+  all.type = "button";
+  all.onclick = () => showReport("matches");
+  foot.appendChild(all);
+  card.appendChild(foot);
+  return card;
+}
+
+function overviewDisplayParts(result) {
+  const unlocked = hasFullReport();
+  const mixed = unlocked && state.breakdownModel === "mixed";
+  const source = mixed ? mixedBreakdown(result) : result.parts;
+  let parts = source.filter(part => Number(part.value) >= 0.0005).sort((a, b) => Number(b.value) - Number(a.value));
+  if (unlocked && parts.length > 5) {
+    const top = parts.slice(0, 4);
+    const rest = parts.slice(4);
+    top.push({ zh: "其他", en: "Other", value: rest.reduce((sum, part) => sum + Number(part.value || 0), 0) });
+    parts = top;
+  }
+  return { parts, mixed };
+}
+
+function overviewBreakdownCard() {
+  const t = T();
+  const card = el("section", "ov-card ov-breakdown");
+  const head = el("div", "ov-card-head");
+  head.appendChild(el("h2", "", t.overviewBreakdown));
+  card.appendChild(head);
+  const result = state.breakdown;
+  const display = result ? overviewDisplayParts(result) : null;
+  if (!result || !display.parts.length) {
+    card.appendChild(el("p", "empty", t.noModelFit));
+  } else {
+    const chart = el("div", "ov-breakdown-chart");
+    chart.appendChild(compositionPieBlock(display.parts, {
+      key: "g25-overview",
+      locked: !hasFullReport(),
+      freeLimit: freeCoreComponentLimit,
+      hiddenRows: "none"
+    }));
+    card.appendChild(chart);
+    const meta = el("p", "ov-model");
+    meta.textContent = display.mixed
+      ? t.mixedModel + " · " + t.baseModel + " " + result.model[state.lang]
+      : t.modelResolved + " · " + result.model[state.lang];
+    card.appendChild(meta);
+    if (!hasFullReport() && display.parts.length > freeCoreComponentLimit) card.appendChild(el("p", "ov-note", t.overviewLimited));
+  }
+  const foot = el("div", "ov-card-foot");
+  const full = el("button", "ov-link", t.overviewFullBreakdown);
+  full.type = "button";
+  full.onclick = () => showReport("breakdown");
+  foot.appendChild(full);
+  card.appendChild(foot);
+  return card;
+}
+
+function openOverviewHeatmap() {
+  state.heatmapScope = "world";
+  LS.set("gl2-heatmap-scope", "world");
+  showReport("cnheat");
+}
+
+function overviewHeatCard() {
+  const t = T();
+  const card = el("section", "ov-card ov-heat");
+  const head = el("div", "ov-card-head");
+  head.appendChild(el("h2", "", t.overviewHeatmap));
+  card.appendChild(head);
+  const host = el("div", "ov-heat-host");
+  card.appendChild(host);
+  if (window.SJQGeneHeatmap) {
+    window.SJQGeneHeatmap.render(host, state.results, state.sample, state.lib, state.lang, t, {
+      preview: true, locked: !hasFullReport(), openFull: openOverviewHeatmap
+    });
+  } else {
+    host.appendChild(el("p", "empty", t.heatmapError));
+  }
+  const foot = el("div", "ov-card-foot");
+  const go = el("button", "ov-link", t.overviewExploreHeatmap);
+  go.type = "button";
+  go.onclick = openOverviewHeatmap;
+  foot.appendChild(go);
+  card.appendChild(foot);
+  return card;
+}
+
+function overviewMembershipBanner() {
+  const t = T();
+  const banner = el("section", "ov-banner ov-banner-member");
+  banner.appendChild(overviewBannerIcon());
+  const copy = el("div", "ov-banner-copy");
+  copy.append(el("strong", "", t.overviewMemberTitle), el("span", "", t.overviewMemberSub));
+  banner.appendChild(copy);
+  const actions = el("div", "ov-banner-actions");
+  const account = el("button", "btn primary", t.overviewMemberCta);
+  account.type = "button";
+  account.onclick = () => document.getElementById("membershipAccount")?.click();
+  actions.appendChild(account);
+  banner.appendChild(actions);
+  return banner;
+}
+
+function overviewBanner(reportReady, unlocked) {
+  const t = T();
+  if (!(reportReady && !unlocked)) return overviewMembershipBanner();
+  const banner = el("section", "ov-banner ov-banner-unlock");
+  banner.appendChild(overviewBannerIcon());
+  const copy = el("div", "ov-banner-copy");
+  copy.append(el("strong", "", t.reportComplete), el("span", "", t.reportOffer));
+  banner.appendChild(copy);
+  const actions = el("div", "ov-banner-actions");
+  const checkout = reportCheckout.status;
+  const buy = el("button", "btn primary", needsPaymentRetry(checkout.status) ? t.reportRetry : t.reportBuy);
+  buy.type = "button";
+  buy.disabled = purchaseBusy(checkout);
+  buy.onclick = purchaseReport;
+  actions.appendChild(buy);
+  if (checkout.status === "pending") {
+    const again = el("button", "btn ghost", t.reportNewCheckout);
+    again.type = "button";
+    again.disabled = purchaseBusy(checkout);
+    again.onclick = () => reportCheckout.restart(state.sample, state.lang);
+    actions.appendChild(again);
+  }
+  banner.appendChild(actions);
+  return banner;
+}
+
+function overviewStart() {
+  const t = T();
+  const wrap = el("div", "ov-wrap");
+  const head = el("div", "ov-head");
+  const h1 = el("h1");
+  h1.tabIndex = -1;
+  h1.textContent = t.overviewTitle;
+  head.appendChild(h1);
+  wrap.appendChild(head);
+  const card = el("section", "ov-start");
+  card.appendChild(el("h2", "", t.overviewStartTitle));
+  card.appendChild(el("p", "", t.reportIntro));
+  const list = el("ul", "report-offer-contents");
+  [t.reportFullMatches, t.breakdownTitle, state.lang === "zh" ? "基因热力图" : "Gene heatmap"].forEach(label => list.appendChild(el("li", "", label)));
+  card.appendChild(list);
+  const actions = el("div", "report-actions");
+  const start = el("button", "btn primary btn-lg", t.reportStart);
+  start.type = "button";
+  start.onclick = startReport;
+  const demo = el("button", "btn ghost", t.demo);
+  demo.type = "button";
+  demo.disabled = !state.lib.length;
+  demo.onclick = loadDemo;
+  actions.append(start, demo);
+  card.appendChild(actions);
+  card.appendChild(el("p", "report-support", t.reportSupport));
+  wrap.appendChild(card);
+  return wrap;
+}
+
+function overviewDashboard(startPage) {
+  const t = T();
+  if (startPage || !state.sample) return overviewStart();
+  const wrap = el("div", "ov-wrap");
+  const head = el("div", "ov-head");
+  const h1 = el("h1");
+  h1.tabIndex = -1;
+  h1.textContent = t.overviewTitle;
+  head.appendChild(h1);
+  const reportReady = canBuyCurrentReport();
+  const start = el("button", "btn " + (state.sample.src === "demo" ? "primary" : "ghost"), reportReady ? t.reportNew : t.reportStart);
+  start.type = "button";
+  start.onclick = startReport;
+  head.appendChild(start);
+  wrap.appendChild(head);
+  const grid = el("div", "ov-grid");
+  grid.append(overviewMatchesCard(), overviewBreakdownCard(), overviewHeatCard());
+  wrap.appendChild(grid);
+  const unlocked = hasFullReport();
+  wrap.appendChild(overviewBanner(reportReady, unlocked));
+  if (reportReady && !unlocked) wrap.appendChild(el("p", "report-support ov-support", t.reportSupport));
+  return wrap;
+}
+
 /* ---------------- views ---------------- */
 function viewDashboard(startPage = false) {
+  if (SIMPLE_LAB) return overviewDashboard(startPage);
   const t = T();
   const wrap = el("div");
   const hero = el("header", "report-hero");
