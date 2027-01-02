@@ -809,6 +809,11 @@ function renderHeader() {
   });
   $("#developerBtn").textContent = state.developerMode ? t.developerExit : t.developer;
   document.documentElement.lang = state.lang === "zh" ? "zh" : "en";
+  const membershipButton = $("#membershipAccount");
+  if (membershipButton && SIMPLE_LAB && state.sample && !workbenchSection &&
+      !["matches", "breakdown", "heatmap", "cnheat", "upload", "saved", "special"].includes(state.view)) {
+    membershipButton.hidden = true;
+  }
 }
 
 function renderSidebar() {
@@ -2213,6 +2218,10 @@ function overviewBanner(reportReady, unlocked) {
     again.onclick = () => reportCheckout.restart(state.sample, state.lang);
     actions.appendChild(again);
   }
+  const account = el("button", "btn", t.overviewMemberCta);
+  account.type = "button";
+  account.onclick = () => document.getElementById("membershipAccount")?.click();
+  actions.appendChild(account);
   banner.appendChild(actions);
   return banner;
 }
